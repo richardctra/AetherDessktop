@@ -1,0 +1,24 @@
+# Dependências e avisos de terceiros
+
+O código e a arte próprios do AetherDesktop estão sob a licença MIT em LICENSE. As licenças a seguir pertencem aos respectivos titulares. Os arquivos packages.lock.json registram as versões resolvidas e hashes de conteúdo.
+
+## Execução
+
+| Componente | Uso | Licença |
+| --- | --- | --- |
+| [CommunityToolkit.Mvvm 8.4.2](https://www.nuget.org/packages/CommunityToolkit.Mvvm/8.4.2) | ObservableObject e geração de comandos | [MIT](docs/licenses/Toolkit-MIT.md), [avisos](docs/licenses/Toolkit-Notices.txt) |
+| [Microsoft.Extensions.DependencyInjection 10.0.16](https://www.nuget.org/packages/Microsoft.Extensions.DependencyInjection/10.0.16) e Abstractions 10.0.16 | Composição do aplicativo | MIT, © Microsoft Corporation. [Avisos](docs/licenses/DI-Notices.txt) |
+| [Serilog 4.4.2](https://www.nuget.org/packages/Serilog/4.4.2) e [Serilog.Sinks.File 8.0.0](https://www.nuget.org/packages/Serilog.Sinks.File/8.0.0) | Logs locais e retenção | [Apache-2.0](docs/licenses/Apache-2.0.txt), Copyright © Serilog Contributors |
+| Microsoft.NETCore.App.Runtime.win-x64 10.0.16 | .NET e System.Text.Json na edição independente | [MIT](docs/licenses/Runtime-MIT.txt), [avisos](docs/licenses/Runtime-Notices.txt) |
+| Microsoft.WindowsDesktop.App.Runtime.win-x64 10.0.16 | WPF na edição independente | [MIT](docs/licenses/Desktop-MIT.txt) |
+
+Para os pacotes de injeção de dependências, o aviso de copyright é © Microsoft Corporation. All rights reserved. Aplicam-se os termos MIT reproduzidos em LICENSE, com esse titular. Fontes Segoe UI e Segoe MDL2 Assets são recursos do Windows, sem redistribuição pelo projeto.
+
+## Desenvolvimento e testes
+
+- [xunit.v3 4.0.4](https://www.nuget.org/packages/xunit.v3/4.0.4), componentes xunit.v3.* 4.0.4 e xunit.analyzers 2.4.0 sob Apache-2.0.
+- Microsoft.Testing.Platform, MSBuild e extensões de testes 2.5.3, Microsoft.ApplicationInsights 2.23.0, Microsoft.Bcl.AsyncInterfaces 6.0.0, Microsoft.Win32.Registry 5.0.0 e System.Security.AccessControl 6.0.1 sob MIT. As dependências de telemetria do executor ficam nos testes. Os comandos do README desativam a telemetria do SDK e do executor. O aplicativo não referencia esses pacotes de teste.
+
+## Critérios da seleção
+
+Em 12/12/2026 foram consultadas as páginas de pacotes, metadados de licença e frameworks compatíveis com net10.0. Foram usadas versões estáveis disponíveis dos projetos mantidos pela Microsoft, .NET Community Toolkit, Serilog e xUnit. A restauração com auditoria NuGet habilitada e a compilação local terminaram sem avisos. Reavaliar manutenção e vulnerabilidades antes de atualizar ou distribuir. NAudio, LibreHardwareMonitor, bibliotecas WinRT adicionais e instalador ficam para os módulos que precisarem deles.
