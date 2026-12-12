@@ -1,0 +1,33 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:sys="clr-namespace:System;assembly=mscorlib">
+  <sys:String x:Key="Appearance">Appearance</sys:String>
+  <sys:String x:Key="Language">Language</sys:String>
+  <sys:String x:Key="About">About</sys:String>
+  <sys:String x:Key="Preferences">PREFERENCES</sys:String>
+  <sys:String x:Key="Subtitle">Customize the colors and transparency of the interface.</sys:String>
+  <sys:String x:Key="ThemeLabel">Theme</sys:String>
+  <sys:String x:Key="DarkText">Dark</sys:String>
+  <sys:String x:Key="LightText">Light</sys:String>
+  <sys:String x:Key="AccentLabel">Accent color</sys:String>
+  <sys:String x:Key="OpacityLabel">Glass opacity</sys:String>
+  <sys:String x:Key="ResetText">Restore defaults</sys:String>
+  <sys:String x:Key="Saved">Changes saved</sys:String>
+  <sys:String x:Key="Saving">Saving…</sys:String>
+  <sys:String x:Key="Failed">Save failed</sys:String>
+  <sys:String x:Key="ReadOnly">Read-only</sys:String>
+  <sys:String x:Key="Unavailable">File unavailable or created by a newer version. Editing disabled.</sys:String>
+  <sys:String x:Key="RecoveredText">Missing or invalid file. A backup or default settings were restored.</sys:String>
+  <sys:String x:Key="LanguageHint">Choose the interface language. Changes apply immediately.</sys:String>
+  <sys:String x:Key="Portuguese">Português (Brasil)</sys:String>
+  <sys:String x:Key="English">English (US)</sys:String>
+  <sys:String x:Key="AboutText">This version lets you try themes, language and local saving. Explorer and the taskbar continue working normally.</sys:String>
+  <sys:String x:Key="LocalText">Preferences stay on this computer. The app collects no telemetry.</sys:String>
+  <sys:String x:Key="Lic">Open source under the MIT license</sys:String>
+  <sys:String x:Key="StartError">AetherDesktop could not start.</sys:String>
+  <sys:String x:Key="CloseText">Close</sys:String>
+  <sys:String x:Key="MinText">Minimize</sys:String>
+  <sys:String x:Key="MaxText">Maximize or restore</sys:String>
+  <sys:String x:Key="ExitFailed">Could not save. Exit and discard pending changes?</sys:String>
+  <sys:String x:Key="Preview">Preview</sys:String>
+  <sys:String x:Key="Local">Local storage</sys:String>
+</ResourceDictionary>

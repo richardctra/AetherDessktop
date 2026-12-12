@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" Version="4.0.4" PrivateAssets="all" />
+    <ProjectReference Include="../../src/AetherDesktop.Infrastructure/AetherDesktop.Infrastructure.csproj" />
+    <ProjectReference Include="../../src/AetherDesktop.Core/AetherDesktop.Core.csproj" />
+  </ItemGroup>
+</Project>
