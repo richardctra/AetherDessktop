@@ -163,8 +163,9 @@
       "aetherdesktop.app": {
         "type": "Project",
         "dependencies": {
-          "AetherDesktop.Core": "[0.0.1, )",
-          "AetherDesktop.Infrastructure": "[0.0.1, )",
+          "AetherDesktop.Core": "[0.1.0, )",
+          "AetherDesktop.Infrastructure": "[0.1.0, )",
+          "AetherDesktop.Windows": "[0.1.0, )",
           "CommunityToolkit.Mvvm": "[8.4.2, )",
           "Microsoft.Extensions.DependencyInjection": "[10.0.16, )",
           "Serilog": "[4.4.2, )",
@@ -177,7 +178,13 @@
       "aetherdesktop.infrastructure": {
         "type": "Project",
         "dependencies": {
-          "AetherDesktop.Core": "[0.0.1, )"
+          "AetherDesktop.Core": "[0.1.0, )"
+        }
+      },
+      "aetherdesktop.windows": {
+        "type": "Project",
+        "dependencies": {
+          "AetherDesktop.Core": "[0.1.0, )"
         }
       }
     }

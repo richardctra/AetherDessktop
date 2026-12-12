@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using AetherDesktop.App.Modules.Dock;
 using System.Windows;
 using System.Windows.Threading;
 
@@ -10,6 +11,39 @@ public partial class SettingsWindow : Window
     private readonly DispatcherTimer clock = new();
     private bool closing;
     private bool ready;
+    private DockWindow? dock;
+    private DockViewModel? dockModel;
+
+    public void AttachDock(DockWindow window, DockViewModel viewModel)
+    {
+        dock = window;
+        dockModel = viewModel;
+        DockArea.DataContext = viewModel;
+        var area = SystemParameters.WorkArea;
+        Height = Math.Min(Height, area.Height - 94);
+        WindowStartupLocation = WindowStartupLocation.Manual;
+        Left = area.Left + (area.Width - Width) / 2;
+        Top = area.Top + Math.Max(0, (area.Height - 88 - Height) / 2);
+    }
+
+    private void AddApplication(object sender, RoutedEventArgs e) => dock?.ChooseFile(sender, e);
+    private async void RemoveApplication(object sender, RoutedEventArgs e)
+    {
+        if (dockModel != null && sender is FrameworkElement { DataContext: DockTile tile })
+            await dockModel.UnpinAsync(tile);
+    }
+
+    private async void MoveLeft(object sender, RoutedEventArgs e)
+    {
+        if (dockModel != null && sender is FrameworkElement { DataContext: DockTile tile })
+            await dockModel.ShiftAsync(tile, -1);
+    }
+
+    private async void MoveRight(object sender, RoutedEventArgs e)
+    {
+        if (dockModel != null && sender is FrameworkElement { DataContext: DockTile tile })
+            await dockModel.ShiftAsync(tile, 1);
+    }
 
     public SettingsWindow(SettingsViewModel model)
     {
@@ -46,9 +80,12 @@ public partial class SettingsWindow : Window
         closing = true;
         IsEnabled = false;
         await Dispatcher.Yield();
+        if (dock != null) dock.IsEnabled = false;
         await model.FlushAsync();
+        if (dockModel != null) await dockModel.FlushAsync();
+        if (dock != null) dock.IsEnabled = true;
         IsEnabled = true;
-        if (model.Status == SaveState.Failed && MessageBox.Show(this, (string)FindResource("ExitFailed"),
+        if ((model.Status == SaveState.Failed || dockModel?.Failed == true) && MessageBox.Show(this, (string)FindResource("ExitFailed"),
             Title, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
         {
             closing = false;

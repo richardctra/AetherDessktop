@@ -19,7 +19,14 @@ Foi mantido o .NET 10 pedido pelo projeto porque o aplicativo compilou, executou
 ## Limites da validação
 
 - Windows 11, demais edições do Windows 10, múltiplos monitores, telas pequenas e transições de DPI não foram ensaiados. O manifesto solicita PerMonitorV2.
-- O efeito de vidro usa apenas elementos da própria janela. Desfoque do desktop pelo DWM, miniaturas protegidas/minimizadas, notificações, catálogo e identificação de janelas ainda exigem experimentos.
+- O efeito de vidro usa apenas elementos da própria janela. Desfoque do desktop pelo DWM, miniaturas protegidas/minimizadas, notificações e identificação avançada por janela ainda exigem experimentos.
 - Áudio, brilho, Wi-Fi, Bluetooth, foco, sensores, mídia, wallpapers e tela cheia ficam nas respectivas etapas. Avaliar APIs públicas, permissões e disponibilidade por hardware. Encaminhar às configurações do Windows quando apropriado.
 - Suspensão, retomada, reinício do Explorer, detecção de travamento e recuperação ainda não foram testados. Esta versão não altera a barra original nem inicia com o Windows.
 - Não foram medidos consumo ocioso, memória, FPS ou tempo de inicialização. O pacote de avaliação não tem assinatura Authenticode.
+
+## Dock 0.1.0
+
+- Validado com janelas Win32/WPF normais no monitor principal. O teste portátil encontrou o dock 4 pixels acima do limite inferior da área disponível e a barra visível. Não foi testada a passagem entre monitores.
+- A verificação de identidade usa [GetApplicationUserModelId](https://learn.microsoft.com/windows/win32/api/appmodel/nf-appmodel-getapplicationusermodelid) por processo e caminho completo. Ainda não lê identificadores específicos de cada janela. Perfis de navegador com o mesmo executável podem se agrupar. Aplicações empacotadas, protegidas e hosts compartilhados podem usar ícone genérico e oferecer apenas seleção. A seleção de janelas está sujeita às [restrições do Windows](https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-setforegroundwindow).
+- Fixação limitada a executáveis .exe em discos fixos, sem parâmetros, atalhos, links simbólicos de arquivo nem caminhos UNC. O ícone vem do executável. Aplicativos de instância única decidem o que fazer com novas solicitações.
+- Não há execução de texto digitado, inicialização no login, recuperação auxiliar, miniaturas DWM, ampliação, badges de notificações ou ocultação automática nesta versão. A cor do vidro é aplicada sobre uma camada de contraste no dock.

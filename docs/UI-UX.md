@@ -20,3 +20,11 @@ A janela pode ser movida pela faixa superior e redimensionada pelas bordas. Tab 
 ## Decisões para as próximas versões
 
 Dock inferior centralizado com ícones originais de 34 DIPs, barra superior de 30 DIPs, animações de 200 ms e prévias após 500 ms. Manter personalização e alternativa legível para efeitos indisponíveis. Somente categorias funcionais devem aparecer na navegação.
+
+## Dock 0.1.0
+
+O botão da marca recupera a janela principal. O botão + abre o seletor de executáveis. Os ícones de 34 DIPs ficam em áreas de clique de 50 × 50 DIPs. Um ponto na cor de destaque sinaliza uma janela aberta e um contador mostra grupos maiores. Divisores distinguem a marca, os fixados e os temporários. Se faltar espaço, a faixa rola horizontalmente.
+
+Durante o arraste, uma linha indica o novo ponto de inserção. A remoção exige ultrapassar a margem de 24 DIPs ao redor do dock. As setas e o botão Desafixar na página Dock fornecem uma alternativa. A visibilidade é temporária. A redefinição de aparência e idioma preserva as fixações.
+
+![Dock no teste WPF](images/dock.png)

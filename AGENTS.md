@@ -2,7 +2,7 @@
 
 ## Começar uma sessão
 
-Leia README.md, docs/PROGRESS.md, docs/BACKLOG.md e os requisitos da etapa. Inspecione diretório, estado do Git e ferramentas antes de alterar arquivos. Respeite a etapa solicitada. Ao terminar a 0.0.1, pare para avaliação. Preserve o trabalho existente.
+Leia README.md, docs/PROGRESS.md, docs/BACKLOG.md e os requisitos da etapa. Inspecione diretório, estado do Git e ferramentas antes de alterar arquivos. Respeite a etapa solicitada. A fundação 0.0.1 foi aprovada. Ao terminar a 0.1.0, pare para avaliação. Preserve o trabalho existente.
 
 ## Desenvolvimento
 
@@ -16,6 +16,6 @@ Leia README.md, docs/PROGRESS.md, docs/BACKLOG.md e os requisitos da etapa. Insp
 
 ## Git e GitHub
 
-A aprovação explícita de uma alteração pelo titular autoriza automaticamente seu commit e push, sem pedir outra autorização. Até lá, mantenha-a local e fora de commits. Antes do envio, confirme o remoto correto, compile, teste e confira o diff e o índice. Se faltar o destino, obtenha-o do titular. Não publique alterações não aprovadas ou com falhas.
+A aprovação explícita de uma alteração pelo titular autoriza automaticamente seu commit e push, sem pedir outra autorização. Até lá, mantenha-a local e fora de commits. Antes do envio, confirme o remoto correto, compile, teste e confira o diff e o índice. O titular confirmou richardctra/AetherDessktop como destino. A grafia do repositório usa dois s em Dessktop. Não publique alterações não aprovadas ou com falhas.
 
 Use Conventional Commits em inglês, um assunto lógico por commit, com feat, fix, docs, refactor, test, chore, perf ou style. Use branches específicas para funcionalidades complexas quando necessário. Crie a tag SemVer da versão concluída e aprovada. Informe mensagem, hash, branch e estado do push. Não force push, reescreva histórico remoto, exclua branches ou execute ações destrutivas sem autorização.

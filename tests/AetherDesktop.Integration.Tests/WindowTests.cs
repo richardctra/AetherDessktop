@@ -1,3 +1,8 @@
+using AetherDesktop.App.Modules.Dock;
+using AetherDesktop.Core.Interfaces;
+using AetherDesktop.Core.Models;
+using AetherDesktop.Windows.Shell;
+using AetherDesktop.Windows.WindowManagement;
 using System.Globalization;
 using System.IO;
 using System.Windows;
@@ -64,7 +69,19 @@ public class WindowTests
                 Left = -20000, Top = -20000, ShowInTaskbar = false, ShowActivated = false,
                 Width = 936, Height = 646
             };
+            using var hooks = new WindowEvents();
+            var desktop = new TestWindows();
+            var dockStore = new JsonDockStore(root.FullName);
+            using var dockModel = new DockViewModel(desktop, dockStore, hooks, new IconService(), Log.Logger);
+            await dockModel.InitializeAsync();
+            var dock = new DockWindow(dockModel);
+            window.AttachDock(dock, dockModel);
+            window.Left = -20000;
+            window.Top = -20000;
             window.Show();
+            dock.IsHitTestVisible = false;
+            dock.Opacity = 0;
+            dock.Show();
             await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
             Assert.Equal("Aparência", window.FindResource("Appearance"));
             Assert.True(model.IsDark);
@@ -79,6 +96,34 @@ public class WindowTests
             Assert.Equal("Appearance", window.FindResource("Appearance"));
             navigation.SelectedIndex = 2;
             Assert.Equal(2, model.Page);
+            Assert.True(((StackPanel)window.FindName("DockArea")).IsVisible);
+            Assert.Equal(3, dockModel.Pinned.Count);
+            Assert.All(dockModel.Pinned, t => Assert.NotNull(t.Icon));
+            model.IsPortuguese = true;
+            Render(window, "dock-settings");
+            model.IsEnglish = true;
+            Render(dock, "dock");
+            dockModel.Visible = false;
+            Assert.False(dock.IsVisible);
+            dockModel.Visible = true;
+            Assert.True(dock.IsVisible);
+            var area = SystemParameters.WorkArea;
+            Assert.InRange(Math.Abs(dock.Left + dock.ActualWidth / 2 - area.Left - area.Width / 2), 0, 1);
+            Assert.True(dock.Top + dock.ActualHeight <= area.Bottom);
+            var first = dockModel.Pinned[0];
+            var third = dockModel.Pinned[2];
+            Assert.True(await dockModel.MoveAsync(third, 0));
+            Assert.Equal(third.Label, dockModel.Pinned[0].Label);
+            Assert.True(await dockModel.UnpinAsync(first));
+            Assert.Equal(2, dockModel.Pinned.Count);
+            Assert.True(await dockModel.PinAsync(first.Item.App.Executable!));
+            await dockModel.FlushAsync();
+            var saved = await new JsonDockStore(root.FullName).LoadAsync(new([]), TestContext.Current.CancellationToken);
+            Assert.Equal(first.Item.App.Executable, saved.Layout.Pins[2]);
+            Assert.Equal(third.Item.App.Executable, saved.Layout.Pins[0]);
+            Assert.False(await dockModel.PinAsync("powershell /c example"));
+            navigation.SelectedIndex = 3;
+            Assert.Equal(3, model.Page);
             navigation.SelectedIndex = 0;
             ((RadioButton)window.FindName("LightOption")).IsChecked = true;
             ((ListBox)window.FindName("ColorOptions")).SelectedIndex = 2;
@@ -95,6 +140,7 @@ public class WindowTests
             ((Button)window.FindName("ResetButton")).Command.Execute(null);
             var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             window.Closed += (_, _) => closed.SetResult();
+            dock.Close();
             window.Close();
             await closed.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
             Assert.Equal(new Core.Models.DesktopSettings(), (await store.LoadAsync(TestContext.Current.CancellationToken)).Settings);
@@ -102,13 +148,28 @@ public class WindowTests
         finally { root.Delete(true); }
     }
 
+    private sealed class TestWindows : IDesktopWindows
+    {
+        private readonly DesktopWindows desktop = new();
+        public DockLayout Defaults()
+        {
+            var paths = desktop.Defaults().Pins.Concat(new[] { "cmd.exe", "where.exe", "whoami.exe" }
+                .Select(name => Path.Combine(Environment.SystemDirectory, name)).Where(desktop.CanPin));
+            return new(paths.Take(3));
+        }
+        public bool CanPin(string path) => desktop.CanPin(path);
+        public bool Activate(RunningWindow window, bool toggle) => throw new NotSupportedException();
+        public bool Launch(string path) => throw new NotSupportedException();
+        public IReadOnlyList<RunningWindow> Snapshot() => [];
+    }
+
     private static void Render(Window window, string name)
     {
         window.UpdateLayout();
         var layout = (FrameworkElement)window.Content;
-        var bitmap = new RenderTargetBitmap((int)layout.ActualWidth, (int)layout.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+        var bitmap = new RenderTargetBitmap((int)window.ActualWidth, (int)window.ActualHeight, 96, 96, PixelFormats.Pbgra32);
         bitmap.Render(layout);
-        Assert.True(bitmap.PixelWidth >= 760);
+        Assert.True(bitmap.PixelWidth >= (window is DockWindow ? 250 : 760));
         if (Environment.GetEnvironmentVariable("AETHER_PREVIEWS") is not { } folder) return;
         var encoder = new PngBitmapEncoder();
         encoder.Frames.Add(BitmapFrame.Create(bitmap));
@@ -116,5 +177,3 @@ public class WindowTests
         encoder.Save(output);
     }
 }
-
-

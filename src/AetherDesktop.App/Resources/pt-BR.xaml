@@ -20,7 +20,7 @@
   <sys:String x:Key="LanguageHint">Escolha o idioma da interface. A mudança é imediata.</sys:String>
   <sys:String x:Key="Portuguese">Português (Brasil)</sys:String>
   <sys:String x:Key="English">English (US)</sys:String>
-  <sys:String x:Key="AboutText">Esta versão permite testar temas, idioma e salvamento local. O Explorer e a barra de tarefas continuam funcionando normalmente.</sys:String>
+
   <sys:String x:Key="LocalText">As preferências ficam neste computador. O aplicativo não coleta telemetria.</sys:String>
   <sys:String x:Key="Lic">Código aberto sob a licença MIT</sys:String>
   <sys:String x:Key="StartError">Não foi possível iniciar o AetherDesktop.</sys:String>
@@ -30,4 +30,25 @@
   <sys:String x:Key="ExitFailed">Não foi possível salvar. Sair e descartar as alterações pendentes?</sys:String>
   <sys:String x:Key="Preview">Prévia</sys:String>
   <sys:String x:Key="Local">Armazenamento local</sys:String>
+  <sys:String x:Key="OpenSettings">Abrir preferências</sys:String>
+  <sys:String x:Key="PinFile">Adicionar aplicativo</sys:String>
+  <sys:String x:Key="ExeFilter">Aplicativos (*.exe)|*.exe</sys:String>
+  <sys:String x:Key="PinFailure">Escolha um arquivo .exe local válido em um disco fixo. Limite de 64 aplicativos.</sys:String>
+  <sys:String x:Key="WindowFailure">A janela foi fechada ou o Windows não permitiu ativá-la.</sys:String>
+  <sys:String x:Key="LaunchFailure">Não foi possível abrir o aplicativo. Verifique o caminho e as permissões.</sys:String>
+  <sys:String x:Key="PinUnavailable">Fixação indisponível para esta janela</sys:String>
+  <sys:String x:Key="ExitApp">Encerrar AetherDesktop</sys:String>
+  <sys:String x:Key="Pin">Fixar no dock</sys:String>
+  <sys:String x:Key="Unpin">Desafixar</sys:String>
+  <sys:String x:Key="OpenApp">Abrir</sys:String>
+  <sys:String x:Key="NewInstance">Nova instância</sys:String>
+  <sys:String x:Key="DockTitle">Dock</sys:String>
+  <sys:String x:Key="DockHint">Organize seus aplicativos e alterne entre janelas abertas.</sys:String>
+  <sys:String x:Key="DockGuide">Arraste os ícones para mudar a ordem. Solte fora do dock para desafixar. Minimize estas preferências para manter o dock ativo. Fechar a janela encerra o AetherDesktop.</sys:String>
+  <sys:String x:Key="DockVisible">Mostrar dock nesta sessão</sys:String>
+  <sys:String x:Key="Pinned">Aplicativos fixados</sys:String>
+  <sys:String x:Key="MoveLeft">Mover à esquerda</sys:String>
+  <sys:String x:Key="MoveRight">Mover à direita</sys:String>
+  <sys:String x:Key="DockFailed">Não foi possível salvar a ordem do dock.</sys:String>
+  <sys:String x:Key="AboutText">Personalize o dock, as cores e o idioma. O Explorer e a barra de tarefas continuam funcionando normalmente.</sys:String>
 </ResourceDictionary>

@@ -20,7 +20,7 @@
   <sys:String x:Key="LanguageHint">Choose the interface language. Changes apply immediately.</sys:String>
   <sys:String x:Key="Portuguese">Português (Brasil)</sys:String>
   <sys:String x:Key="English">English (US)</sys:String>
-  <sys:String x:Key="AboutText">This version lets you try themes, language and local saving. Explorer and the taskbar continue working normally.</sys:String>
+
   <sys:String x:Key="LocalText">Preferences stay on this computer. The app collects no telemetry.</sys:String>
   <sys:String x:Key="Lic">Open source under the MIT license</sys:String>
   <sys:String x:Key="StartError">AetherDesktop could not start.</sys:String>
@@ -30,4 +30,25 @@
   <sys:String x:Key="ExitFailed">Could not save. Exit and discard pending changes?</sys:String>
   <sys:String x:Key="Preview">Preview</sys:String>
   <sys:String x:Key="Local">Local storage</sys:String>
+  <sys:String x:Key="OpenSettings">Open preferences</sys:String>
+  <sys:String x:Key="PinFile">Add application</sys:String>
+  <sys:String x:Key="ExeFilter">Applications (*.exe)|*.exe</sys:String>
+  <sys:String x:Key="PinFailure">Choose a valid local .exe file on a fixed drive. Up to 64 applications are allowed.</sys:String>
+  <sys:String x:Key="WindowFailure">The window has closed or Windows prevented activation.</sys:String>
+  <sys:String x:Key="LaunchFailure">Could not open the application. Check the path and permissions.</sys:String>
+  <sys:String x:Key="PinUnavailable">Pinning is unavailable for this window</sys:String>
+  <sys:String x:Key="ExitApp">Quit AetherDesktop</sys:String>
+  <sys:String x:Key="Pin">Pin to Dock</sys:String>
+  <sys:String x:Key="Unpin">Unpin</sys:String>
+  <sys:String x:Key="OpenApp">Open</sys:String>
+  <sys:String x:Key="NewInstance">New instance</sys:String>
+  <sys:String x:Key="DockTitle">Dock</sys:String>
+  <sys:String x:Key="DockHint">Organize your applications and switch between open windows.</sys:String>
+  <sys:String x:Key="DockGuide">Drag icons to reorder them. Drop outside the dock to unpin. Minimize preferences to keep the dock active. Closing this window quits AetherDesktop.</sys:String>
+  <sys:String x:Key="DockVisible">Show Dock for this session</sys:String>
+  <sys:String x:Key="Pinned">Pinned applications</sys:String>
+  <sys:String x:Key="MoveLeft">Move left</sys:String>
+  <sys:String x:Key="MoveRight">Move right</sys:String>
+  <sys:String x:Key="DockFailed">Could not save the Dock layout.</sys:String>
+  <sys:String x:Key="AboutText">Customize the Dock, colors and language. Explorer and the taskbar continue working normally.</sys:String>
 </ResourceDictionary>

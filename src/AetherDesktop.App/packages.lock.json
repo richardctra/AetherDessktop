@@ -43,7 +43,13 @@
       "aetherdesktop.infrastructure": {
         "type": "Project",
         "dependencies": {
-          "AetherDesktop.Core": "[0.0.1, )"
+          "AetherDesktop.Core": "[0.1.0, )"
+        }
+      },
+      "aetherdesktop.windows": {
+        "type": "Project",
+        "dependencies": {
+          "AetherDesktop.Core": "[0.1.0, )"
         }
       }
     }

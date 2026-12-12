@@ -2,6 +2,9 @@ using System.Globalization;
 using System.IO;
 using System.Windows;
 using AetherDesktop.App.Modules.Settings;
+using AetherDesktop.App.Modules.Dock;
+using AetherDesktop.Windows.Shell;
+using AetherDesktop.Windows.WindowManagement;
 using AetherDesktop.App.Themes;
 using AetherDesktop.Core.Interfaces;
 using AetherDesktop.Core.Models;
@@ -50,15 +53,27 @@ public partial class App : Application
                 .AddSingleton(theme)
                 .AddSingleton(Log.Logger)
                 .AddSingleton<ISettingsStore>(new JsonSettingsStore(root, system))
+                .AddSingleton<IDesktopWindows, DesktopWindows>()
+                .AddSingleton<IDockStore>(new JsonDockStore(root))
+                .AddSingleton<IconService>()
+                .AddSingleton<WindowEvents>()
+                .AddSingleton<DockViewModel>()
+                .AddSingleton<DockWindow>()
                 .AddSingleton<SettingsViewModel>()
                 .AddSingleton<SettingsWindow>()
                 .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
 
             var model = services.GetRequiredService<SettingsViewModel>();
             await model.InitializeAsync();
-            MainWindow = services.GetRequiredService<SettingsWindow>();
+            var settings = services.GetRequiredService<SettingsWindow>();
+            MainWindow = settings;
+            var dockModel = services.GetRequiredService<DockViewModel>();
+            await dockModel.InitializeAsync();
+            var dock = services.GetRequiredService<DockWindow>();
+            settings.AttachDock(dock, dockModel);
             ShutdownMode = ShutdownMode.OnMainWindowClose;
             MainWindow.Show();
+            dock.Show();
         }
         catch (Exception error)
         {
