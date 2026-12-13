@@ -125,3 +125,29 @@ No ensaio separado do portátil win-x64, a pesquisa abriu e fechou por mensagens
 Com as preferências minimizadas, houve quatro segundos de espera e 12 segundos de medição de CPU. A memória excedeu a meta de 150 MB. Uma amostra curta é insuficiente para certificar desempenho. Repetir com aberturas sucessivas e registrar FPS.
 
 Verificar manualmente as teclas físicas, arraste entre páginas em escalas diferentes, abertura de aplicativos clássicos e empacotados pelo painel e fechamento automático depois do lançamento. Os testes com mensagens validam o tratamento pela janela e deixam pendente a combinação física com outro processo em primeiro plano.
+
+## 0.6.0 · Central de controle em 13/12/2026
+
+O build Release foi concluído com zero avisos e zero erros. A suíte reuniu 104 casos do núcleo e da persistência e um cenário WPF. Todos foram aprovados. Para incluir a leitura de hardware e o cenário da Central no ambiente de teste em pt-BR descrito na seção anterior, execute depois do build em uma sessão gráfica.
+
+```powershell
+$env:AETHER_TEST_CENTER = '1'
+$env:AETHER_TEST_LAUNCHPAD = '1'
+$env:AETHER_TEST_ZONES = '1'
+$env:AETHER_TEST_APPBAR = '1'
+dotnet test --solution AetherDesktop.sln -c Release --no-build
+```
+
+- Verificadas conversões de volume, níveis de brilho, páginas permitidas, teclas reservadas, persistência do atalho e leitura de configurações anteriores.
+- O cenário WPF testou agrupamento de movimentos, mudo e cancelamento com um dispositivo de teste em memória. Validou o botão da barra, o fechamento com o ponteiro fora do painel e do botão e a liberação do observador de mídia com a barra desligada.
+- Nas leituras reais, houve resposta para volume, nome da saída, brilho, conectividade e mídia. Nenhum rádio foi enumerado. A Central registrou Ctrl + Alt + C. As imagens de documentação ocultam o nome do dispositivo e os metadados de mídia. Os JSON do usuário ficaram inalterados e a barra do Windows permaneceu visível.
+- Para testar manualmente, abra pelo atalho com outro aplicativo em primeiro plano. Pressione Tab, ajuste um nível com as setas e restaure o valor original. Troque a saída pela página Som e confira o novo nome. Em uma bancada com Wi-Fi e Bluetooth disponíveis, teste permitir e negar acesso. Evite interromper a conexão de trabalho ou o teclado e o mouse em uso. Confira os ajustes de foco, os comandos de transporte, diferentes escalas de tela e o fechamento por perda de foco.
+
+O teste do portátil enviou WM_HOTKEY à janela de preferências para abrir e fechar a pesquisa e abrir a Central. A tecla Esc foi enviada à janela da Central. A barra de tarefas permaneceu visível, o limite superior da área útil retornou de 32 a 0 e o programa encerrou com código 0. Os tempos são amostras de visibilidade das janelas. O tempo da Central exclui a leitura completa do hardware. A medição de CPU, normalizada pelos processadores lógicos, abrangeu 12 segundos após quatro segundos de espera com as preferências minimizadas.
+
+| Portátil 0.6.0 | Inicialização | Central visível | CPU média | Memória residente |
+| --- | ---: | ---: | ---: | ---: |
+| Antes da revisão de texto da mídia | 2,523 s | 131 ms | 0,797% | 205,62 MiB |
+| Compilação final | 2,608 s | 128 ms | 0,959% | 206,12 MiB |
+
+Os arquivos JSON de configuração ficaram inalterados nos dois ensaios. A memória ficou acima da meta de 150 MB. Essas amostras curtas não certificam as metas de desempenho. FPS não foi medido. A abertura por mensagem não substitui a validação com teclado físico.

@@ -1,4 +1,4 @@
-# Arquitetura · 0.5.0
+# Arquitetura · 0.6.0
 
 ## Limites dos projetos
 
@@ -121,3 +121,15 @@ O Core gera a chave de cada aplicativo com SHA-256 a partir do destino normaliza
 LaunchpadLayout preserva os lugares de aplicativos ausentes e acrescenta os novos em ordem alfabética. A grade filtra os ausentes antes de paginar. LaunchpadStore valida o esquema, a unicidade das chaves e os limites da estrutura. Grava com substituição atômica e backup em backups/launchpad.json. Isola dados inválidos em .corrupt e bloqueia a gravação diante de um esquema futuro.
 
 A janela é criada sob demanda. O modelo cancela a leitura de imagens da página anterior, carrega até quatro por lote e inclui as miniaturas das pastas. LaunchpadIcons mantém até 160 imagens em memória. Para aplicativos empacotados, tenta [AppInfo.GetFromAppUserModelId](https://learn.microsoft.com/en-us/uwp/api/windows.applicationmodel.appinfo.getfromappusermodelid?view=winrt-28000) e o logotipo informado pelo pacote. Para ícones do Shell, usa [SHCreateItemFromParsingName](https://learn.microsoft.com/en-us/windows/win32/api/shobjidl_core/nf-shobjidl_core-shcreateitemfromparsingname) e [IShellItemImageFactory.GetImage](https://learn.microsoft.com/en-us/windows/win32/api/shobjidl_core/nf-shobjidl_core-ishellitemimagefactory-getimage), com liberação do bitmap nativo e da interface COM.
+
+## 0.6.0 · Central de controle
+
+ControlCenterWindow é criada sob demanda. A barra, as preferências e o registro de Ctrl + Alt + C usam a mesma instância. Os três atalhos têm identificadores distintos no gancho de mensagens. O registro anterior é preservado até que o Windows aceite a nova combinação. O campo opcional centerShortcut usa o esquema 2 existente de settings.json.
+
+A janela cria um token por abertura. Ao fechar, cancela as consultas e libera o uso da sessão de mídia. MenuBarViewModel mantém um único observador de mídia enquanto o indicador ou o painel o requisita. O painel usa os comandos que a sessão anuncia como disponíveis.
+
+- AudioService resolve o dispositivo padrão de reprodução a cada operação. Usa [IAudioEndpointVolume](https://learn.microsoft.com/en-us/windows/win32/api/endpointvolume/nn-endpointvolume-iaudioendpointvolume) para nível normalizado e mudo. Libera as interfaces COM na própria operação. AudioDeviceService consulta o nome da saída via WinRT.
+- BrightnessService consulta WmiMonitorBrightness em root\\WMI. Aceita uma única tela ativa e procura a instância correspondente antes de solicitar [WmiSetBrightness](https://learn.microsoft.com/en-us/windows/win32/wmicoreprov/wmisetbrightness-method-in-class-wmimonitorbrightnessmethods) com o nível suportado mais próximo.
+- Cada LevelControl serializa as operações do dispositivo, agrupa alterações rápidas por 70 ms e ignora leituras antigas. Abrir o painel e atualizar o valor visual não iniciam gravações. Os identificadores de hardware são transitórios.
+- Connections consulta a classificação de conexão do Windows e [Radio.GetRadiosAsync](https://learn.microsoft.com/en-us/uwp/api/windows.devices.radios.radio.getradiosasync?view=winrt-26100). Para cada tipo, apenas um rádio com estado explícito ligado ou desligado permite a tentativa de troca. O clique solicita [permissão](https://learn.microsoft.com/en-us/uwp/api/windows.devices.radios.radio.requestaccessasync?view=winrt-26100) e o aplicativo verifica o estado após [SetStateAsync](https://learn.microsoft.com/en-us/uwp/api/windows.devices.radios.radio.setstateasync?view=winrt-26100).
+- O Core restringe a navegação a uma lista de [páginas do Windows](https://learn.microsoft.com/en-us/windows/apps/develop/launch/launch-settings). A troca da saída padrão e a seleção do modo do Assistente de foco ocorrem nas páginas Som e Assistente de foco. O aplicativo mantém as configurações do Windows sob controle do usuário.

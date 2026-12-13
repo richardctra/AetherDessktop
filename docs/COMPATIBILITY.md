@@ -65,3 +65,15 @@ A primeira edição ocupa a área útil do monitor principal. Preserva a barra d
 Com aplicativos do catálogo fixados, o dock usa o esquema 3. Para voltar à 0.4.0 com o dock editável, desafixe esses itens na 0.5.0 e encerre normalmente. O dock volta ao esquema 2 quando restam apenas fixações tradicionais. A organização do Launchpad é independente.
 
 A medição após usar a pesquisa e o Launchpad registrou 259,51 MiB residentes, acima da meta de 150 MB. Consulte [o ensaio e seus limites](TESTING.md).
+
+## Central de controle · 0.6.0
+
+O portátil x64 foi executado no Windows 10 Home 22H2, build 19045.6466. O sistema informou o nível de volume, o nome da saída, o brilho e uma sessão de mídia. O painel solicita a permissão de rádio somente após uma ação explícita.
+
+A enumeração de rádios devolveu zero itens na máquina de teste. Wi-Fi e Bluetooth oferecem **Configurar** nesse caso. Esse resultado não determina se há adaptadores físicos instalados. A página de Wi-Fi pode ficar indisponível em sistemas sem adaptador compatível. A página Rede e Internet também é acessível pelo indicador de conexão.
+
+A seleção da saída de som e o modo Não perturbe dependem dos ajustes do próprio Windows. O suporte direto a brilho depende do provedor WMI e de uma única tela ativa nesse provedor. Monitores externos podem oferecer ajuste apenas nos comandos físicos. O nome da saída e o estado de conexão podem levar alguns segundos para atualizar. A abertura da Central não solicita permissão administrativa, não inicia serviços manualmente nem troca dispositivos por conta própria.
+
+A versão 0.5.0 pode descartar o novo campo de atalho ao salvar novamente as preferências. O atalho volta ao padrão se o campo estiver ausente. Para testar versões antigas, observe também a orientação sobre as fixações do dock na seção anterior.
+
+O portátil final registrou 206,12 MiB de memória residente após a pesquisa e a Central, acima da meta de 150 MB. Consulte [as condições dos ensaios](TESTING.md).

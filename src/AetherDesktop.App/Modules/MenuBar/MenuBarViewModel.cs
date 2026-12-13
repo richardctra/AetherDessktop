@@ -81,11 +81,20 @@ public sealed partial class MenuBarViewModel(IWidgetStore store, SettingsViewMod
         Save();
     }
 
+    private bool centerOpen;
+
+    public void SetCenterOpen(bool open)
+    {
+        centerOpen = open;
+        if (ready) Refresh();
+    }
+
     private void Refresh()
     {
         foreach (var item in Items)
         {
-            if (Visible && item.Enabled && !running.ContainsKey(item.Kind))
+            var required = Visible && item.Enabled || centerOpen && item.IsMedia;
+            if (required && !running.ContainsKey(item.Kind))
             {
                 var source = new CancellationTokenSource();
                 running[item.Kind] = source;
@@ -95,7 +104,7 @@ public sealed partial class MenuBarViewModel(IWidgetStore store, SettingsViewMod
                 workers.Add(task);
                 _ = ForgetAsync(task, source);
             }
-            else if ((!Visible || !item.Enabled) && running.Remove(item.Kind, out var source))
+            else if (!required && running.Remove(item.Kind, out var source))
             {
                 source.Cancel();
                 item.Sample = null;

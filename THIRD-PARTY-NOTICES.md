@@ -33,3 +33,7 @@ Não há novo pacote NuGet. O catálogo de aplicativos, ADODB, Windows Search e 
 ## Launchpad · 0.5.0
 
 Nenhuma nova dependência de terceiros foi adicionada. O Launchpad consulta localmente os ícones fornecidos pelo Windows e pelos aplicativos instalados. Os nomes e ícones exibidos nas capturas de documentação pertencem aos respectivos titulares.
+
+## Central de controle · 0.6.0
+
+A integração usa as APIs fornecidas pelo Windows e as referências do SDK já presentes no projeto. Nenhum novo pacote foi incluído nesta etapa.

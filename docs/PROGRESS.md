@@ -1,6 +1,17 @@
-# Progresso · AetherDesktop 0.5.0
+# Progresso · AetherDesktop 0.6.0
 
-**13/12/2026 · Launchpad em avaliação local.** Branch feature/launchpad-0.5.0, base 63d4cd5. Aguardar aprovação antes de publicar a 0.5.0 e iniciar a Central de controle da 0.6.0.
+**13/12/2026 · Central de controle em avaliação local.** Branch feature/control-center-0.6.0, base 73279d5. Aguardar aprovação para publicar a 0.6.0 e iniciar a etapa de Integração e recuperação na 0.7.0. A barra de tarefas do Windows continua visível.
+
+## Estado da 0.6.0
+
+- Painel no canto superior direito, acessível pelo ícone de ajustes, por Ctrl + Alt + C ou pelas preferências. Atalho personalizável, salvo em settings.json.
+- Controle de volume e mudo, brilho de tela compatível, sessão de mídia compartilhada, conectividade e acesso aos ajustes do Windows. Wi-Fi e Bluetooth tentam a troca direta apenas com um rádio compatível do tipo solicitado. A seleção da saída e o Assistente de foco usam as páginas do Windows.
+- Build Release sem avisos e 105 testes aprovados. A leitura de áudio, brilho e mídia funcionou no ambiente local. O Windows não enumerou rádios nesta sessão. [Medições e validações pendentes](TESTING.md) incluem consumo, alterações físicas nos dispositivos e atalhos reais.
+- Não foi adicionada dependência. O programa não altera o registro, a inicialização automática nem a barra de tarefas nativa nesta etapa.
+
+## Publicação da 0.5.0
+
+Foram comparados os 127 arquivos da entrega aprovada e repetidos os 96 testes com êxito. Commit [73279d5](https://github.com/richardctra/AetherDessktop/commit/73279d5acb1cbcd2e738760e49cee15b418db8dc) em feature/launchpad-0.5.0, `feat: add Launchpad with folders, search and dock pinning`. Avanço direto da main e envio atômico. GitHub confirmou main e v0.5.0 no mesmo commit.
 
 ## Estado da 0.5.0
 
@@ -8,7 +19,7 @@
 - O perfil local mantém a ordem, as pastas e o atalho. A barra de tarefas do Windows permanece visível. Nenhuma dependência nova.
 - Build Release sem avisos. Passaram os 96 testes. O ensaio portátil exibiu a grade com um catálogo de 231 itens e confirmou o retorno do dock ao fechar com Esc. A memória ficou acima da meta. Consulte [medições e verificações pendentes](TESTING.md).
 
-## Publicação das versões aprovadas
+## Publicação das versões 0.3.0 e 0.4.0
 
 O GitHub confirmou a main em 63d4cd5 e ambas as tags após o envio atômico. Os dois commits foram criados em feature/search-0.4.0. A branch local feature/menu-bar-0.3.0 aponta para o primeiro.
 

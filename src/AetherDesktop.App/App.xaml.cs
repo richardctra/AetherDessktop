@@ -1,4 +1,6 @@
 using System.Globalization;
+using AetherDesktop.App.Modules.ControlCenter;
+using AetherDesktop.Windows.ControlCenter;
 using AetherDesktop.App.Modules.Search;
 using AetherDesktop.App.Modules.Launchpad;
 using AetherDesktop.Infrastructure.Launchpad;
@@ -69,6 +71,12 @@ public partial class App : Application
                 .AddSingleton<IWidgetStore>(new JsonWidgetStore(root))
                 .AddSingleton<MenuBarViewModel>()
                 .AddSingleton<MenuBarWindow>()
+                .AddSingleton<Connections>()
+                .AddSingleton<AudioService>()
+                .AddSingleton<AudioDeviceService>()
+                .AddSingleton<BrightnessService>()
+                .AddSingleton<ControlCenterViewModel>()
+                .AddSingleton<ControlCenterWindow>()
                 .AddSingleton<SettingsViewModel>()
                 .AddSingleton<SettingsWindow>()
                 .AddSingleton<LaunchpadIcons>()
@@ -103,6 +111,7 @@ public partial class App : Application
             var launcher = services.GetRequiredService<LaunchpadViewModel>();
             await launcher.InitializeAsync();
             settings.AttachLaunchpad(launcher, services.GetRequiredService<LaunchpadWindow>);
+            settings.AttachCenter(services.GetRequiredService<ControlCenterViewModel>(), services.GetRequiredService<ControlCenterWindow>);
             bar.Attach();
             ShutdownMode = ShutdownMode.OnMainWindowClose;
             MainWindow.Show();

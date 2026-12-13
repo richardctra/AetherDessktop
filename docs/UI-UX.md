@@ -74,3 +74,17 @@ O botão de quatro quadrados no dock abre uma grade sobre fundo translúcido na 
 Para criar uma pasta, arraste um aplicativo até o centro de outro. Para mudar a ordem, solte junto à borda. Durante o arraste, manter o ponteiro sobre a seta lateral por 650 ms muda de página. Limpe a pesquisa para reorganizar a grade. Ctrl + setas move a seleção e Shift + F10 abre as ações. Ao abrir um aplicativo com sucesso, o painel fecha e libera o dock. As transições de opacidade de entrada e saída respeitam a preferência de animações do sistema.
 
 ![Preferências e atalho do Launchpad](images/launchpad-settings.png)
+
+## Central de controle · 0.6.0
+
+O ícone de dois controles deslizantes fica no canto direito da barra. O painel acompanha o tema, o idioma e a cor de destaque. O indicador superior informa a conectividade. Os cartões de Wi-Fi e Bluetooth mostram o estado quando o Windows permite a leitura. A seta abre as opções do Windows. **Configurar** indica que o próprio cartão também leva às opções.
+
+![Central sem sessão de mídia](images/center.png)
+
+Quando uma sessão está disponível, o cartão inferior mostra as informações que o player fornece e os comandos suportados. As capturas de documentação omitem o nome do dispositivo e os dados da mídia.
+
+![Central com controles de mídia e metadados omitidos](images/center-transport.png)
+
+Ao abrir pelo ícone, o ponteiro pode cruzar o espaço entre o ícone e o painel. A tolerância é de 180 ms e o arraste do controle mantém a janela aberta. Ao abrir por teclado, é possível usar Tab e as setas com o ponteiro em outro local. Esc, o X e a perda de foco fecham o painel. Durante uma solicitação de acesso a rádio, o painel aguarda a resposta.
+
+![Preferências da Central de controle](images/center-settings.png)

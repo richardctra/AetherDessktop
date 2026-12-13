@@ -85,7 +85,7 @@ public sealed partial class LaunchpadViewModel(IApplicationCatalog catalog, Laun
 
     public void Attach(nint handle)
     {
-        hotkey = new(handle, true);
+        hotkey = new(handle, HotkeyTarget.Launchpad);
         hotkey.Invoked += Toggle;
         Conflict = !hotkey.TrySet(layout.Shortcut);
         UpdateKeyText();

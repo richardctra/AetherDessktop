@@ -1,6 +1,13 @@
 # Histórico
 
-## 0.5.0 · 13 de dezembro de 2026 · Avaliação local
+## 0.6.0 · 13 de dezembro de 2026 · Avaliação local
+
+- Central de controle pelo ícone da barra superior, pelas preferências ou por Ctrl + Alt + C. Atalho personalizável com detecção de conflito e restauração.
+- Volume, mudo, saída atual, brilho de telas compatíveis e comandos da sessão de mídia. A Central compartilha a sessão com a barra.
+- Indicador de conexão, Wi-Fi e Bluetooth conforme disponibilidade. Acesso aos ajustes de som, tela, rede, pareamento e Assistente de foco do Windows.
+- Interrupção das leituras ao fechar o painel. A versão preserva os arquivos de configuração existentes.
+
+## 0.5.0 · 13 de dezembro de 2026 · Aprovada
 
 - Launchpad com grade adaptável, pesquisa local imediata, páginas, navegação por teclado, fundo translúcido e animações que respeitam as preferências do Windows.
 - Criação e edição de pastas, reordenação e fixação de aplicativos no dock. Organização persistida em launchpad.json, com validação e backup.

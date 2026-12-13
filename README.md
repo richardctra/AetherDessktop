@@ -1,6 +1,25 @@
-# AetherDesktop · 0.5.0
+# AetherDesktop · 0.6.0
 
-Aplicativo WPF para personalizar a experiência do Windows. Esta versão inclui Launchpad, Aether Search, uma barra superior personalizável, um dock flutuante e preferências. A barra de tarefas permanece visível e o Explorer continua responsável pela área de trabalho.
+Aplicativo WPF para personalizar a experiência do Windows. Esta versão inclui Central de controle, Launchpad, Aether Search, uma barra superior personalizável, um dock flutuante e preferências. A barra de tarefas permanece visível e o Explorer continua responsável pela área de trabalho.
+
+## Central de controle
+
+Clique no ícone de dois controles deslizantes no canto direito da barra superior ou pressione **Ctrl + Alt + C**. Em **Preferências → Central de controle**, você pode abrir o painel, trocar o atalho e restaurá-lo. Se a nova combinação estiver ocupada, a anterior permanece ativa.
+
+![Central de controle com o cartão de mídia em repouso](docs/images/center.png)
+
+| Ação | Como usar |
+| --- | --- |
+| Ajustar o volume | Arraste o controle ou use as setas. O alto-falante alterna entre silenciar e ativar o som. |
+| Escolher a saída de áudio | Clique no nome da saída para abrir a página Som do Windows e escolher outro dispositivo. |
+| Ajustar o brilho | Use o controle quando a tela expuser o brilho via WMI. Em outros monitores, abra os ajustes de tela. Alguns monitores externos exigem os botões físicos. |
+| Usar Wi-Fi ou Bluetooth | Clique no cartão para ligar ou desligar quando o estado estiver disponível. A seta abre os ajustes de rede ou pareamento. Se aparecer **Configurar**, o cartão também abre esses ajustes. |
+| Silenciar notificações | Clique em **Não perturbe** e escolha o modo no Assistente de foco do Windows 10. |
+| Controlar mídia | Use anterior, reproduzir ou pausar e próxima conforme os recursos do player. O cartão acompanha a sessão de mídia escolhida pelo Windows. |
+
+O indicador de conexão usa a classificação do Windows. Clique nele para abrir Rede e Internet. Esc e o X fecham o painel. Se você o abriu pelo ícone, afastar o ponteiro do ícone e do painel também o fecha. Ao abrir pelo teclado, o painel fica disponível mesmo com o ponteiro longe.
+
+O atalho fica em `config\settings.json`, no campo opcional `centerShortcut`. A Central consulta os dispositivos ao abrir. As alterações no volume, no brilho e nas conexões afetam o próprio Windows e continuam valendo ao fechar o painel.
 
 ## Launchpad
 
@@ -21,7 +40,7 @@ Pressione **Ctrl + Alt + L**, clique nos quatro quadrados entre o símbolo A e a
 
 O arquivo `config\launchpad.json` guarda nomes de pastas, ordem, identificadores locais e o atalho. Não move arquivos no disco. O catálogo é consultado sob demanda e pode levar até dois minutos para refletir alterações ao reabrir. Os aplicativos temporariamente ausentes preservam a posição para quando voltarem.
 
-**Compatibilidade com edições anteriores.** Ao fixar um aplicativo por identificador do catálogo, o dock usa o esquema 3. Versões até 0.4.0 não reconhecem esse formato. Para voltar ao esquema 2, desafixe os aplicativos do catálogo pela 0.5.0 antes de abrir uma edição mais antiga. As fixações tradicionais por executável continuam disponíveis.
+**Compatibilidade com edições anteriores.** Ao fixar um aplicativo por identificador do catálogo, o dock usa o esquema 3. Versões até 0.4.0 não reconhecem esse formato. Para voltar ao esquema 2, desafixe os aplicativos do catálogo pela 0.6.0 antes de abrir uma edição mais antiga. As fixações tradicionais por executável continuam disponíveis.
 
 ## Aether Search
 

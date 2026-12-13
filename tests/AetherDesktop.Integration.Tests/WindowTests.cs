@@ -8,6 +8,8 @@ using AetherDesktop.Core.Search;
 using AetherDesktop.Infrastructure.Search;
 using AetherDesktop.Windows.Search;
 using AetherDesktop.App.Modules.MenuBar;
+using AetherDesktop.App.Modules.ControlCenter;
+using AetherDesktop.Windows.ControlCenter;
 using System.Windows.Controls.Primitives;
 using AetherDesktop.Core.Interfaces;
 using AetherDesktop.Core.Models;
@@ -114,6 +116,12 @@ public class WindowTests
                 ShowActivated = false, IsHitTestVisible = false
             };
             window.AttachLaunchpad(launcher, () => pad);
+            using var center = new ControlCenterViewModel(model, widgets, new(), new(), new(), new());
+            var panel = new ControlCenterWindow(center)
+            {
+                Left = -20000, Top = -20000, ShowActivated = false, IsHitTestVisible = false, Topmost = false
+            };
+            window.AttachCenter(center, () => panel);
             window.Left = -20000;
             window.Top = -20000;
             window.Show();
@@ -196,6 +204,17 @@ public class WindowTests
             model.IsEnglish = true;
             navigation.SelectedIndex = 6;
             Assert.Equal(6, model.Page);
+            model.IsPortuguese = true;
+            Assert.True(((StackPanel)window.FindName("CenterArea")).IsVisible);
+            Assert.NotNull(bar.FindName("CenterButton"));
+            await model.FlushAsync();
+            Render(window, "center-settings");
+            await ExerciseCenter(center, panel, widgets, bar);
+            model.IsEnglish = true;
+            await model.FlushAsync();
+            Render(window, "center-settings-en");
+            navigation.SelectedIndex = 7;
+            Assert.Equal(7, model.Page);
             navigation.SelectedIndex = 0;
             ((RadioButton)window.FindName("LightOption")).IsChecked = true;
             ((ListBox)window.FindName("ColorOptions")).SelectedIndex = 2;
@@ -582,13 +601,98 @@ public class WindowTests
         public IReadOnlyList<RunningWindow> Snapshot() => [];
     }
 
+    private static async Task ExerciseCenter(ControlCenterViewModel center, ControlCenterWindow panel,
+        MenuBarViewModel widgets, MenuBarWindow bar)
+    {
+        using var lifetime = new CancellationTokenSource();
+        var written = new List<Level>();
+        var slider = new LevelControl(() => new Level("unit", 25), value =>
+        {
+            written.Add(value);
+            return value;
+        });
+        slider.Start(lifetime.Token);
+        await slider.RefreshAsync();
+        Assert.Empty(written);
+        Assert.Equal(25, slider.Value);
+        for (var level = 26; level <= 77; level++) slider.Value = level;
+        await slider.LastChange;
+        Assert.Equal(77, Assert.Single(written).Percent);
+        slider.ToggleMute();
+        await slider.LastChange;
+        Assert.True(slider.Muted);
+        Assert.True(written[^1].ChangeMute);
+        slider.Value = 87;
+        lifetime.Cancel();
+        await slider.LastChange;
+        Assert.Equal(2, written.Count);
+
+        var original = center.HotkeyText;
+        center.SetKey(new Shortcut(1, 9));
+        Assert.True(center.Conflict);
+        Assert.Equal(original, center.HotkeyText);
+        center.ResetShortcutCommand.Execute(null);
+        if (Environment.GetEnvironmentVariable("AETHER_TEST_CENTER") != "1") return;
+        widgets.Visible = false;
+        Assert.Equal(0, widgets.ActiveCount);
+        center.Open();
+        panel.Show();
+        Assert.Equal(1, widgets.ActiveCount);
+        await Task.Delay(2300, TestContext.Current.CancellationToken);
+        Assert.InRange(center.Volume.Value, 0, 100);
+        Assert.InRange(center.Brightness.Value, 0, 100);
+        Assert.NotEmpty(center.Connection);
+        Assert.NotEmpty(center.OutputName);
+        if (Environment.GetEnvironmentVariable("AETHER_PREVIEWS") is { } folder)
+        {
+            var info = $"Audio={center.Volume.Available} Screen={center.Brightness.Available} " +
+                $"WiFi={center.WifiText} Bluetooth={center.BluetoothText} Network={center.Connection} " +
+                $"DeviceName={center.OutputName != (string)panel.FindResource("CCOutput")} Key={center.HotkeyText}";
+            try
+            {
+                var radios = await global::Windows.Devices.Radios.Radio.GetRadiosAsync();
+                info += $" Radios={radios.Count} " + string.Join(",", radios.Select(r => $"{r.Kind}={r.State}"));
+            }
+            catch (Exception e) { info += e.GetType().Name; }
+            info += $" Media={center.Media.Playback != null}";
+            await File.WriteAllTextAsync(Path.Combine(folder, "control-check.txt"), info, TestContext.Current.CancellationToken);
+            center.OutputName = (string)panel.FindResource("CCOutput");
+            var playback = center.Media.Playback;
+            center.Media.Playback = null;
+            Render(panel, "center");
+            if (playback != null)
+            {
+                center.Media.Playback = playback with { Title = "", Artist = "" };
+                Render(panel, "center-transport");
+            }
+            center.Media.Playback = playback;
+        }
+        panel.Hide();
+        Assert.Equal(0, widgets.ActiveCount);
+        Assert.False(panel.IsVisible);
+        bar.Opacity = panel.Opacity = 0;
+        bar.Left = -20000;
+        bar.Top = -20000;
+        bar.Show();
+        bar.UpdateLayout();
+        var trigger = (Button)bar.FindName("CenterButton");
+        trigger.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Assert.True(panel.IsVisible);
+        panel.Left = -20000;
+        panel.Top = -20000;
+        await Task.Delay(600, TestContext.Current.CancellationToken);
+        Assert.False(panel.IsVisible);
+        Assert.Equal(0, widgets.ActiveCount);
+        bar.Hide();
+    }
+
     private static void Render(Window window, string name)
     {
         window.UpdateLayout();
         var layout = (FrameworkElement)window.Content;
         var bitmap = new RenderTargetBitmap((int)window.ActualWidth, (int)window.ActualHeight, 96, 96, PixelFormats.Pbgra32);
         bitmap.Render(layout);
-        Assert.True(bitmap.PixelWidth >= (window is DockWindow ? 250 : window is SearchWindow ? 600 : 760));
+        Assert.True(bitmap.PixelWidth >= (window is ControlCenterWindow ? 420 : window is DockWindow ? 250 : window is SearchWindow ? 600 : 760));
         if (Environment.GetEnvironmentVariable("AETHER_PREVIEWS") is not { } folder) return;
         var encoder = new PngBitmapEncoder();
         encoder.Frames.Add(BitmapFrame.Create(bitmap));

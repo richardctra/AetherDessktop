@@ -4,6 +4,8 @@ using AetherDesktop.Core.Search;
 
 namespace AetherDesktop.Windows.Search;
 
+public enum HotkeyTarget { Search, Launchpad, Center }
+
 public sealed class SearchHotkey : IDisposable
 {
     private readonly HwndSource source;
@@ -11,20 +13,26 @@ public sealed class SearchHotkey : IDisposable
     public event Action? Invoked;
     public Shortcut? Active { get; private set; }
 
-    private readonly bool launchpad;
+    private readonly HotkeyTarget target;
 
-    public SearchHotkey(nint handle, bool launchpad = false)
+    public SearchHotkey(nint handle, HotkeyTarget target = HotkeyTarget.Search)
     {
-        this.launchpad = launchpad;
+        this.target = target;
         source = HwndSource.FromHwnd(handle);
         source.AddHook(Receive);
     }
 
     public bool TrySet(Shortcut key)
     {
-        if (!(launchpad ? key.IsLaunchpadKey() : key.IsValid())) return false;
+        var valid = target switch
+        {
+            HotkeyTarget.Center => key.IsCenterKey(),
+            HotkeyTarget.Launchpad => key.IsLaunchpadKey(),
+            _ => key.IsValid()
+        };
+        if (!valid) return false;
         if (key == Active) return true;
-        var first = launchpad ? 0x5321 : 0x5311;
+        var first = 0x5311 + (int)target * 0x10;
         var id = current == first ? first + 1 : first;
         if (!RegisterHotKey(source.Handle, id, key.Modifiers | 0x4000, key.Key)) return false;
         if (current != 0) UnregisterHotKey(source.Handle, current);

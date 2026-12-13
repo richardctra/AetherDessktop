@@ -57,7 +57,16 @@
 - [x] Criar, renomear, agrupar, extrair, reordenar e desfazer pastas em um perfil temporário. Verificar persistência e recuperação.
 - [x] Fixar e remover um aplicativo empacotado, preservar o formato anterior em configurações contendo apenas executáveis.
 - [ ] Verificar arraste real entre páginas, mudanças de DPI, atalhos físicos em outros teclados e aplicativos com várias identidades.
-- [ ] Aguardar avaliação antes do commit e da etapa 0.6.0.
+- [x] Publicar o Launchpad aprovado e confirmar a tag v0.5.0.
+
+## Central de controle · 0.6.0
+
+- [x] Abertura pela barra, pelas preferências e por atalho configurável. Preservar os atalhos reservados.
+- [x] Integrar volume, brilho, mídia, conectividade e acesso às páginas do Windows.
+- [x] Ler o estado dos dispositivos sem alterar suas configurações nos testes.
+- [ ] Validar alterações físicas de som e tela, Wi-Fi e Bluetooth com adaptadores disponíveis, permissão negada, saídas USB e HDMI, monitores externos e DPI misto.
+- [ ] Confirmar as ações de transporte em players distintos, testar atalhos físicos e repetir medições de consumo.
+- [ ] Aguardar aprovação da 0.6.0 antes da publicação e da etapa de recuperação.
 
 ## Portões posteriores
 

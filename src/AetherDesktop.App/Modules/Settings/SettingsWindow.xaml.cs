@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using AetherDesktop.App.Modules.ControlCenter;
 using AetherDesktop.App.Modules.Search;
 using AetherDesktop.App.Modules.Launchpad;
 using AetherDesktop.Core.Search;
@@ -19,6 +20,30 @@ public partial class SettingsWindow : Window
     private bool ready;
     private DockWindow? dock;
     private DockViewModel? dockModel;
+
+    private ControlCenterViewModel? center;
+    private ControlCenterWindow? centerWindow;
+
+    public void AttachCenter(ControlCenterViewModel viewModel, Func<ControlCenterWindow> factory)
+    {
+        center = viewModel;
+        CenterArea.DataContext = viewModel;
+        SourceInitialized += (_, _) => viewModel.Attach(new WindowInteropHelper(this).Handle);
+        var menu = bar ?? throw new InvalidOperationException("Attach the menu bar before Control Center.");
+        viewModel.ToggleRequested += () => OpenCenter(null);
+        menu.CenterRequested += OpenCenter;
+        menu.CenterDismissed += () => centerWindow?.Hide();
+
+        void OpenCenter(FrameworkElement? anchor)
+        {
+            if (closing) return;
+            menu.Dismiss();
+            if (searchWindow?.IsVisible == true) searchWindow.Hide();
+            if (launchWindow?.IsVisible == true) launchWindow.Toggle();
+            centerWindow ??= factory();
+            centerWindow.Toggle(anchor);
+        }
+    }
 
     private LaunchpadViewModel? launchpad;
     private LaunchpadWindow? launchWindow;
@@ -67,7 +92,8 @@ public partial class SettingsWindow : Window
         args.Handled = true;
         if (args.IsRepeat) return;
         var candidate = new Shortcut((int)Keyboard.Modifiers, KeyInterop.VirtualKeyFromKey(key));
-        if (sender == LaunchKey) launchpad?.SetKey(candidate);
+        if (sender == CenterKey) center?.SetKey(candidate);
+        else if (sender == LaunchKey) launchpad?.SetKey(candidate);
         else finder?.SetKey(candidate);
     }
 
@@ -164,6 +190,8 @@ public partial class SettingsWindow : Window
         }
         IsEnabled = false;
         if (dock != null) dock.IsEnabled = false;
+        centerWindow?.Shutdown();
+        center?.Dispose();
         launchWindow?.ShutdownLaunchpad();
         launchpad?.Dispose();
         searchWindow?.ShutdownSearch();

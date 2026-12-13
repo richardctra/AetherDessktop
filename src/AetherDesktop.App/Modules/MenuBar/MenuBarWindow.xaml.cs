@@ -56,9 +56,19 @@ public partial class MenuBarWindow : Window
         if (args.PropertyName == nameof(model.Visible)) shell?.SetVisible(model.Visible);
     }
 
+    public event Action<FrameworkElement>? CenterRequested;
+    public event Action? CenterDismissed;
+
+    private void OpenCenter(object sender, RoutedEventArgs e)
+    {
+        Dismiss();
+        CenterRequested?.Invoke(CenterButton);
+    }
+
     private void OpenPanel(object sender, RoutedEventArgs e)
     {
         if (sender is not Button { DataContext: WidgetViewModel widget } target) return;
+        CenterDismissed?.Invoke();
         var toggle = Panel.IsOpen && Panel.PlacementTarget == target;
         Dismiss();
         if (toggle) return;
@@ -135,7 +145,7 @@ public partial class MenuBarWindow : Window
         if (e.Key == Key.Escape) { Dismiss(); e.Handled = true; }
     }
 
-    private void Dismiss()
+    public void Dismiss()
     {
         hover.Stop();
         Panel.IsOpen = false;

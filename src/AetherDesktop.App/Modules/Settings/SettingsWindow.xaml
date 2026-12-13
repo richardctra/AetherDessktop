@@ -62,6 +62,12 @@
               <TextBlock Text="{DynamicResource LPTitle}"/>
             </StackPanel>
           </ListBoxItem>
+          <ListBoxItem AutomationProperties.Name="{DynamicResource CCTitle}">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Style="{StaticResource Icon}" Text="&#xE9E9;"/>
+              <TextBlock Text="{DynamicResource CCTitle}"/>
+            </StackPanel>
+          </ListBoxItem>
           <ListBoxItem AutomationProperties.Name="{DynamicResource About}">
             <StackPanel Orientation="Horizontal">
               <TextBlock Style="{StaticResource Icon}" Text="&#xE946;"/>
@@ -374,6 +380,42 @@
                   </Style.Triggers>
                 </Style>
               </StackPanel.Style>
+              <TextBlock Style="{StaticResource Heading}" Text="{DynamicResource CCTitle}"/>
+              <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource CCIntro}"/>
+              <StackPanel x:Name="CenterArea">
+                <Border Style="{StaticResource Card}" Padding="19,16">
+                  <StackPanel>
+                    <DockPanel>
+                      <Button DockPanel.Dock="Right" Command="{Binding ToggleCommand}" Background="{DynamicResource Tint}"
+                              Foreground="{DynamicResource Highlight}" Content="{DynamicResource CCOpen}"/>
+                      <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" Text="{DynamicResource SearchHotkey}"/>
+                      <TextBox x:Name="CenterKey" Margin="14,0" IsReadOnly="True" Width="162" HorizontalAlignment="Left"
+                               Text="{Binding HotkeyText, Mode=OneWay}" IsEnabled="{Binding CanEdit}" TextAlignment="Center"
+                               Padding="5" Background="{DynamicResource Base}" Foreground="{DynamicResource Ink}"
+                               BorderBrush="{DynamicResource Track}" VerticalContentAlignment="Center"
+                               AutomationProperties.Name="{DynamicResource SearchHotkey}" PreviewKeyDown="CaptureKey"/>
+                    </DockPanel>
+                    <TextBlock TextWrapping="Wrap" Margin="0,12,0,0" FontSize="13" Foreground="{DynamicResource Muted}" Text="{DynamicResource CCKeys}"/>
+                    <TextBlock Foreground="{DynamicResource Warning}" TextWrapping="Wrap" Margin="0,6,0,0"
+                               Text="{DynamicResource CCConflict}" Visibility="{Binding Conflict, Converter={StaticResource VisibleIf}}"/>
+                    <Button Command="{Binding ResetShortcutCommand}" IsEnabled="{Binding CanEdit}" Content="{DynamicResource LPReset}"
+                            Margin="0,14,0,0" HorizontalAlignment="Left"/>
+                  </StackPanel>
+                </Border>
+                <TextBlock FontWeight="SemiBold" Margin="2,18,0,3" Text="{DynamicResource CCHelp}"/>
+                <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource CCGuide}" LineHeight="22"/>
+                <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource CCLimits}" LineHeight="22"/>
+              </StackPanel>
+            </StackPanel>
+            <StackPanel>
+              <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                  <Setter Property="Visibility" Value="Collapsed"/>
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding Page}" Value="7"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </StackPanel.Style>
               <TextBlock Style="{StaticResource Heading}" Text="{DynamicResource About}"/>
               <Border Style="{StaticResource Card}" Margin="0,20,0,0" Padding="24">
                 <StackPanel>
@@ -500,6 +542,11 @@
               </Style>
             </Grid.Style>
             <Button x:Name="ResetButton" HorizontalAlignment="Left" Command="{Binding ResetCommand}" IsEnabled="{Binding CanEdit}" BorderThickness="1">
+              <Button.Style>
+                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                  <Style.Triggers><DataTrigger Binding="{Binding Page}" Value="6"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+                </Style>
+              </Button.Style>
               <StackPanel Orientation="Horizontal">
                 <TextBlock Style="{StaticResource Icon}" FontSize="14" Text="&#xE72C;"/>
                 <TextBlock Text="{DynamicResource ResetText}" FontSize="13"/>

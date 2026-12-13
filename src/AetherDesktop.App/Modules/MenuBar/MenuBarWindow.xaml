@@ -99,6 +99,14 @@
           </StackPanel>
         </Border>
       </Popup>
+      <Button x:Name="CenterButton" DockPanel.Dock="Right" Style="{StaticResource BarButton}" Click="OpenCenter"
+              ToolTip="{DynamicResource CCTitle}" AutomationProperties.Name="{DynamicResource CCTitle}" Margin="3,0,0,0">
+        <Canvas Width="18" Height="16">
+          <Path Data="M1,4 H17 M1,12 H17" Stroke="{DynamicResource Ink}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+          <Ellipse Width="6" Height="6" Canvas.Left="3" Canvas.Top="1" Fill="{DynamicResource Rail}" Stroke="{DynamicResource Ink}" StrokeThickness="1.6"/>
+          <Ellipse Width="6" Height="6" Canvas.Left="10" Canvas.Top="9" Fill="{DynamicResource Rail}" Stroke="{DynamicResource Ink}" StrokeThickness="1.6"/>
+        </Canvas>
+      </Button>
       <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Right">
         <ItemsControl x:Name="Indicators" ItemsSource="{Binding Items}">
           <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
