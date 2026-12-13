@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using AetherDesktop.App.Modules.Search;
+using AetherDesktop.App.Modules.Launchpad;
 using AetherDesktop.Core.Search;
 using System.Windows.Input;
 using System.Windows.Interop;
@@ -18,6 +19,32 @@ public partial class SettingsWindow : Window
     private bool ready;
     private DockWindow? dock;
     private DockViewModel? dockModel;
+
+    private LaunchpadViewModel? launchpad;
+    private LaunchpadWindow? launchWindow;
+    private Func<LaunchpadWindow>? createWindow;
+
+    public void AttachLaunchpad(LaunchpadViewModel viewModel, Func<LaunchpadWindow> factory)
+    {
+        launchpad = viewModel;
+        createWindow = factory;
+        LaunchArea.DataContext = viewModel;
+        SourceInitialized += (_, _) => viewModel.Attach(new WindowInteropHelper(this).Handle);
+        viewModel.ToggleRequested += ToggleLaunchpad;
+        if (dock != null) dock.LaunchpadRequested += ToggleLaunchpad;
+    }
+
+    private void ToggleLaunchpad()
+    {
+        if (closing || createWindow == null) return;
+        if (launchWindow == null)
+        {
+            launchWindow = createWindow();
+            launchWindow.VisibilityRequested += visible => dock?.SetLaunchpadActive(visible);
+        }
+        if (searchWindow?.IsVisible == true) searchWindow.Hide();
+        launchWindow.Toggle();
+    }
 
     private SearchViewModel? finder;
     private SearchWindow? searchWindow;
@@ -38,7 +65,10 @@ public partial class SettingsWindow : Window
         if (key is Key.Tab or Key.Escape or Key.LeftCtrl or Key.RightCtrl or Key.LeftShift or Key.RightShift
             or Key.LeftAlt or Key.RightAlt or Key.LWin or Key.RWin) return;
         args.Handled = true;
-        if (!args.IsRepeat) finder?.SetKey(new Shortcut((int)Keyboard.Modifiers, KeyInterop.VirtualKeyFromKey(key)));
+        if (args.IsRepeat) return;
+        var candidate = new Shortcut((int)Keyboard.Modifiers, KeyInterop.VirtualKeyFromKey(key));
+        if (sender == LaunchKey) launchpad?.SetKey(candidate);
+        else finder?.SetKey(candidate);
     }
 
     private MenuBarViewModel? widgets;
@@ -120,12 +150,13 @@ public partial class SettingsWindow : Window
         if (dock != null) dock.IsEnabled = false;
         if (searchWindow != null) searchWindow.Hide();
         if (finder != null) await finder.FlushAsync();
+        if (launchpad != null) await launchpad.FlushAsync();
         await model.FlushAsync();
         if (widgets != null) await widgets.FlushAsync();
         if (dockModel != null) await dockModel.FlushAsync();
         if (dock != null) dock.IsEnabled = true;
         IsEnabled = true;
-        if ((model.Status == SaveState.Failed || dockModel?.Failed == true || widgets?.Failed == true || finder?.Failed == true) && MessageBox.Show(this, (string)FindResource("ExitFailed"),
+        if ((model.Status == SaveState.Failed || dockModel?.Failed == true || widgets?.Failed == true || finder?.Failed == true || launchpad?.Failed == true) && MessageBox.Show(this, (string)FindResource("ExitFailed"),
             Title, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
         {
             closing = false;
@@ -133,6 +164,8 @@ public partial class SettingsWindow : Window
         }
         IsEnabled = false;
         if (dock != null) dock.IsEnabled = false;
+        launchWindow?.ShutdownLaunchpad();
+        launchpad?.Dispose();
         searchWindow?.ShutdownSearch();
         finder?.Dispose();
         bar?.Detach();

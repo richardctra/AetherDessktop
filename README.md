@@ -1,6 +1,27 @@
-# AetherDesktop · 0.4.0
+# AetherDesktop · 0.5.0
 
-Aplicativo WPF para personalizar a experiência do Windows. Esta versão inclui Aether Search, uma barra superior personalizável, um dock flutuante e preferências. A barra de tarefas permanece visível e o Explorer continua responsável pela área de trabalho.
+Aplicativo WPF para personalizar a experiência do Windows. Esta versão inclui Launchpad, Aether Search, uma barra superior personalizável, um dock flutuante e preferências. A barra de tarefas permanece visível e o Explorer continua responsável pela área de trabalho.
+
+## Launchpad
+
+Pressione **Ctrl + Alt + L**, clique nos quatro quadrados entre o símbolo A e a lupa do dock ou use **Preferências → Launchpad → Abrir Launchpad**. A grade ocupa a área útil do monitor principal, preservando a barra de tarefas do Windows. O dock do AetherDesktop volta ao fechar o painel.
+
+![Launchpad com um conjunto de aplicativos do Windows e uma pasta de teste](docs/images/launchpad.png)
+
+| Para | Como fazer |
+| --- | --- |
+| Encontrar e abrir | Digite parte do nome. A busca inclui o conteúdo das pastas e ignora acentos. Clique ou pressione Enter para abrir. Esc fecha o Launchpad. |
+| Mudar de página | Use a roda do mouse, as setas laterais ou Page Up e Page Down. |
+| Reordenar | Deixe a pesquisa vazia. Solte perto de uma borda do ícone de destino. Mantenha o arraste sobre uma seta lateral para mudar de página. Também é possível usar Ctrl + setas. |
+| Criar uma pasta | Solte um aplicativo no centro de outro ou clique com o botão direito e escolha **Criar pasta**. |
+| Editar uma pasta | Use o botão direito para renomear, mover um app para outra pasta ou desfazer a pasta. Dentro dela, use **Retirar da pasta** para devolver um app à grade. Backspace volta à grade sem alterar a pasta. Os programas instalados permanecem intactos. |
+| Fixar no dock | Use o botão direito sobre um aplicativo e escolha **Fixar no dock**. O alfinete indica a fixação. A opção **Desafixar** remove o atalho. |
+| Usar o teclado | Navegue pelas setas e abra o menu do item selecionado com Shift + F10 ou a tecla de menu. |
+| Alterar o atalho | Selecione o campo nas preferências do Launchpad e pressione Ctrl + Shift ou Ctrl + Alt com uma letra ou Espaço. Um conflito mantém o último registro válido. |
+
+O arquivo `config\launchpad.json` guarda nomes de pastas, ordem, identificadores locais e o atalho. Não move arquivos no disco. O catálogo é consultado sob demanda e pode levar até dois minutos para refletir alterações ao reabrir. Os aplicativos temporariamente ausentes preservam a posição para quando voltarem.
+
+**Compatibilidade com edições anteriores.** Ao fixar um aplicativo por identificador do catálogo, o dock usa o esquema 3. Versões até 0.4.0 não reconhecem esse formato. Para voltar ao esquema 2, desafixe os aplicativos do catálogo pela 0.5.0 antes de abrir uma edição mais antiga. As fixações tradicionais por executável continuam disponíveis.
 
 ## Aether Search
 
@@ -99,7 +120,7 @@ dotnet publish src/AetherDesktop.App -c Release -r win-x64 --self-contained true
 
 ## Dados e diagnóstico
 
-Os arquivos ficam em `%LOCALAPPDATA%\AetherDesktop\`. O aplicativo lê `config\settings.json`, conserva a versão anterior em `backups\settings.json` e registra eventos em `logs\`. Os caminhos e a ordem dos fixados ficam em `config\dock.json`, com o estado anterior em `backups\dock.json`. O novo esquema v2 do dock importa as fixações da 0.1.0. A versão antiga entra em modo de leitura se encontrar o formato novo. Para voltar ao formato antigo, preserve a cópia da v1 antes de fazer outras alterações, pois o backup é rotativo. Não compartilhe seus arquivos pessoais de configuração. Se houver erro de gravação, confira espaço e permissões antes de sair. Se o arquivo tiver um esquema mais recente, a edição fica desativada. Preserve o arquivo e use uma versão compatível do aplicativo.
+Os arquivos ficam em `%LOCALAPPDATA%\AetherDesktop\`. O aplicativo lê `config\settings.json`, conserva a versão anterior em `backups\settings.json` e registra eventos em `logs\`. Os caminhos e a ordem dos fixados ficam em `config\dock.json`, com o estado anterior em `backups\dock.json`. O esquema v2 do dock importa as fixações da 0.1.0. A partir da 0.5.0, as fixações do catálogo também podem usar o esquema 3. A versão antiga entra em modo de leitura se encontrar o formato novo. Para voltar ao formato antigo, preserve a cópia da v1 antes de fazer outras alterações, pois o backup é rotativo. Não compartilhe seus arquivos pessoais de configuração. Se houver erro de gravação, confira espaço e permissões antes de sair. Se o arquivo tiver um esquema mais recente, a edição fica desativada. Preserve o arquivo e use uma versão compatível do aplicativo.
 
 ## Guia do projeto
 

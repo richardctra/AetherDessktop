@@ -1,4 +1,8 @@
 using AetherDesktop.App.Modules.Dock;
+using AetherDesktop.App.Modules.Launchpad;
+using AetherDesktop.Core.Launchpad;
+using AetherDesktop.Infrastructure.Launchpad;
+using AetherDesktop.Windows.Launchpad;
 using AetherDesktop.App.Modules.Search;
 using AetherDesktop.Core.Search;
 using AetherDesktop.Infrastructure.Search;
@@ -57,7 +61,7 @@ public class WindowTests
         }) { IsBackground = true };
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
-        await completion.Task.WaitAsync(TimeSpan.FromSeconds(45), TestContext.Current.CancellationToken);
+        await completion.Task.WaitAsync(TimeSpan.FromSeconds(70), TestContext.Current.CancellationToken);
     }
 
     private static async Task ExerciseWindow(Application app)
@@ -79,7 +83,10 @@ public class WindowTests
             using var hooks = new WindowEvents();
             var desktop = new TestWindows();
             var dockStore = new JsonDockStore(root.FullName);
-            using var dockModel = new DockViewModel(desktop, dockStore, hooks, new IconService(), Log.Logger);
+            var catalog = new SystemApps();
+            var iconService = new IconService();
+            var launcherIcons = new LaunchpadIcons(iconService);
+            using var dockModel = new DockViewModel(desktop, dockStore, hooks, iconService, Log.Logger, catalog, launcherIcons);
             await dockModel.InitializeAsync();
             var dock = new DockWindow(dockModel);
             using var widgets = new MenuBarViewModel(new JsonWidgetStore(root.FullName), model, Log.Logger);
@@ -98,6 +105,15 @@ public class WindowTests
             window.AttachSearch(search, finder);
             window.AttachBar(bar, widgets);
             window.AttachDock(dock, dockModel);
+            var padStore = new LaunchpadStore(root.FullName);
+            using var launcher = new LaunchpadViewModel(catalog, launcherIcons, dockModel, padStore, model);
+            await launcher.InitializeAsync();
+            var pad = new LaunchpadWindow(launcher)
+            {
+                Left = -20000, Top = -20000, Width = 1080, Height = 650,
+                ShowActivated = false, IsHitTestVisible = false
+            };
+            window.AttachLaunchpad(launcher, () => pad);
             window.Left = -20000;
             window.Top = -20000;
             window.Show();
@@ -175,6 +191,11 @@ public class WindowTests
             model.IsEnglish = true;
             navigation.SelectedIndex = 5;
             Assert.Equal(5, model.Page);
+            model.IsPortuguese = true;
+            await ExerciseLaunchpad(launcher, pad, window, dockModel, padStore);
+            model.IsEnglish = true;
+            navigation.SelectedIndex = 6;
+            Assert.Equal(6, model.Page);
             navigation.SelectedIndex = 0;
             ((RadioButton)window.FindName("LightOption")).IsChecked = true;
             ((ListBox)window.FindName("ColorOptions")).SelectedIndex = 2;
@@ -409,6 +430,88 @@ public class WindowTests
             }
         }
         search.Hide();
+    }
+
+    private sealed class SystemApps : IApplicationCatalog
+    {
+        private readonly ApplicationCatalog source = new();
+        public CatalogApp? Lookup(string id) => source.Lookup(id);
+        public async Task<IReadOnlyDictionary<string, CatalogApp>> LoadAsync(CancellationToken token)
+        {
+            var installed = await source.LoadAsync(token);
+            var allowed = new HashSet<string>
+            {
+                "Assistência Rápida", "Bloco de Notas", "Calculadora", "Calendário", "Câmera", "Captura e Esboço",
+                "Clima", "Configurações", "Dicas", "Email", "Filmes e TV", "Fotos", "Game Bar", "Gerenciador de Tarefas",
+                "Gravador de Voz", "Lupa", "Mapa de Caracteres", "Mapas", "Microsoft Store", "Notas Autoadesivas",
+                "OneNote for Windows 10", "Paint", "Paint 3D", "Relógio", "Reprodutor Multimídia", "Segurança do Windows",
+                "Teclado Virtual", "Vincular ao Celular", "Visualizador 3D", "XBOX"
+            };
+            return installed.Values.Where(a => allowed.Contains(a.Hit.Title)).ToDictionary(a => a.Id);
+        }
+    }
+
+    private static async Task ExerciseLaunchpad(LaunchpadViewModel model, LaunchpadWindow pad, SettingsWindow settings,
+        DockViewModel dock, LaunchpadStore store)
+    {
+        var token = TestContext.Current.CancellationToken;
+        Assert.True(((StackPanel)settings.FindName("LaunchArea")).IsVisible);
+        Render(settings, "launchpad-settings");
+        if (Environment.GetEnvironmentVariable("AETHER_TEST_LAUNCHPAD") != "1") return;
+        pad.Show();
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        await model.OpenAsync();
+        await model.ArtworkReady;
+        Assert.False(model.Empty);
+        Assert.True(model.PageCount > 1);
+        Assert.Contains(model.PageItems, tile => tile.Icon != null);
+        var first = model.PageItems[0];
+        var second = model.PageItems[1];
+        ((Button)pad.FindName("Next")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Assert.Equal(1, model.Page);
+        model.Turn(-1);
+        Assert.Same(first, model.PageItems[0]);
+        model.Reorder(second.Id, first.Id, false);
+        Assert.Same(second, model.PageItems[0]);
+        model.Group(first.Id, second.Id, "Utilitários");
+        var group = model.PageItems[0];
+        Assert.True(group.Folder);
+        model.Enter(group);
+        Assert.True(model.Inside);
+        Assert.Equal(2, model.PageItems.Length);
+        model.Back();
+        model.Rename(group.Id, "Ferramentas");
+        await model.ArtworkReady;
+        Render(pad, "launchpad");
+        ((TextBox)pad.FindName("Filter")).Text = "calculadora";
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        var calculator = Assert.Single(model.PageItems);
+        Assert.False(model.CanArrange);
+        var pinCount = dock.Pinned.Count;
+        await model.PinAsync(calculator);
+        Assert.True(calculator.Pinned);
+        Assert.Equal(pinCount + 1, dock.Pinned.Count);
+        Assert.Contains(dock.Pinned, tile => tile.Item.App.Executable == calculator.Id && tile.Icon != null);
+        await model.PinAsync(calculator);
+        Assert.Equal(pinCount, dock.Pinned.Count);
+        model.Query = "no such application 112233";
+        Assert.True(model.Empty);
+        model.Query = "";
+        await model.FlushAsync();
+        Assert.Equal("Ferramentas", (await store.LoadAsync(token)).Layout.Items[0].Name);
+        model.Close();
+        await model.OpenAsync();
+        Assert.Equal("Ferramentas", model.PageItems[0].Title);
+        model.Enter(model.PageItems[0]);
+        model.Extract(first.Id);
+        Assert.False(model.Inside);
+        model.Dissolve(group.Id);
+        Assert.DoesNotContain(model.PageItems, tile => tile.Folder);
+        model.SetKey(new(1, 9));
+        Assert.True(model.Conflict);
+        pad.Dismiss();
+        await Task.Delay(360, token);
+        Assert.False(pad.IsVisible);
     }
 
     private static async Task ExercisePreviews(Window source)

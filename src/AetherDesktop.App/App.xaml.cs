@@ -1,6 +1,9 @@
 using System.Globalization;
 using AetherDesktop.App.Modules.Search;
+using AetherDesktop.App.Modules.Launchpad;
+using AetherDesktop.Infrastructure.Launchpad;
 using AetherDesktop.Windows.Search;
+using AetherDesktop.Windows.Launchpad;
 using AetherDesktop.Infrastructure.Search;
 using System.IO;
 using System.Windows;
@@ -68,11 +71,16 @@ public partial class App : Application
                 .AddSingleton<MenuBarWindow>()
                 .AddSingleton<SettingsViewModel>()
                 .AddSingleton<SettingsWindow>()
+                .AddSingleton<LaunchpadIcons>()
                 .AddSingleton<ApplicationCatalog>()
+                .AddSingleton<AetherDesktop.Core.Launchpad.IApplicationCatalog>(sp => sp.GetRequiredService<ApplicationCatalog>())
                 .AddSingleton<FileSearch>()
                 .AddSingleton(new SearchStore(root))
                 .AddSingleton<SearchViewModel>()
                 .AddSingleton<SearchWindow>()
+                .AddSingleton(new LaunchpadStore(root))
+                .AddSingleton<LaunchpadViewModel>()
+                .AddSingleton<LaunchpadWindow>()
                 .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
 
             var model = services.GetRequiredService<SettingsViewModel>();
@@ -92,6 +100,9 @@ public partial class App : Application
             var finder = services.GetRequiredService<SearchWindow>();
             settings.AttachSearch(finder, search);
             dock.SearchRequested += finder.Toggle;
+            var launcher = services.GetRequiredService<LaunchpadViewModel>();
+            await launcher.InitializeAsync();
+            settings.AttachLaunchpad(launcher, services.GetRequiredService<LaunchpadWindow>);
             bar.Attach();
             ShutdownMode = ShutdownMode.OnMainWindowClose;
             MainWindow.Show();

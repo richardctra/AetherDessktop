@@ -56,6 +56,12 @@
               <TextBlock Text="{DynamicResource SearchNav}"/>
             </StackPanel>
           </ListBoxItem>
+          <ListBoxItem AutomationProperties.Name="{DynamicResource LPTitle}">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Style="{StaticResource Icon}" Text="&#xECAA;"/>
+              <TextBlock Text="{DynamicResource LPTitle}"/>
+            </StackPanel>
+          </ListBoxItem>
           <ListBoxItem AutomationProperties.Name="{DynamicResource About}">
             <StackPanel Orientation="Horizontal">
               <TextBlock Style="{StaticResource Icon}" Text="&#xE946;"/>
@@ -323,6 +329,51 @@
                   </Style.Triggers>
                 </Style>
               </StackPanel.Style>
+              <TextBlock Style="{StaticResource Heading}" Text="{DynamicResource LPTitle}"/>
+              <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource LPIntro}"/>
+              <StackPanel x:Name="LaunchArea">
+                <Border Style="{StaticResource Card}" Padding="19,16">
+                  <StackPanel>
+                    <DockPanel>
+                      <Button DockPanel.Dock="Right" Command="{Binding ToggleCommand}" Background="{DynamicResource Tint}"
+                              Foreground="{DynamicResource Highlight}" Content="{DynamicResource LPOpen}"/>
+                      <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" Text="{DynamicResource SearchHotkey}"/>
+                      <TextBox x:Name="LaunchKey" Margin="14,0" IsReadOnly="True" Width="162" HorizontalAlignment="Left"
+                               Text="{Binding HotkeyText, Mode=OneWay}" IsEnabled="{Binding CanEdit}" TextAlignment="Center"
+                               Padding="5" Background="{DynamicResource Base}" Foreground="{DynamicResource Ink}"
+                               BorderBrush="{DynamicResource Track}" VerticalContentAlignment="Center"
+                               AutomationProperties.Name="{DynamicResource SearchHotkey}" PreviewKeyDown="CaptureKey"/>
+                    </DockPanel>
+                    <TextBlock TextWrapping="Wrap" Margin="0,12,0,0" FontSize="13" Foreground="{DynamicResource Muted}" Text="{DynamicResource LPHotkeyHint}"/>
+                    <TextBlock Foreground="{DynamicResource Warning}" TextWrapping="Wrap" Margin="0,6,0,0"
+                               Text="{DynamicResource LPConflict}" Visibility="{Binding Conflict, Converter={StaticResource VisibleIf}}"/>
+                    <Button Command="{Binding ResetShortcutCommand}" IsEnabled="{Binding CanEdit}" Content="{DynamicResource LPReset}"
+                            Margin="0,14,0,0" HorizontalAlignment="Left"/>
+                  </StackPanel>
+                </Border>
+                <TextBlock Margin="0,8,0,0" Text="{DynamicResource Failed}" Foreground="{DynamicResource Warning}" Visibility="{Binding Failed, Converter={StaticResource VisibleIf}}"/>
+                <TextBlock Text="{DynamicResource RecoveredText}" Foreground="{DynamicResource Warning}" Visibility="{Binding Recovered, Converter={StaticResource VisibleIf}}"/>
+                <TextBlock Text="{DynamicResource Unavailable}" Foreground="{DynamicResource Warning}">
+                  <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                      <Style.Triggers><DataTrigger Binding="{Binding CanEdit}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+                    </Style>
+                  </TextBlock.Style>
+                </TextBlock>
+                <TextBlock FontWeight="SemiBold" Margin="2,18,0,3" Text="{DynamicResource LPHelp}"/>
+                <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource LPOrganize}" LineHeight="22"/>
+                <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource LPKeyboard}" LineHeight="22"/>
+              </StackPanel>
+            </StackPanel>
+            <StackPanel>
+              <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                  <Setter Property="Visibility" Value="Collapsed"/>
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding Page}" Value="6"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </StackPanel.Style>
               <TextBlock Style="{StaticResource Heading}" Text="{DynamicResource About}"/>
               <Border Style="{StaticResource Card}" Margin="0,20,0,0" Padding="24">
                 <StackPanel>
@@ -444,6 +495,7 @@
                   <DataTrigger Binding="{Binding Page}" Value="2"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
                   <DataTrigger Binding="{Binding Page}" Value="3"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
                   <DataTrigger Binding="{Binding Page}" Value="4"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                  <DataTrigger Binding="{Binding Page}" Value="5"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
                 </Style.Triggers>
               </Style>
             </Grid.Style>

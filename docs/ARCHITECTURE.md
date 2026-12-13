@@ -1,4 +1,4 @@
-# Arquitetura · 0.4.0
+# Arquitetura · 0.5.0
 
 ## Limites dos projetos
 
@@ -111,3 +111,13 @@ SearchViewModel separa a entrada dos provedores ISearchProvider. A cada alteraç
 6. SearchStore grava hotkeys.json e search.json em esquema v1 com troca atômica. O histórico não tem backup para permitir limpeza completa da cópia administrada pelo aplicativo. Desligar o recurso limpa consultas e contadores. Arquivos de esquema mais novo impedem edição. O texto digitado não é registrado nos logs.
 
 Ações são selecionadas por enumeração. Web monta uma URL HTTPS com o termo codificado. Comandos exatos de energia exigem confirmação com resposta padrão negativa. O aplicativo usa um [executável de sistema com argumentos fixos](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/shutdown) para desligar e reiniciar, sem forçar o fechamento, e [SetSuspendState](https://learn.microsoft.com/en-us/windows/win32/api/powrprof/nf-powrprof-setsuspendstate) para suspensão. O texto de busca nunca é passado a um interpretador de comandos.
+
+## 0.5.0 · Launchpad e catálogo compartilhado
+
+ApplicationCatalog é compartilhado pela pesquisa, pelo Launchpad e pelo dock. Consulta a pasta de aplicativos do Shell e usa atalhos do menu Iniciar como alternativa. Reaproveita o resultado por até dois minutos. Quando disponível, a propriedade [System.Link.TargetParsingPath](https://learn.microsoft.com/en-us/windows/win32/properties/props-system-link-targetparsingpath) ajuda a associar um atalho clássico ao executável. Aplicativos empacotados podem ser associados pelo AppUserModelID.
+
+O Core gera a chave de cada aplicativo com SHA-256 a partir do destino normalizado. O Launchpad armazena chaves, ordem, pastas e atalho em config/launchpad.json. Para iniciar um aplicativo fixado pelo catálogo, o dock resolve a chave no catálogo local. Um identificador ausente não fornece um comando para execução. O formato 3 do dock é necessário apenas enquanto houver fixações desse tipo.
+
+LaunchpadLayout preserva os lugares de aplicativos ausentes e acrescenta os novos em ordem alfabética. A grade filtra os ausentes antes de paginar. LaunchpadStore valida o esquema, a unicidade das chaves e os limites da estrutura. Grava com substituição atômica e backup em backups/launchpad.json. Isola dados inválidos em .corrupt e bloqueia a gravação diante de um esquema futuro.
+
+A janela é criada sob demanda. O modelo cancela a leitura de imagens da página anterior, carrega até quatro por lote e inclui as miniaturas das pastas. LaunchpadIcons mantém até 160 imagens em memória. Para aplicativos empacotados, tenta [AppInfo.GetFromAppUserModelId](https://learn.microsoft.com/en-us/uwp/api/windows.applicationmodel.appinfo.getfromappusermodelid?view=winrt-28000) e o logotipo informado pelo pacote. Para ícones do Shell, usa [SHCreateItemFromParsingName](https://learn.microsoft.com/en-us/windows/win32/api/shobjidl_core/nf-shobjidl_core-shcreateitemfromparsingname) e [IShellItemImageFactory.GetImage](https://learn.microsoft.com/en-us/windows/win32/api/shobjidl_core/nf-shobjidl_core-ishellitemimagefactory-getimage), com liberação do bitmap nativo e da interface COM.

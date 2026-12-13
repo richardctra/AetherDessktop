@@ -5,6 +5,7 @@ public sealed record Shortcut(int Modifiers, int Key)
     public static Shortcut Default => new(1, 32);
     public bool IsValid() => this == Default || Modifiers is 3 or 5 or 6 or 7 &&
         Key is 32 or >= 65 and <= 90 && !(Modifiers == 3 && Key is 67 or 68 or 71 or 76 or 82);
+    public bool IsLaunchpadKey() => this == new Shortcut(3, 76) || this != Default && IsValid();
     public override string ToString() => ((Modifiers & 2) != 0 ? "Ctrl + " : "") +
         ((Modifiers & 1) != 0 ? "Alt + " : "") + ((Modifiers & 4) != 0 ? "Shift + " : "") +
         (Key == 32 ? "Space" : ((char)Key).ToString());

@@ -11,17 +11,21 @@ public sealed class SearchHotkey : IDisposable
     public event Action? Invoked;
     public Shortcut? Active { get; private set; }
 
-    public SearchHotkey(nint handle)
+    private readonly bool launchpad;
+
+    public SearchHotkey(nint handle, bool launchpad = false)
     {
+        this.launchpad = launchpad;
         source = HwndSource.FromHwnd(handle);
         source.AddHook(Receive);
     }
 
     public bool TrySet(Shortcut key)
     {
-        if (!key.IsValid()) return false;
+        if (!(launchpad ? key.IsLaunchpadKey() : key.IsValid())) return false;
         if (key == Active) return true;
-        var id = current == 0x5311 ? 0x5312 : 0x5311;
+        var first = launchpad ? 0x5321 : 0x5311;
+        var id = current == first ? first + 1 : first;
         if (!RegisterHotKey(source.Handle, id, key.Modifiers | 0x4000, key.Key)) return false;
         if (current != 0) UnregisterHotKey(source.Handle, current);
         current = id;

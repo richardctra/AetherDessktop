@@ -64,3 +64,13 @@ As preferências de pesquisa incluem o atalho global, a abertura manual, o contr
 ![Resultados de configurações](images/search-results.png)
 
 ![Preferências](images/search-settings.png)
+
+## Launchpad · 0.5.0
+
+O botão de quatro quadrados no dock abre uma grade sobre fundo translúcido na área útil principal. A grade adapta a quantidade de colunas e linhas ao espaço disponível. A busca recebe o foco ao abrir e inclui o conteúdo das pastas. Esc fecha o painel inteiro. Dentro de uma pasta, Backspace volta um nível com o campo vazio.
+
+![Grade paginada com uma pasta e aplicativos do Windows](images/launchpad.png)
+
+Para criar uma pasta, arraste um aplicativo até o centro de outro. Para mudar a ordem, solte junto à borda. Durante o arraste, manter o ponteiro sobre a seta lateral por 650 ms muda de página. Limpe a pesquisa para reorganizar a grade. Ctrl + setas move a seleção e Shift + F10 abre as ações. Ao abrir um aplicativo com sucesso, o painel fecha e libera o dock. As transições de opacidade de entrada e saída respeitam a preferência de animações do sistema.
+
+![Preferências e atalho do Launchpad](images/launchpad-settings.png)

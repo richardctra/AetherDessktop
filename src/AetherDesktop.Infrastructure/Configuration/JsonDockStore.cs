@@ -6,7 +6,7 @@ namespace AetherDesktop.Infrastructure.Configuration;
 
 public sealed class JsonDockStore(string root) : IDockStore
 {
-    private const int Schema = 2;
+    private const int Schema = 3;
     private sealed record Document(int SchemaVersion, string[] Pins, DockOptions? Options);
     private static readonly JsonSerializerOptions Options = new()
     {
@@ -79,7 +79,8 @@ public sealed class JsonDockStore(string root) : IDockStore
                 await using (var stream = new FileStream(temporary, FileMode.Create, FileAccess.Write,
                                  FileShare.None, 4096, FileOptions.Asynchronous | FileOptions.WriteThrough))
                 {
-                    var document = new Document(Schema, layout.Pins.ToArray(), layout.Options);
+                    var version = layout.Pins.Any(Core.Launchpad.CatalogApp.IsId) ? Schema : 2;
+                    var document = new Document(version, layout.Pins.ToArray(), layout.Options);
                     await JsonSerializer.SerializeAsync(stream, document, Options, token).ConfigureAwait(false);
                     await stream.FlushAsync(token).ConfigureAwait(false);
                 }

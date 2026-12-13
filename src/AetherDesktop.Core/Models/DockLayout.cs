@@ -1,3 +1,5 @@
+using AetherDesktop.Core.Launchpad;
+
 namespace AetherDesktop.Core.Models;
 
 public sealed record AppIdentity(string Key, string Name, string? Executable)
@@ -37,7 +39,7 @@ public sealed class DockLayout
         Options = options ?? new DockOptions();
         Options.Validate();
         var pins = paths.ToArray();
-        if (pins.Length > Limit || pins.Any(p => !AppIdentity.IsExecutable(p))
+        if (pins.Length > Limit || pins.Any(p => !AppIdentity.IsExecutable(p) && !CatalogApp.IsId(p))
             || pins.Distinct(Comparer).Count() != pins.Length)
             throw new InvalidDataException("Invalid dock layout.");
         Pins = Array.AsReadOnly(pins);
@@ -52,18 +54,21 @@ public sealed class DockLayout
         return new(updated, Options);
     }
 
-    public IReadOnlyList<DockItem> Compose(IEnumerable<RunningWindow> windows)
+    public IReadOnlyList<DockItem> Compose(IEnumerable<RunningWindow> windows, Func<string, CatalogApp?>? resolve = null)
     {
         var groups = windows.DistinctBy(w => w.Handle).GroupBy(w => w.App.Key, Comparer)
             .ToDictionary(g => g.Key, g => g.ToArray(), Comparer);
         var result = new List<DockItem>();
         foreach (var path in Pins)
         {
-            var app = AppIdentity.Desktop(path);
+            var catalog = CatalogApp.IsId(path) ? resolve?.Invoke(path) : null;
+            var app = CatalogApp.IsId(path)
+                ? new AppIdentity(catalog?.WindowKey ?? path, catalog?.Hit.Title ?? "", path)
+                : AppIdentity.Desktop(path);
             // An executable pin belongs to one group. Keep additional profiles separate.
             if (!groups.Remove(app.Key, out var running))
             {
-                var match = groups.Where(g => g.Value.Any(w => Comparer.Equals(w.App.Executable, path)))
+                var match = groups.Where(g => g.Value.Any(w => Comparer.Equals(w.App.Executable, catalog?.Executable ?? path)))
                     .OrderBy(g => g.Key, Comparer).FirstOrDefault();
                 if (match.Key != null)
                 {

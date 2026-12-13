@@ -1,4 +1,4 @@
-# Como validar a fundação, o dock, a barra superior e a pesquisa
+# Como validar o AetherDesktop
 
 ## Repetir a suíte
 
@@ -100,3 +100,28 @@ O build Release e a restauração bloqueada passaram sem avisos. A suíte passou
 Abertura amostrada em intervalos de 120 ms. Após exibir e ocultar a pesquisa e minimizar as preferências, a medição aguardou quatro segundos e coletou tempo de CPU normalizado pelo número de processadores lógicos por 12 s. As duas amostras excederam as metas iniciais de abertura, CPU e memória. Repetir em sessões mais longas. Não foi medido FPS.
 
 Para a validação manual, pressione Alt + Espaço com outro aplicativo em primeiro plano, altere o atalho em Pesquisa, confira a liberação do anterior, teste a navegação por setas e Enter e use Ctrl + Enter sobre um documento. Experimente a abertura de apps empacotados e pastas redirecionadas. Cancele a confirmação de energia sem interromper o computador. Não houve desligamento, reinício ou suspensão durante os testes.
+
+## 0.5.0 · Launchpad em 13/12/2026
+
+Compilação Release sem avisos. Foram aprovados 95 testes do núcleo e da infraestrutura e um cenário de integração WPF. Nenhuma falha ou caso ignorado. Para incluir os ensaios opcionais no Windows, use uma sessão de teste em pt-BR com os aplicativos nativos instalados. O cenário de AppBar reserva espaço temporariamente na tela.
+
+```powershell
+$env:AETHER_TEST_LAUNCHPAD = '1'
+$env:AETHER_TEST_ZONES = '1'
+$env:AETHER_TEST_APPBAR = '1'
+dotnet test --solution AetherDesktop.sln -c Release --no-build
+```
+
+O cenário WPF usa um perfil temporário e filtra o catálogo real por uma lista de aplicativos do sistema. A amostra local reuniu 30 aplicativos. Exercitou paginação, reordenação, criação e renomeação da pasta Ferramentas, busca por Calculadora, fixação e remoção no dock, gravação, reabertura, extração e dissolução da pasta. Parte das operações usou o modelo de apresentação diretamente. O perfil de produção permaneceu inalterado nessa suíte.
+
+No ensaio separado do portátil win-x64, a pesquisa abriu e fechou por mensagens WM_HOTKEY. A janela do Launchpad ficou visível 140 ms após a mensagem, com o catálogo já solicitado pela pesquisa. Essa medida exclui a conclusão da carga de ícones. O perfil registrou 231 itens em launchpad.json. O envio de Esc fechou o painel e restaurou o dock. A barra do Windows permaneceu visível. Ao sair, o limite superior da área útil voltou de 32 para 0 e o processo terminou com código 0. Os demais JSON de configuração mantiveram seus hashes.
+
+| Medida do portátil | Uma execução |
+| --- | ---: |
+| Três janelas iniciais visíveis | 2,985 s |
+| CPU média normalizada | 0,959% |
+| Memória residente ao fim | 259,51 MiB |
+
+Com as preferências minimizadas, houve quatro segundos de espera e 12 segundos de medição de CPU. A memória excedeu a meta de 150 MB. Uma amostra curta é insuficiente para certificar desempenho. Repetir com aberturas sucessivas e registrar FPS.
+
+Verificar manualmente as teclas físicas, arraste entre páginas em escalas diferentes, abertura de aplicativos clássicos e empacotados pelo painel e fechamento automático depois do lançamento. Os testes com mensagens validam o tratamento pela janela e deixam pendente a combinação física com outro processo em primeiro plano.

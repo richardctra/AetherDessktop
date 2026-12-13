@@ -1,4 +1,8 @@
 using System.IO;
+using System.Windows;
+using AetherDesktop.Core.Launchpad;
+using AetherDesktop.Windows.Search;
+using AetherDesktop.Windows.Launchpad;
 using System.Windows.Media;
 using System.Windows.Threading;
 using AetherDesktop.Core.Interfaces;
@@ -20,7 +24,8 @@ public sealed partial class DockTile(DockItem item, ImageSource? icon, bool divi
 }
 
 public sealed partial class DockViewModel(IDesktopWindows desktop, IDockStore store, WindowEvents events,
-    IconService icons, ILogger logger) : ObservableObject, IDisposable
+    IconService icons, ILogger logger, IApplicationCatalog? catalog = null, LaunchpadIcons? launchIcons = null)
+    : ObservableObject, IDisposable
 {
     private readonly DispatcherTimer refresh = new(DispatcherPriority.Background);
     private DockLayout layout = new([]);
@@ -89,6 +94,11 @@ public sealed partial class DockViewModel(IDesktopWindows desktop, IDockStore st
             logger.Warning("Dock unavailable {ErrorType}", ex.GetType().Name);
         }
         layout = result.Layout;
+        if (layout.Pins.Any(CatalogApp.IsId) && catalog != null)
+        {
+            try { await Task.Run(() => catalog.LoadAsync(CancellationToken.None)); }
+            catch (Exception ex) { logger.Warning("Catalog unavailable {Type}", ex.GetType().Name); }
+        }
         CanEdit = result.State != LoadState.ReadOnly;
         Recovered = result.State is LoadState.Recovered or LoadState.Reset;
         if (CanEdit && result.State != LoadState.Loaded) QueueSave();
@@ -156,7 +166,7 @@ public sealed partial class DockViewModel(IDesktopWindows desktop, IDockStore st
     private async Task RenderAsync()
     {
         int version = ++renderRevision;
-        var groups = layout.Compose(snapshot);
+        var groups = layout.Compose(snapshot, id => catalog?.Lookup(id));
         // Keep controls, mouse capture and icon bindings when only window titles or counts changed.
         if (groups.Count == Tiles.Count && groups.Select((group, i) =>
                 group.App == Tiles[i].Item.App && group.Pinned == Tiles[i].Item.Pinned).All(same => same))
@@ -167,17 +177,38 @@ public sealed partial class DockViewModel(IDesktopWindows desktop, IDockStore st
             SnapshotChanged?.Invoke();
             return;
         }
-        var result = await Task.Run(() => groups.Select((item, index) =>
+        var missing = (string)Application.Current.FindResource("CatalogMissing");
+        var result = await Task.Run(() => Task.WhenAll(groups.Select(async (item, index) =>
         {
             var path = item.App.Executable;
+            if (path != null && CatalogApp.IsId(path))
+            {
+                var app = catalog?.Lookup(path);
+                var art = app == null || launchIcons == null ? null : await launchIcons.GetAsync(app);
+                return new DockTile(item, art, false, app?.Hit.Title ?? missing);
+            }
             var icon = path != null && desktop.CanPin(path) ? icons.Get(path) : null;
             var name = icon != null ? icons.DisplayName(path!, item.App.Name) : item.App.Name;
             return new DockTile(item, icon, index > 0 && !item.Pinned && groups[index - 1].Pinned, name);
-        }).ToArray());
+        })));
         if (disposed || version != renderRevision) return;
         Tiles = result;
         UpdateAttention();
         SnapshotChanged?.Invoke();
+    }
+
+    public string? ExistingPin(CatalogApp app) => layout.Pins.FirstOrDefault(pin =>
+        pin == app.Id || DockLayout.Comparer.Equals(pin, app.Executable));
+
+    public async Task<bool> TogglePinAsync(CatalogApp app)
+    {
+        if (!CanEdit || disposed || catalog?.Lookup(app.Id) == null) return false;
+        var existing = ExistingPin(app);
+        if (existing == null && layout.Pins.Count >= DockLayout.Limit) return false;
+        if (!await ApplyAsync(existing == null ? layout.Place(app.Id, layout.Pins.Count)
+                : layout.Remove(existing))) return false;
+        await FlushAsync();
+        return !Failed;
     }
 
     public async Task<bool> PinAsync(string path, int index = int.MaxValue)
@@ -250,7 +281,18 @@ public sealed partial class DockViewModel(IDesktopWindows desktop, IDockStore st
     public async Task<bool> LaunchAsync(DockTile tile)
     {
         if (tile.Item.App.Executable is not { } path) return false;
-        bool success = await Task.Run(() => desktop.Launch(path));
+        bool success;
+        if (CatalogApp.IsId(path))
+        {
+            if (catalog?.Lookup(path) is not { } app) return false;
+            try { success = await Task.Run(() => SearchActions.Open(app.Hit, false, false)); }
+            catch (Exception ex)
+            {
+                logger.Warning("Catalog launch failed {Type}", ex.GetType().Name);
+                return false;
+            }
+        }
+        else success = await Task.Run(() => desktop.Launch(path));
         Schedule();
         return success;
     }

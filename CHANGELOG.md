@@ -1,13 +1,20 @@
 # Histórico
 
-## 0.4.0 · 13 de dezembro de 2026 · Avaliação local
+## 0.5.0 · 13 de dezembro de 2026 · Avaliação local
+
+- Launchpad com grade adaptável, pesquisa local imediata, páginas, navegação por teclado, fundo translúcido e animações que respeitam as preferências do Windows.
+- Criação e edição de pastas, reordenação e fixação de aplicativos no dock. Organização persistida em launchpad.json, com validação e backup.
+- Lançamento pelo dock, pelas preferências ou com Ctrl + Alt + L. Atalho personalizável com detecção de conflitos.
+- Catálogo compartilhado com Aether Search e dock, ícones do Windows carregados por página e suporte a fixações por identidade do catálogo.
+
+## 0.4.0 · 13 de dezembro de 2026 · Aprovada
 
 - Aether Search com acesso pela lupa do dock, preferências ou atalho global configurável. Detecção de conflitos e navegação por teclado.
 - Catálogo do Windows, busca de arquivos e pastas no índice com alternativa local limitada, configurações, calculadora e histórico opcional com limpeza.
 - Consultas assíncronas canceláveis, comandos em português e inglês, pesquisa web explícita e confirmação para desligar, reiniciar ou suspender.
 - Inclui a barra superior sem o botão da marca e com fechamento automático dos painéis.
 
-## 0.3.0 · 13 de dezembro de 2026 · Avaliação local
+## 0.3.0 · 13 de dezembro de 2026 · Aprovada
 
 - Correção na avaliação local com transparência real do fundo entre 0% e 100%, leitura de zonas térmicas do Windows e detecção da GPU NVIDIA em repouso.
 - Barra superior com reserva temporária de espaço e oito widgets configuráveis. Removido o botão da marca no topo e incluído o fechamento automático ao sair do indicador e do painel.

@@ -23,7 +23,13 @@ public partial class DockWindow
     private DockTile? previewTile;
     private bool closing;
     private bool tucked;
-    private bool Suppressed => !model.Visible || model.HideFullscreen && model.Fullscreen;
+    private bool launchpadActive;
+    public void SetLaunchpadActive(bool active)
+    {
+        launchpadActive = active;
+        UpdateVisibility();
+    }
+    private bool Suppressed => launchpadActive || !model.Visible || model.HideFullscreen && model.Fullscreen;
     private bool Busy => IsMouseOver || dragging || IsMouseCaptured || preview != null || menuOpen != null;
 
     private void InitializeInteraction()

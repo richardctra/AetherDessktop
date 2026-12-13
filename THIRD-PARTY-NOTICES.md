@@ -29,3 +29,7 @@ Em 12/12/2026 foram consultadas as páginas de pacotes, metadados de licença e 
 ## Pesquisa · 0.4.0
 
 Não há novo pacote NuGet. O catálogo de aplicativos, ADODB, Windows Search e os recursos de atalhos são componentes do Windows chamados localmente. A consulta web só é encaminhada ao Google por uma ação explícita no resultado. Nenhum cliente ou serviço de pesquisa externo é incorporado ao executável.
+
+## Launchpad · 0.5.0
+
+Nenhuma nova dependência de terceiros foi adicionada. O Launchpad consulta localmente os ícones fornecidos pelo Windows e pelos aplicativos instalados. Os nomes e ícones exibidos nas capturas de documentação pertencem aos respectivos titulares.

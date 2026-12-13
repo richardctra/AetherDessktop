@@ -49,7 +49,15 @@
 
 - [ ] Exercitar arraste real com mouse e diferentes escalas, reordenação com muitas janelas e menus em aplicações de instância única.
 - [ ] Validar jogos, janelas elevadas e aplicativos empacotados em máquinas de teste.
-- [ ] Aguardar aprovação para publicar o trabalho local e iniciar a 0.5.0. Preservar a separação entre os fontes das duas versões.
+- [x] Publicar separadamente 0.3.0 e 0.4.0 e verificar as tags no remoto.
+
+## Launchpad · 0.5.0
+
+- [x] Compartilhar o catálogo entre os três pontos de acesso. Carregar imagens por página, mostrar a grade, filtrar e paginar.
+- [x] Criar, renomear, agrupar, extrair, reordenar e desfazer pastas em um perfil temporário. Verificar persistência e recuperação.
+- [x] Fixar e remover um aplicativo empacotado, preservar o formato anterior em configurações contendo apenas executáveis.
+- [ ] Verificar arraste real entre páginas, mudanças de DPI, atalhos físicos em outros teclados e aplicativos com várias identidades.
+- [ ] Aguardar avaliação antes do commit e da etapa 0.6.0.
 
 ## Portões posteriores
 

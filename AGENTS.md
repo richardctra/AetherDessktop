@@ -2,7 +2,7 @@
 
 ## Começar uma sessão
 
-Leia README.md, docs/PROGRESS.md, docs/BACKLOG.md e os requisitos da etapa. Inspecione diretório, estado do Git e ferramentas antes de alterar arquivos. Respeite a etapa solicitada. As versões até a 0.2.0 foram aprovadas e publicadas. O titular autorizou avançar da 0.3.0 para a pesquisa após as duas correções da barra sem esperar aprovação. A 0.4.0 está em avaliação. As versões locais 0.3.0 e 0.4.0 compartilham a base 175343d e ainda não têm commits. Há um ZIP de fontes independente por versão na pasta de entregas. Preserve esses limites ao publicar após aprovação. Não inicie a 0.5.0 antes disso. Preserve o trabalho existente.
+Leia README.md, docs/PROGRESS.md, docs/BACKLOG.md e os requisitos da etapa. Inspecione diretório, estado do Git e ferramentas antes de alterar arquivos. Respeite a etapa solicitada. As versões até a 0.4.0 foram aprovadas e publicadas. A 0.5.0 está em avaliação local. Aguarde aprovação para publicar e iniciar a Central de controle na 0.6.0. Preserve o trabalho existente.
 
 ## Desenvolvimento
 

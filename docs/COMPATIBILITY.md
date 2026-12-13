@@ -57,3 +57,11 @@ No notebook de teste, o Windows Search estava ativo e a pasta de aplicativos do 
 A cobertura depende das pastas indexadas, permissões, atalhos válidos e diretórios acessíveis. A alternativa limitada consulta Área de Trabalho, Documentos, Downloads sob o perfil, Imagens, Música e Vídeos. Downloads redirecionados, conteúdo somente na nuvem, compartilhamentos e locais fora das áreas indexadas podem faltar. Algumas páginas de configurações variam por edição e política. Um aplicativo pode recusar a abertura pelo Shell. O atalho inicial pode estar ocupado por outro programa e modifica a função normal de Alt + Espaço apenas durante o registro.
 
 O Windows ou a política de energia pode negar os comandos de suspensão e desligamento. Não se eleva o aplicativo para contornar uma recusa. Não houve teste de transição de energia real nem abertura de um site com uma pesquisa.
+
+## Launchpad · 0.5.0
+
+A primeira edição ocupa a área útil do monitor principal. Preserva a barra de tarefas do Windows e o espaço reservado pela barra superior. Validar outros monitores, escalas e leitores de tela. O conjunto de aplicativos depende do catálogo exposto pelo Windows ao usuário atual. Um item sem ícone pode exibir apenas sua inicial. Os aplicativos ausentes voltam à posição anterior se mantiverem o mesmo identificador.
+
+Com aplicativos do catálogo fixados, o dock usa o esquema 3. Para voltar à 0.4.0 com o dock editável, desafixe esses itens na 0.5.0 e encerre normalmente. O dock volta ao esquema 2 quando restam apenas fixações tradicionais. A organização do Launchpad é independente.
+
+A medição após usar a pesquisa e o Launchpad registrou 259,51 MiB residentes, acima da meta de 150 MB. Consulte [o ensaio e seus limites](TESTING.md).

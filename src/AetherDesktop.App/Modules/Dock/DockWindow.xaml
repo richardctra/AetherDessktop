@@ -35,6 +35,15 @@
             </Viewbox>
           </Border>
         </Button>
+        <Button x:Name="LaunchButton" Style="{StaticResource Tile}" ToolTip="{DynamicResource LPOpen}"
+                AutomationProperties.Name="{DynamicResource LPOpen}" Click="OpenLaunchpad">
+          <UniformGrid Width="27" Height="27" Columns="2">
+            <Border CornerRadius="3" Background="{DynamicResource Highlight}" Margin="1.5"/>
+            <Border CornerRadius="3" Background="{DynamicResource Highlight}" Margin="1.5" Opacity=".65"/>
+            <Border CornerRadius="3" Background="{DynamicResource Highlight}" Margin="1.5" Opacity=".65"/>
+            <Border CornerRadius="3" Background="{DynamicResource Highlight}" Margin="1.5"/>
+          </UniformGrid>
+        </Button>
         <Button x:Name="SearchButton" Style="{StaticResource Tile}" ToolTip="{DynamicResource SearchOpen}"
                 AutomationProperties.Name="{DynamicResource SearchOpen}" Click="OpenSearch"
                 FontFamily="Segoe MDL2 Assets" FontSize="22" Content="&#xE721;"/>
