@@ -3,10 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
-using System.Windows.Interop;
-using System.Windows.Media;
 using AetherDesktop.Core.Models;
-using AetherDesktop.Windows.WindowManagement;
 using Microsoft.Win32;
 
 namespace AetherDesktop.App.Modules.Dock;
@@ -24,7 +21,7 @@ public partial class DockWindow : Window
         this.model = model;
         InitializeComponent();
         DataContext = model;
-        SourceInitialized += (_, _) => DesktopWindows.ConfigureDock(new WindowInteropHelper(this).Handle);
+        SourceInitialized += (_, _) => InitializeInteraction();
         SizeChanged += (_, _) => Position();
         Loaded += (_, _) => Position();
         SystemParameters.StaticPropertyChanged += WorkAreaChanged;
@@ -38,9 +35,25 @@ public partial class DockWindow : Window
 
     private void ModelChanged(object? sender, PropertyChangedEventArgs args)
     {
-        if (args.PropertyName != nameof(model.Visible)) return;
-        if (model.Visible) Show();
-        else Hide();
+        switch (args.PropertyName)
+        {
+            case nameof(model.Visible):
+            case nameof(model.AutoHide):
+            case nameof(model.Fullscreen):
+            case nameof(model.HideFullscreen):
+                UpdateVisibility();
+                break;
+            case nameof(model.Magnify): AnimateTiles(); break;
+            case nameof(model.Previews):
+            case nameof(model.PreviewDelay):
+                if (model.Previews) StartDwell();
+                else ClosePreview();
+                break;
+            case nameof(model.Tiles):
+                hovered = null;
+                ClosePreview();
+                break;
+        }
     }
 
     private void WorkAreaChanged(object? sender, PropertyChangedEventArgs e)
@@ -102,7 +115,7 @@ public partial class DockWindow : Window
         menu.Items.Add(Option(TextFor("OpenSettings"), ShowSettings));
         menu.Items.Add(Option(TextFor("PinFile"), ChooseFile, model.CanEdit));
         menu.Items.Add(Option(TextFor("ExitApp"), (_, _) => Application.Current.MainWindow?.Close()));
-        menu.IsOpen = true;
+        PresentMenu(menu);
         e.Handled = true;
     }
 
@@ -150,7 +163,9 @@ public partial class DockWindow : Window
             {
                 menu.Items.Add(Option(TextFor(tile.Item.Running ? "NewInstance" : "OpenApp"),
                     async (_, _) => await LaunchAsync(tile)));
-                menu.Items.Add(Option(TextFor(tile.Item.Pinned ? "Unpin" : "Pin"), async (_, _) =>
+                if (!tile.Item.Pinned && model.Pinned.Any(other => DockLayout.Comparer.Equals(path, other.Item.App.Executable)))
+                    menu.Items.Add(new MenuItem { Header = TextFor("SeparateProfile"), IsEnabled = false });
+                else menu.Items.Add(Option(TextFor(tile.Item.Pinned ? "Unpin" : "Pin"), async (_, _) =>
                 {
                     if (tile.Item.Pinned) await model.UnpinAsync(tile);
                     else if (!await model.PinAsync(path)) Alert("PinFailure");
@@ -158,7 +173,7 @@ public partial class DockWindow : Window
             }
             else menu.Items.Add(new MenuItem { Header = TextFor("PinUnavailable"), IsEnabled = false });
         }
-        menu.IsOpen = true;
+        PresentMenu(menu);
     }
 
     private void BeginMove(object sender, MouseButtonEventArgs e)
@@ -192,6 +207,7 @@ public partial class DockWindow : Window
         if (!dragging)
         {
             dragging = true;
+            AnimateTiles();
             if (!CaptureMouse()) { CancelMove(); return; }
         }
         slot = SlotAt(e.GetPosition(Items));
@@ -217,6 +233,7 @@ public partial class DockWindow : Window
         dragging = false;
         Cursor = null;
         if (IsMouseCaptured) ReleaseMouseCapture();
+        ScheduleHide();
     }
 
     protected override void OnLostMouseCapture(MouseEventArgs e)

@@ -51,10 +51,12 @@
                   <Border Background="{DynamicResource Track}" Width="1" Height="29" Margin="5,0"
                           Visibility="{Binding Divider, Converter={StaticResource VisibleIf}}"/>
                   <Button Style="{StaticResource Tile}" ToolTip="{Binding Label}" AutomationProperties.Name="{Binding Label}"
+                          MouseEnter="EnterTile" MouseLeave="LeaveTile"
                           PreviewMouseLeftButtonDown="BeginMove" Click="OpenTile"
                           MouseRightButtonUp="TileMenu" PreviewMouseDown="MiddleClick">
                     <Grid Width="50" Height="50">
-                      <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xECAA;" FontSize="26" Margin="0,0,0,5"
+                      <Grid x:Name="Art" RenderTransformOrigin=".5,.5" Width="34" Height="34" Margin="0,0,0,3">
+                      <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xECAA;" FontSize="26"
                                  VerticalAlignment="Center" HorizontalAlignment="Center">
                         <TextBlock.Style>
                           <Style TargetType="TextBlock">
@@ -63,7 +65,12 @@
                           </Style>
                         </TextBlock.Style>
                       </TextBlock>
-                      <Image Source="{Binding Icon}" Width="34" Height="34" Margin="0,0,0,5" RenderOptions.BitmapScalingMode="HighQuality"/>
+                      <Image Source="{Binding Icon}" Width="34" Height="34" RenderOptions.BitmapScalingMode="HighQuality"/>
+                      </Grid>
+                      <Ellipse Fill="#FFB55C" Stroke="{DynamicResource Base}" StrokeThickness="1.5" Width="12" Height="12"
+                               HorizontalAlignment="Left" VerticalAlignment="Top" Margin="1,1,0,0"
+                               AutomationProperties.Name="{DynamicResource RequestedAttention}"
+                               Visibility="{Binding AttentionRequested, Converter={StaticResource VisibleIf}}"/>
                       <Ellipse Width="5" Height="5" VerticalAlignment="Bottom" Margin="0,0,0,1" Fill="{DynamicResource Accent}"
                                Visibility="{Binding Item.Running, Converter={StaticResource VisibleIf}}"/>
                       <Border CornerRadius="8" Background="{DynamicResource Accent}" HorizontalAlignment="Right"

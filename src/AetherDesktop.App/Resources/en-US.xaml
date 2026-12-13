@@ -51,4 +51,19 @@
   <sys:String x:Key="MoveRight">Move right</sys:String>
   <sys:String x:Key="DockFailed">Could not save the Dock layout.</sys:String>
   <sys:String x:Key="AboutText">Customize the Dock, colors and language. Explorer and the taskbar continue working normally.</sys:String>
+  <sys:String x:Key="PreviousPage">Previous page</sys:String>
+  <sys:String x:Key="NextPage">Next page</sys:String>
+  <sys:String x:Key="PreviewMinimized">Minimized window</sys:String>
+  <sys:String x:Key="PreviewUnavailable">Preview unavailable</sys:String>
+  <sys:String x:Key="RequestedAttention">Attention requested</sys:String>
+  <sys:String x:Key="ZoomLabel">Magnify icons</sys:String>
+  <sys:String x:Key="PreviewLabel">Window previews</sys:String>
+  <sys:String x:Key="DelayLabel">Preview delay</sys:String>
+  <sys:String x:Key="AutoHideLabel">Auto-hide on leave</sys:String>
+  <sys:String x:Key="FullscreenLabel">Hide in full screen</sys:String>
+  <sys:String x:Key="AttentionLabel">Show attention alerts</sys:String>
+  <sys:String x:Key="AttentionOff">Windows did not provide alerts in this session.</sys:String>
+  <sys:String x:Key="EdgeHelp">Move the pointer to the center of the bottom edge to reveal the Dock. Leave full screen to see it again.</sys:String>
+  <sys:String x:Key="AlertHint">An amber dot means a window requested attention from Windows.</sys:String>
+  <sys:String x:Key="SeparateProfile">Another group of this application is already pinned.</sys:String>
 </ResourceDictionary>

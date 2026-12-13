@@ -17,7 +17,7 @@ public sealed record AppIdentity(string Key, string Name, string? Executable)
     }
 }
 
-public sealed record RunningWindow(nint Handle, uint ProcessId, string Title, AppIdentity App);
+public sealed record RunningWindow(nint Handle, uint ProcessId, string Title, AppIdentity App, bool Minimized = false);
 public sealed record DockItem(AppIdentity App, bool Pinned, IReadOnlyList<RunningWindow> Windows)
 {
     public bool Running => Windows.Count > 0;
@@ -30,8 +30,12 @@ public sealed class DockLayout
     public static readonly StringComparer Comparer = StringComparer.OrdinalIgnoreCase;
     public IReadOnlyList<string> Pins { get; }
 
-    public DockLayout(IEnumerable<string> paths)
+    public DockOptions Options { get; }
+
+    public DockLayout(IEnumerable<string> paths, DockOptions? options = null)
     {
+        Options = options ?? new DockOptions();
+        Options.Validate();
         var pins = paths.ToArray();
         if (pins.Length > Limit || pins.Any(p => !AppIdentity.IsExecutable(p))
             || pins.Distinct(Comparer).Count() != pins.Length)
@@ -39,13 +43,13 @@ public sealed class DockLayout
         Pins = Array.AsReadOnly(pins);
     }
 
-    public DockLayout Remove(string path) => new(Pins.Where(p => !Comparer.Equals(path, p)));
+    public DockLayout Remove(string path) => new(Pins.Where(p => !Comparer.Equals(path, p)), Options);
 
     public DockLayout Place(string path, int index)
     {
         var updated = Remove(path).Pins.ToList();
         updated.Insert(Math.Clamp(index, 0, updated.Count), path);
-        return new(updated);
+        return new(updated, Options);
     }
 
     public IReadOnlyList<DockItem> Compose(IEnumerable<RunningWindow> windows)
@@ -56,7 +60,17 @@ public sealed class DockLayout
         foreach (var path in Pins)
         {
             var app = AppIdentity.Desktop(path);
-            groups.Remove(app.Key, out var running);
+            // An executable pin belongs to one group. Keep additional profiles separate.
+            if (!groups.Remove(app.Key, out var running))
+            {
+                var match = groups.Where(g => g.Value.Any(w => Comparer.Equals(w.App.Executable, path)))
+                    .OrderBy(g => g.Key, Comparer).FirstOrDefault();
+                if (match.Key != null)
+                {
+                    groups.Remove(match.Key, out running);
+                    app = app with { Key = match.Key };
+                }
+            }
             result.Add(new(app, true, running ?? []));
         }
         foreach (var group in groups.Values.OrderBy(g => g[0].App.Name, Comparer)

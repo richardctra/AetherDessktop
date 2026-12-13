@@ -10,6 +10,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using System.Windows.Interop;
 using AetherDesktop.App.Modules.Settings;
 using AetherDesktop.App.Themes;
 using AetherDesktop.Infrastructure.Configuration;
@@ -101,6 +102,23 @@ public class WindowTests
             Assert.All(dockModel.Pinned, t => Assert.NotNull(t.Icon));
             model.IsPortuguese = true;
             Render(window, "dock-settings");
+            ((CheckBox)window.FindName("MagnifyOption")).IsChecked = false;
+            ((CheckBox)window.FindName("HideFullscreenOption")).IsChecked = false;
+            var previewDelay = (Slider)window.FindName("PreviewDelaySlider");
+            for (int n = 200; n <= 800; n += 50) previewDelay.Value = n;
+            Assert.False(dockModel.Magnify);
+            Assert.False(dockModel.HideFullscreen);
+            Assert.Equal(800, dockModel.PreviewDelay);
+            ((CheckBox)window.FindName("PreviewsOption")).IsChecked = false;
+            Assert.False(((Slider)window.FindName("PreviewDelaySlider")).IsEnabled);
+            dockModel.Previews = true;
+            dockModel.Magnify = true;
+            await ExercisePreviews(window);
+            dockModel.HideFullscreen = true;
+            dockModel.Fullscreen = true;
+            Assert.False(dock.IsVisible);
+            dockModel.Fullscreen = false;
+            Assert.True(dock.IsVisible);
             model.IsEnglish = true;
             Render(dock, "dock");
             dockModel.Visible = false;
@@ -119,6 +137,7 @@ public class WindowTests
             Assert.True(await dockModel.PinAsync(first.Item.App.Executable!));
             await dockModel.FlushAsync();
             var saved = await new JsonDockStore(root.FullName).LoadAsync(new([]), TestContext.Current.CancellationToken);
+            Assert.Equal(800, saved.Layout.Options.PreviewDelay);
             Assert.Equal(first.Item.App.Executable, saved.Layout.Pins[2]);
             Assert.Equal(third.Item.App.Executable, saved.Layout.Pins[0]);
             Assert.False(await dockModel.PinAsync("powershell /c example"));
@@ -146,6 +165,59 @@ public class WindowTests
             Assert.Equal(new Core.Models.DesktopSettings(), (await store.LoadAsync(TestContext.Current.CancellationToken)).Settings);
         }
         finally { root.Delete(true); }
+    }
+
+    private static async Task ExercisePreviews(Window source)
+    {
+        var hwnd = new WindowInteropHelper(source).Handle;
+        var window = new RunningWindow(hwnd, (uint)Environment.ProcessId, "AetherDesktop",
+            AppIdentity.Desktop(Environment.ProcessPath!));
+        var preview = new PreviewWindow("AetherDesktop", [window], 0, 0, _ => { })
+        {
+            WindowStartupLocation = WindowStartupLocation.Manual, Left = -20000, Top = -20000
+        };
+        try
+        {
+            preview.Show();
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            Assert.Equal(1, preview.LiveCount);
+            var unavailable = window with { ProcessId = 0 };
+            preview.Refresh([window, unavailable, unavailable, unavailable, unavailable]);
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            Assert.Equal(1, preview.LiveCount);
+            var next = (Button)preview.FindName("Next");
+            Assert.True(next.IsEnabled);
+            next.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            Assert.Equal(0, preview.LiveCount);
+            ((Button)preview.FindName("Previous")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            Assert.Equal(1, preview.LiveCount);
+            var registrations = new ThumbnailService();
+            using (registrations)
+            {
+                var destination = new WindowInteropHelper(preview).Handle;
+                Assert.Equal(PreviewStatus.Unavailable, registrations.Show(destination,
+                    window with { ProcessId = 0 }, 0, 0, 100, 100));
+                Assert.Equal(PreviewStatus.Unavailable, registrations.Show(hwnd, window, 0, 0, 100, 100));
+                Assert.Equal(PreviewStatus.Unavailable, registrations.Show(destination, window, 0, 0, 0, 100));
+                Assert.Equal(0, registrations.Count);
+                source.WindowState = WindowState.Minimized;
+                await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                Assert.Equal(PreviewStatus.Minimized, registrations.Show(destination, window, 0, 0, 100, 100));
+                source.WindowState = WindowState.Normal;
+                await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                for (int i = 0; i < 20; i++)
+                {
+                    Assert.Equal(PreviewStatus.Live, registrations.Show(destination, window, 0, 0, 100, 100));
+                    Assert.Equal(1, registrations.Count);
+                    registrations.Clear();
+                    Assert.Equal(0, registrations.Count);
+                }
+            }
+        }
+        finally { preview.Close(); }
+        Assert.Equal(0, preview.LiveCount);
     }
 
     private sealed class TestWindows : IDesktopWindows

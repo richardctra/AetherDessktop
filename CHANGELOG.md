@@ -1,6 +1,15 @@
 # Histórico
 
-## 0.1.0 · 12 de dezembro de 2026 · Avaliação local
+## 0.2.0 · 12 de dezembro de 2026 · Avaliação local
+
+- Prévias ao vivo via DWM, escolha de janelas, paginação, alternativa textual e ajuste de atraso.
+- Ampliação dos ícones e vizinhos, recolhimento opcional e detecção de tela cheia no monitor principal.
+- Identidade por janela, sinalização de pedidos de atenção compatíveis e controles em português e inglês.
+- Esquema v2 do dock com migração automática da v1. Reutilização de ícones e controles, atualização de título sem reconstruir toda a faixa e agrupamento das gravações do controle de atraso.
+- Pacote portátil em arquivo único com compressão externa para reduzir a memória residente observada.
+- Correção para manter o dock revelado enquanto o ponteiro fica parado no limite inferior da tela.
+
+## 0.1.0 · 12 de dezembro de 2026 · Aprovada
 
 - Novo dock WPF flutuante com ícones dos executáveis, indicadores, agrupamento básico e separação entre fixados e temporários.
 - Ações para abrir, minimizar, restaurar e selecionar janelas, menu de contexto, botão do meio, fixação e reordenação por arraste.

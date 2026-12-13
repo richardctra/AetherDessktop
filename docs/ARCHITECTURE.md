@@ -1,4 +1,4 @@
-# Arquitetura · 0.1.0
+# Arquitetura · 0.2.0
 
 ## Limites dos projetos
 
@@ -44,8 +44,32 @@ A gravação cria um temporário na mesma pasta, escreve o documento validado e 
 
 A janela principal continua responsável pelo encerramento. Minimizar preferências mantém a janela flutuante. DockWindow usa WS_EX_NOACTIVATE e WS_EX_TOOLWINDOW para preservar a janela em primeiro plano durante o clique. A posição usa a área de trabalho disponível do monitor primário. Não há manipulação da barra de tarefas.
 
-DesktopWindows captura janelas visíveis, sem as do próprio processo, auxiliares, ocultas pelo DWM ou sem título. A identidade usa o AppUserModelID de processo quando disponível e o caminho completo em aplicativos Win32 comuns. Hosts compartilhados sem identidade segura mantêm janelas separadas. São lidos somente os metadados necessários para exibição. A ativação verifica o identificador do processo novamente. Não há injeção de teclas ou tentativa de contornar restrições de foco.
+DesktopWindows captura janelas visíveis, sem as do próprio processo, auxiliares, ocultas pelo DWM ou sem título. A identidade prioriza AppUserModelID por janela, seguido do identificador do processo e do caminho completo em aplicativos Win32 comuns. Hosts compartilhados sem identidade segura mantêm janelas separadas. São lidos somente os metadados necessários para exibição. A ativação verifica o identificador do processo novamente. Não há injeção de teclas ou tentativa de contornar restrições de foco.
 
 WindowEvents instala [SetWinEventHook](https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-setwineventhook) na thread do Dispatcher, recebe eventos fora do processo, agrupa mudanças por 200 ms e remove os hooks ao sair. Se faltar algum registro, a atualização periódica de quatro segundos serve de alternativa. A ocultação pelo usuário pausa as atualizações. Enumeração, leitura de ícones e persistência ocorrem fora do Dispatcher. O cache de até 160 ícones converte HICON em BitmapSource congelado e libera cada handle conforme [SHGetFileInfoW](https://learn.microsoft.com/windows/win32/api/shellapi/nf-shellapi-shgetfileinfow).
 
-DockLayout conserva a ordem dos fixados, deduplica janelas e ordena os demais grupos pelo nome. O catálogo mínimo é composto por executáveis padrão presentes, arquivos adicionados e janelas, sem indexar o computador. O JSON v1 contém schemaVersion e pins, uma lista de até 64 caminhos locais únicos. O formato anterior aceito é um array simples. A gravação serializa revisões, usa arquivo temporário, substituição atômica e backup. Um esquema futuro impede a edição. Uma lista vazia é válida. Títulos, PIDs e identificadores de janelas nunca entram no arquivo. Ao sair, as duas configurações são descarregadas e falhas exigem confirmação.
+DockLayout conserva a ordem dos fixados, deduplica janelas e ordena os demais grupos pelo nome. O catálogo mínimo é composto por executáveis padrão presentes, arquivos adicionados e janelas, sem indexar o computador. O JSON v2 contém schemaVersion, pins (até 64 caminhos locais únicos) e options. A v1 e o formato de array são migrados na leitura. A gravação serializa revisões, usa arquivo temporário, substituição atômica e backup. Um esquema futuro impede a edição. Uma lista vazia é válida. Títulos, PIDs e identificadores de janelas nunca entram no arquivo. Ao sair, as duas configurações são descarregadas e falhas exigem confirmação.
+
+## Dock avançado · 0.2.0
+
+- **Identidade.** WindowIdentity consulta [SHGetPropertyStoreForWindow](https://learn.microsoft.com/windows/win32/api/shellapi/nf-shellapi-shgetpropertystoreforwindow) e [System.AppUserModel.ID](https://learn.microsoft.com/windows/win32/properties/props-system-appusermodel-id). O PROPVARIANT e o objeto COM são liberados ao final. Na ausência desse valor, o serviço recorre à identidade de processo ou ao caminho. A fixação continua por executável. A associação por caminho exato tem precedência. Se só existirem grupos explícitos, o primeiro identificador em ordem estável recebe a fixação. Os demais grupos aparecem como temporários.
+- **Prévia.** PreviewWindow é uma janela WPF opaca de nível superior sem ativação. ThumbnailService verifica identidade, minimização e afinidade reportada antes de registrar uma miniatura por cartão visível. Ajusta o retângulo ao DPI e preserva a proporção. O Windows compõe a miniatura. Não há captura em disco nem temporizador de quadros. A mudança de página, fechamento ou erro libera os registros.
+- **Visibilidade.** A opção manual da sessão e a supressão em tela cheia têm precedência sobre a revelação por borda. Eventos de foco e posição acionam a avaliação do monitor primário. Suspende-se a enumeração periódica das janelas enquanto o dock está suprimido por tela cheia. O ponteiro é consultado a cada 120 ms apenas durante o recolhimento e novamente ao expirar o atraso de saída. O dock suspende o recolhimento sobre menus, durante arraste e com prévia aberta.
+- **Atenção.** ShellAttention encapsula RegisterShellHookWindow e HSHELL_FLASH. A inscrição opcional fica associada ao HWND do dock. Não lê o conteúdo de notificações. Ao ativar ou fechar a janela, o identificador é removido da lista de alertas.
+- **Desempenho.** Os cartões são reaproveitados quando mudam apenas títulos, minimização ou quantidade de janelas. A ampliação utiliza transformações de renderização. As alterações de atraso são agrupadas por 250 ms antes da escrita. O pacote win-x64 usa arquivo único sem compressão interna e ZIP externo.
+- **Persistência.** O esquema 2 aceita o formato antigo em lista e o objeto da v1. Preserva os caminhos, valida o intervalo do atraso e acrescenta opções com os padrões abaixo. A visibilidade manual permanece exclusiva da sessão.
+
+```json
+{
+  "schemaVersion": 2,
+  "pins": [],
+  "options": {
+    "magnify": true,
+    "previews": true,
+    "autoHide": false,
+    "hideFullscreen": true,
+    "attention": true,
+    "previewDelay": 500
+  }
+}
+```

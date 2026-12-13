@@ -22,11 +22,19 @@ Foi mantido o .NET 10 pedido pelo projeto porque o aplicativo compilou, executou
 - O efeito de vidro usa apenas elementos da própria janela. Desfoque do desktop pelo DWM, miniaturas protegidas/minimizadas, notificações e identificação avançada por janela ainda exigem experimentos.
 - Áudio, brilho, Wi-Fi, Bluetooth, foco, sensores, mídia, wallpapers e tela cheia ficam nas respectivas etapas. Avaliar APIs públicas, permissões e disponibilidade por hardware. Encaminhar às configurações do Windows quando apropriado.
 - Suspensão, retomada, reinício do Explorer, detecção de travamento e recuperação ainda não foram testados. Esta versão não altera a barra original nem inicia com o Windows.
-- Não foram medidos consumo ocioso, memória, FPS ou tempo de inicialização. O pacote de avaliação não tem assinatura Authenticode.
+- Há amostras locais de consumo e abertura em [TESTING.md](TESTING.md). FPS e estabilidade prolongada continuam pendentes. O pacote de avaliação não tem assinatura Authenticode.
 
-## Dock 0.1.0
+## Histórico do dock 0.1.0
 
 - Validado com janelas Win32/WPF normais no monitor principal. O teste portátil encontrou o dock 4 pixels acima do limite inferior da área disponível e a barra visível. Não foi testada a passagem entre monitores.
 - A verificação de identidade usa [GetApplicationUserModelId](https://learn.microsoft.com/windows/win32/api/appmodel/nf-appmodel-getapplicationusermodelid) por processo e caminho completo. Ainda não lê identificadores específicos de cada janela. Perfis de navegador com o mesmo executável podem se agrupar. Aplicações empacotadas, protegidas e hosts compartilhados podem usar ícone genérico e oferecer apenas seleção. A seleção de janelas está sujeita às [restrições do Windows](https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-setforegroundwindow).
 - Fixação limitada a executáveis .exe em discos fixos, sem parâmetros, atalhos, links simbólicos de arquivo nem caminhos UNC. O ícone vem do executável. Aplicativos de instância única decidem o que fazer com novas solicitações.
 - Não há execução de texto digitado, inicialização no login, recuperação auxiliar, miniaturas DWM, ampliação, badges de notificações ou ocultação automática nesta versão. A cor do vidro é aplicada sobre uma camada de contraste no dock.
+
+## Dock 0.2.0
+
+O aplicativo usa [miniaturas do DWM](https://learn.microsoft.com/windows/win32/api/dwmapi/nf-dwmapi-dwmregisterthumbnail) entre janelas de nível superior. Uma janela minimizada usa um cartão de texto. O serviço respeita a afinidade de exibição quando legível. [GetWindowDisplayAffinity](https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-getwindowdisplayaffinity) tem limitações. Dependendo da aplicação, o compositor pode devolver uma imagem preta ou estática mesmo após registro bem-sucedido. Não há tentativa de contornar a proteção.
+
+[RegisterShellHookWindow](https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-registershellhookwindow) é documentada com ressalva de que pode mudar ou desaparecer. Foi isolada para observar somente pedidos de atenção HSHELL_FLASH, sem acesso a notificações pessoais. Se o registro falhar, o controle fica indisponível com uma explicação. Uma notificação que não pede atenção à janela pode não produzir sinal.
+
+A tela cheia foi validada com janela WPF sem moldura no monitor principal. Jogos exclusivos, áreas de trabalho virtuais, aplicativos elevados, DRM e escalas diferentes entre monitores ainda não foram validados. Grupos de perfil separados dependem dos identificadores publicados pelo aplicativo. A fixação salva apenas o caminho do executável e não recria argumentos de perfil.

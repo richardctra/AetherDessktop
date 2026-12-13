@@ -94,9 +94,15 @@ public sealed class DesktopWindows : IDesktopWindows
                 apps[pid] = app = ReadIdentity(pid);
             var text = title.ToString().Trim();
             if (text.Length == 0) return true;
-            if (name == "ApplicationFrameWindow" || app.Executable == null && app.Key.StartsWith("pid:"))
+            var explicitId = WindowIdentity.Read(handle);
+            if (explicitId != null)
+            {
+                bool shared = name == "ApplicationFrameWindow" || app.Executable == null;
+                app = new("aumid:" + explicitId, shared ? text : app.Name, shared ? null : app.Executable);
+            }
+            else if (name == "ApplicationFrameWindow" || app.Executable == null && app.Key.StartsWith("pid:"))
                 app = new($"window:{pid}:{handle}", text, null);
-            windows.Add(new(handle, pid, text, app));
+            windows.Add(new(handle, pid, text, app, IsIconic(handle)));
             return true;
         }, 0);
         return windows;

@@ -51,4 +51,19 @@
   <sys:String x:Key="MoveRight">Mover à direita</sys:String>
   <sys:String x:Key="DockFailed">Não foi possível salvar a ordem do dock.</sys:String>
   <sys:String x:Key="AboutText">Personalize o dock, as cores e o idioma. O Explorer e a barra de tarefas continuam funcionando normalmente.</sys:String>
+  <sys:String x:Key="PreviousPage">Página anterior</sys:String>
+  <sys:String x:Key="NextPage">Próxima página</sys:String>
+  <sys:String x:Key="PreviewMinimized">Janela minimizada</sys:String>
+  <sys:String x:Key="PreviewUnavailable">Prévia indisponível</sys:String>
+  <sys:String x:Key="RequestedAttention">Pedido de atenção</sys:String>
+  <sys:String x:Key="ZoomLabel">Ampliar ícones</sys:String>
+  <sys:String x:Key="PreviewLabel">Prévias de janelas</sys:String>
+  <sys:String x:Key="DelayLabel">Atraso da prévia</sys:String>
+  <sys:String x:Key="AutoHideLabel">Ocultar ao sair do dock</sys:String>
+  <sys:String x:Key="FullscreenLabel">Ocultar em tela cheia</sys:String>
+  <sys:String x:Key="AttentionLabel">Sinalizar pedidos de atenção</sys:String>
+  <sys:String x:Key="AttentionOff">O Windows não disponibilizou os alertas nesta sessão.</sys:String>
+  <sys:String x:Key="EdgeHelp">Para revelar o dock, leve o ponteiro ao centro da borda inferior. Em tela cheia, saia desse modo para vê-lo novamente.</sys:String>
+  <sys:String x:Key="AlertHint">O ponto âmbar indica que uma janela pediu atenção ao Windows.</sys:String>
+  <sys:String x:Key="SeparateProfile">Outro grupo deste aplicativo já está fixado.</sys:String>
 </ResourceDictionary>

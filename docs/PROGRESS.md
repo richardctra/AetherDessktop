@@ -1,6 +1,19 @@
-# Progresso · AetherDesktop 0.1.0
+# Progresso · AetherDesktop 0.2.0
 
-**12/12/2026 · Dock básico implementado para avaliação.** Branch de trabalho feature/dock-0.1.0. Aguardar aprovação antes de versionar ou avançar para a 0.2.0.
+**12/12/2026 · Dock avançado em avaliação local.** Branch de trabalho feature/dock-0.2.0. Não publicar a 0.2.0 nem iniciar a barra superior sem aprovação.
+
+## Estado da 0.2.0
+
+- Implementadas miniaturas DWM paginadas, ampliação dos ícones próximos, ocultação e revelação na borda, detecção de tela cheia no monitor primário, agrupamento com identidade por janela e sinalização de pedidos de atenção do Shell.
+- Adicionados controles localizados e configurações persistentes. O teste da edição portátil migrou o dock real da v1 para a v2. Os três caminhos permaneceram na mesma ordem e o hash do backup coincidiu com o original. O Explorer e a barra original permaneceram disponíveis.
+- Release sem erros nem avisos. 44 casos do núcleo e armazenamento e uma integração WPF passaram. O ensaio externo acompanhou a mudança de cor da janela na prévia, a liberação dos registros, o retorno pela borda, a ocultação em tela cheia e o ciclo do sinal de atenção. Ver [TESTING.md](TESTING.md).
+- Corrigida a possível oscilação de visibilidade com o ponteiro parado na borda. O pacote final sem compressão interna mediu 103,69 MiB residentes e CPU média de 0,016% em amostra de 12,144 s com as preferências minimizadas. Abertura observada em cerca de 1,3 s. Não houve medição de FPS.
+- Nenhuma nova dependência externa. Aplicações protegidas, jogos exclusivos, DPI misto, perfis reais de navegadores e estabilidade por longos períodos continuam pendentes. A página de compatibilidade explica os limites dos alertas e da identidade por janela.
+- Próxima versão planejada após autorização do titular: 0.3.0, barra superior e widgets.
+
+## Histórico da 0.1.0
+
+Dock básico aprovado e publicado.
 
 ## Entrega do dock
 
@@ -14,13 +27,11 @@
 
 ## Git e retomada
 
-O titular confirmou [richardctra/AetherDessktop](https://github.com/richardctra/AetherDessktop). A main local e origin/main apontam para 92bfb92, a fundação aprovada. O commit foi publicado pelo conector GitHub sobre o commit inicial 7d8c693. O comando Git por HTTPS não autenticou e o código de dispositivo expirou. A árvore remota d1355aa foi comparada com o conteúdo local aprovado e coincide integralmente, incluindo o readme inicial vazio do remoto.
-
-A tag v0.0.1 aponta localmente para 037df70. O merge anterior 37925f1 foi preservado em local/foundation e feature/dock. A tag ainda não foi enviada. O conector disponível cria commits e atualiza branches, mas não publica tags. A publicação da tag está pendente de autenticação Git. Não substituir a tag nem reescrever o histórico remoto. Para a próxima aprovação, partir de feature/dock-0.1.0, baseada na main já sincronizada. A 0.1.0 permanece local, sem commit ou tag.
+O titular confirmou [richardctra/AetherDessktop](https://github.com/richardctra/AetherDessktop). O Git local foi autenticado. As tags foram publicadas e verificadas. A main local e origin/main coincidem em 1c0b152, também marcado por v0.1.0. O conteúdo publicado foi conferido contra a árvore aprovada. A tag v0.0.1 aponta para o commit local original 037df70, publicado separadamente da sequência da main, onde a fundação foi incorporada em 92bfb92 sobre o commit inicial 7d8c693. Não alterar esses identificadores.
 
 ## Pendências da 0.1.0
 
-Os gestos físicos de arraste, clique intermediário e seleção pelo menu não foram validados ponta a ponta. Também faltam aplicações protegidas, perfis de navegador, DPI misto, estabilidade prolongada e medições de desempenho. Consulte [TESTING.md](TESTING.md) e [BACKLOG.md](BACKLOG.md). O próximo marco planejado é a 0.2.0, com prévias DWM e ocultação do dock. Não ocultar a barra do Windows.
+Os gestos físicos de arraste, clique intermediário e seleção pelo menu não foram validados ponta a ponta. Também faltam aplicações protegidas, perfis de navegador, DPI misto, estabilidade prolongada e medições de desempenho. Consulte [TESTING.md](TESTING.md) e [BACKLOG.md](BACKLOG.md). Manter a barra do Windows visível.
 
 ## Histórico da 0.0.1
 

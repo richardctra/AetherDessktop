@@ -1,4 +1,4 @@
-# AetherDesktop · 0.1.0
+# AetherDesktop · 0.2.0
 
 Aplicativo WPF para personalizar a experiência do Windows. Esta versão inclui um dock flutuante e uma janela de preferências. A barra de tarefas permanece visível e o Explorer continua responsável pela área de trabalho.
 
@@ -6,13 +6,22 @@ Aplicativo WPF para personalizar a experiência do Windows. Esta versão inclui 
 
 ![Preferências do dock em português](docs/images/dock-settings.png)
 
+## Novidades do dock
+
+- **Prévia ao passar o mouse.** Deixe o ponteiro sobre um aplicativo aberto por 500 ms e clique na janela desejada. As setas percorrem grupos grandes. Uma janela minimizada mostra seu título e pode ser restaurada. Conteúdo protegido pode não aparecer.
+- **Ampliação.** O ícone sob o ponteiro e os dois vizinhos de cada lado crescem suavemente. O Windows pode desativar a transição animada.
+- **Ocultação opcional.** Ative **Ocultar ao sair do dock** na página Dock. Após 900 ms fora da faixa, ela se recolhe. Leve o ponteiro ao centro inferior da área de trabalho para trazê-la de volta. **Mostrar dock nesta sessão** desliga a faixa inteira, inclusive a revelação pela borda.
+- **Tela cheia.** O dock some por padrão quando o aplicativo em primeiro plano ocupa a tela principal inteira. Para mudar isso, desmarque **Ocultar em tela cheia**.
+- **Atenção.** Quando o Windows repassa um pedido de atenção de uma janela, aparece um ponto âmbar até a ativação. O número no ícone continua sendo a quantidade de janelas.
+- O painel Dock permite alternar cada efeito e ajustar o atraso de prévia de 200 a 1500 ms. Essas opções e a ordem são salvas no computador.
+
 ## Usar o dock
 
 - **Minimize as preferências** para deixar o dock disponível. O ícone do Aether reabre a janela. O X das preferências encerra o programa.
 - Na primeira abertura, os executáveis disponíveis do Explorer, Bloco de Notas e Paint são fixados. Use **+** ou arraste um .exe de um disco local fixo para adicionar outro aplicativo em que confie. A fixação não abre o arquivo.
 - Clique para abrir um aplicativo, ativar sua janela, minimizar a que estiver em primeiro plano ou escolher entre várias janelas. O ponto marca execução e o número indica janelas agrupadas. A linha vertical entre os grupos separa fixados e temporários.
 - Clique com o botão direito para escolher uma janela, iniciar outra instância quando possível ou alterar a fixação. O botão do meio solicita uma nova instância.
-- Arraste um ícone dentro do dock para fixar ou reordenar. Solte pelo menos 24 DIPs fora da janela para desafixar. Na página **Dock**, use as setas para reordenar sem arrastar. A opção de visibilidade vale apenas até sair.
+- Arraste um ícone dentro do dock para fixar ou reordenar. Solte pelo menos 24 DIPs fora da janela para desafixar. Na página **Dock**, use as setas para reordenar sem arrastar. A opção de visibilidade manual vale apenas até sair.
 - Use a roda do mouse se a faixa de ícones ultrapassar o espaço disponível. Aplicações protegidas, empacotadas ou sem executável utilizável podem permitir somente seleção de janela. Não há suporte a atalhos .lnk, argumentos ou URLs nesta etapa.
 
 ## Usar a edição portátil
@@ -26,7 +35,7 @@ O teste local ocorreu no Windows 10 Home 22H2 x64, build 19045.6466. Consulte [c
 
 ## Compilar e testar
 
-Use o [SDK .NET 10 x64 para Windows](https://dotnet.microsoft.com/download/dotnet/10.0). O SDK inclui o runtime WPF. A primeira restauração usa NuGet.org. No PowerShell, na raiz do repositório, execute:
+Use o [SDK .NET 10 x64 para Windows](https://dotnet.microsoft.com/download/dotnet/10.0). O SDK inclui o runtime WPF. A primeira restauração usa NuGet.org. Para o teste de integração use uma sessão gráfica Windows com DWM ativo. No PowerShell, na raiz do repositório, execute:
 
 ```powershell
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
@@ -37,15 +46,15 @@ dotnet test --solution AetherDesktop.sln -c Release --no-build
 dotnet run --project src/AetherDesktop.App -c Release --no-build
 ```
 
-Para reproduzir o pacote local, execute o comando abaixo. O executável gerado se chama AetherDesktop.App.exe e pode ser renomeado para AetherDesktop.exe. Inclua a licença, os avisos de terceiros e docs/licenses ao distribuir. Após publicar, restaure novamente a solução no modo bloqueado antes de usar --no-restore.
+Para reproduzir o pacote local, execute o comando abaixo. O executável gerado se chama AetherDesktop.App.exe e pode ser renomeado para AetherDesktop.exe. Inclua a licença, os avisos de terceiros e docs/licenses ao distribuir. A compressão permanece no ZIP externo. Essa configuração reduziu a memória residente nas [medições locais](docs/TESTING.md). Após publicar, restaure novamente a solução no modo bloqueado antes de usar --no-restore.
 
 ```powershell
-dotnet publish src/AetherDesktop.App -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -p:NuGetLockFilePath=obj/portable.lock.json -o artifacts/win-x64
+dotnet publish src/AetherDesktop.App -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=false -p:DebugType=None -p:NuGetLockFilePath=obj/portable.lock.json -o artifacts/win-x64
 ```
 
 ## Dados e diagnóstico
 
-Os arquivos ficam em `%LOCALAPPDATA%\AetherDesktop\`. O aplicativo lê `config\settings.json`, conserva a versão anterior em `backups\settings.json` e registra eventos em `logs\`. Os caminhos e a ordem dos fixados ficam em `config\dock.json`, com o estado anterior em `backups\dock.json`. Não compartilhe seus arquivos pessoais de configuração. Se houver erro de gravação, confira espaço e permissões antes de sair. Se o arquivo tiver um esquema mais recente, a edição fica desativada. Preserve o arquivo e use uma versão compatível do aplicativo.
+Os arquivos ficam em `%LOCALAPPDATA%\AetherDesktop\`. O aplicativo lê `config\settings.json`, conserva a versão anterior em `backups\settings.json` e registra eventos em `logs\`. Os caminhos e a ordem dos fixados ficam em `config\dock.json`, com o estado anterior em `backups\dock.json`. O novo esquema v2 do dock importa as fixações da 0.1.0. A versão antiga entra em modo de leitura se encontrar o formato novo. Para voltar ao formato antigo, preserve a cópia da v1 antes de fazer outras alterações, pois o backup é rotativo. Não compartilhe seus arquivos pessoais de configuração. Se houver erro de gravação, confira espaço e permissões antes de sair. Se o arquivo tiver um esquema mais recente, a edição fica desativada. Preserve o arquivo e use uma versão compatível do aplicativo.
 
 ## Guia do projeto
 

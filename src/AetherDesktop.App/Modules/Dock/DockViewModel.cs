@@ -10,7 +10,14 @@ using Serilog;
 
 namespace AetherDesktop.App.Modules.Dock;
 
-public sealed record DockTile(DockItem Item, ImageSource? Icon, bool Divider, string Label);
+public sealed partial class DockTile(DockItem item, ImageSource? icon, bool divider, string label) : ObservableObject
+{
+    [ObservableProperty] private DockItem item = item;
+    [ObservableProperty] private bool attentionRequested;
+    public ImageSource? Icon { get; } = icon;
+    public bool Divider { get; } = divider;
+    public string Label { get; } = label;
+}
 
 public sealed partial class DockViewModel(IDesktopWindows desktop, IDockStore store, WindowEvents events,
     IconService icons, ILogger logger) : ObservableObject, IDisposable
@@ -37,6 +44,39 @@ public sealed partial class DockViewModel(IDesktopWindows desktop, IDockStore st
     [ObservableProperty] private bool failed;
     [ObservableProperty] private bool recovered;
     [ObservableProperty] private bool visible = true;
+    [ObservableProperty] private bool fullscreen;
+    [ObservableProperty] private bool attentionSupported;
+    private readonly HashSet<nint> requests = [];
+    public event Action? SnapshotChanged;
+
+    public bool Magnify { get => layout.Options.Magnify; set => ChangeOptions(layout.Options with { Magnify = value }); }
+    public bool Previews { get => layout.Options.Previews; set => ChangeOptions(layout.Options with { Previews = value }); }
+    public bool AutoHide { get => layout.Options.AutoHide; set => ChangeOptions(layout.Options with { AutoHide = value }); }
+    public bool HideFullscreen { get => layout.Options.HideFullscreen; set => ChangeOptions(layout.Options with { HideFullscreen = value }); }
+    public bool Attention { get => layout.Options.Attention; set => ChangeOptions(layout.Options with { Attention = value }); }
+    public int PreviewDelay { get => layout.Options.PreviewDelay; set => ChangeOptions(layout.Options with { PreviewDelay = Math.Clamp(value, 200, 1500) }); }
+
+    private void ChangeOptions(DockOptions options, [System.Runtime.CompilerServices.CallerMemberName] string? property = null)
+    {
+        if (disposed || !CanEdit || options == layout.Options) return;
+        layout = new(layout.Pins, options);
+        if (!Attention) { requests.Clear(); UpdateAttention(); }
+        OnPropertyChanged(property);
+        if (property == nameof(HideFullscreen) && !HideFullscreen) Schedule();
+        QueueSave(property == nameof(PreviewDelay));
+    }
+
+    public void RequestAttention(nint handle)
+    {
+        if (disposed || !Visible || !Attention || handle == 0 || handle == DesktopState.Foreground) return;
+        if (requests.Add(handle)) { UpdateAttention(); Schedule(); }
+    }
+
+    private void UpdateAttention()
+    {
+        foreach (var tile in Tiles)
+            tile.AttentionRequested = tile.Item.Windows.Any(w => requests.Contains(w.Handle));
+    }
 
     public async Task InitializeAsync()
     {
@@ -84,8 +124,13 @@ public sealed partial class DockViewModel(IDesktopWindows desktop, IDockStore st
         loading = true;
         try
         {
+            Fullscreen = DesktopState.FullscreenOnPrimary();
+            if (!force && Fullscreen && HideFullscreen) return;
             var latest = await Task.Run(desktop.Snapshot);
             if (disposed) return;
+            requests.Remove(DesktopState.Foreground);
+            requests.RemoveWhere(h => !latest.Any(w => w.Handle == h));
+            UpdateAttention();
             if (force || !latest.SequenceEqual(snapshot))
             {
                 snapshot = latest;
@@ -112,6 +157,16 @@ public sealed partial class DockViewModel(IDesktopWindows desktop, IDockStore st
     {
         int version = ++renderRevision;
         var groups = layout.Compose(snapshot);
+        // Keep controls, mouse capture and icon bindings when only window titles or counts changed.
+        if (groups.Count == Tiles.Count && groups.Select((group, i) =>
+                group.App == Tiles[i].Item.App && group.Pinned == Tiles[i].Item.Pinned).All(same => same))
+        {
+            for (int i = 0; i < groups.Count; i++)
+                if (!groups[i].Windows.SequenceEqual(Tiles[i].Item.Windows)) Tiles[i].Item = groups[i];
+            UpdateAttention();
+            SnapshotChanged?.Invoke();
+            return;
+        }
         var result = await Task.Run(() => groups.Select((item, index) =>
         {
             var path = item.App.Executable;
@@ -119,12 +174,16 @@ public sealed partial class DockViewModel(IDesktopWindows desktop, IDockStore st
             var name = icon != null ? icons.DisplayName(path!, item.App.Name) : item.App.Name;
             return new DockTile(item, icon, index > 0 && !item.Pinned && groups[index - 1].Pinned, name);
         }).ToArray());
-        if (!disposed && version == renderRevision) Tiles = result;
+        if (disposed || version != renderRevision) return;
+        Tiles = result;
+        UpdateAttention();
+        SnapshotChanged?.Invoke();
     }
 
     public async Task<bool> PinAsync(string path, int index = int.MaxValue)
     {
         if (!CanEdit || !await Task.Run(() => desktop.CanPin(path))) return false;
+        if (index == int.MaxValue && layout.Pins.Contains(path, DockLayout.Comparer)) return true;
         if (layout.Pins.Count == DockLayout.Limit && !layout.Pins.Contains(path, DockLayout.Comparer)) return false;
         return await ApplyAsync(layout.Place(path, index));
     }
@@ -152,12 +211,24 @@ public sealed partial class DockViewModel(IDesktopWindows desktop, IDockStore st
         return true;
     }
 
-    private void QueueSave() => writes = WriteAsync(writes, layout, ++revision);
+    private CancellationTokenSource? delay;
+    private void QueueSave(bool defer = false)
+    {
+        delay?.Cancel();
+        delay?.Dispose();
+        delay = defer ? new CancellationTokenSource() : null;
+        writes = WriteAsync(writes, layout, ++revision, delay?.Token ?? CancellationToken.None);
+    }
 
-    private async Task WriteAsync(Task previous, DockLayout next, int version)
+    private async Task WriteAsync(Task previous, DockLayout next, int version, CancellationToken debounce)
     {
         await previous;
         if (version != revision) return;
+        if (debounce.CanBeCanceled)
+        {
+            try { await Task.Delay(250, debounce); }
+            catch (OperationCanceledException) when (debounce.IsCancellationRequested) { return; }
+        }
         try
         {
             await Task.Run(() => store.SaveAsync(next));
@@ -194,6 +265,9 @@ public sealed partial class DockViewModel(IDesktopWindows desktop, IDockStore st
     public void Dispose()
     {
         disposed = true;
+        SnapshotChanged = null;
+        requests.Clear();
+        delay?.Dispose();
         refresh.Stop();
         refresh.Tick -= RefreshTick;
         events.Changed -= Schedule;

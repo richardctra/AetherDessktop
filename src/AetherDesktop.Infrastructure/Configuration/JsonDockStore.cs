@@ -6,8 +6,8 @@ namespace AetherDesktop.Infrastructure.Configuration;
 
 public sealed class JsonDockStore(string root) : IDockStore
 {
-    private const int Schema = 1;
-    private sealed record Document(int SchemaVersion, string[] Pins);
+    private const int Schema = 2;
+    private sealed record Document(int SchemaVersion, string[] Pins, DockOptions? Options);
     private static readonly JsonSerializerOptions Options = new()
     {
         WriteIndented = true,
@@ -33,8 +33,10 @@ public sealed class JsonDockStore(string root) : IDockStore
             if (data.ValueKind != JsonValueKind.Object || !data.TryGetProperty("schemaVersion", out var version)
                 || version.ValueKind != JsonValueKind.Number || !version.TryGetInt32(out var number)) return null;
             if (number > Schema) throw new NotSupportedException();
-            if (number != Schema || data.Deserialize<Document>(Options) is not { Pins: { } paths }) return null;
-            return new(new DockLayout(paths), LoadState.Loaded);
+            if (number < 1 || data.Deserialize<Document>(Options) is not { Pins: { } paths } doc) return null;
+            if (number == 1) return new(new DockLayout(paths), LoadState.Migrated);
+            if (doc.Options == null) return null;
+            return new(new DockLayout(paths, doc.Options), LoadState.Loaded);
         }
         catch (Exception error) when (error is JsonException or InvalidDataException
             or FileNotFoundException or DirectoryNotFoundException) { return null; }
@@ -77,7 +79,7 @@ public sealed class JsonDockStore(string root) : IDockStore
                 await using (var stream = new FileStream(temporary, FileMode.Create, FileAccess.Write,
                                  FileShare.None, 4096, FileOptions.Asynchronous | FileOptions.WriteThrough))
                 {
-                    var document = new Document(Schema, layout.Pins.ToArray());
+                    var document = new Document(Schema, layout.Pins.ToArray(), layout.Options);
                     await JsonSerializer.SerializeAsync(stream, document, Options, token).ConfigureAwait(false);
                     await stream.FlushAsync(token).ConfigureAwait(false);
                 }

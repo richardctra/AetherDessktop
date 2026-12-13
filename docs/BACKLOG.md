@@ -8,7 +8,7 @@
 - [x] Preparar a documentação, licença, inventário de pacotes e amostra portátil de avaliação.
 - [ ] Completar testes manuais de acessibilidade, telas pequenas, DPI, disco cheio, perfil sem permissão e rotação dos logs.
 - [x] Publicar a fundação aprovada na main do repositório confirmado.
-- [ ] Enviar a tag local v0.0.1 quando a autenticação Git estiver disponível.
+- [x] Confirmar no remoto as tags v0.0.1 e v0.1.0.
 
 ## Dock implementado · 0.1.0
 
@@ -20,11 +20,18 @@
 | 4 | Implementar ações | Abrir, ativar, restaurar e minimizar. Oferecer escolha quando houver várias janelas. Tratar a janela que fecha durante a ação. |
 | 5 | Persistir a ordem | Arrastar, fixar e desafixar por menu. Reiniciar e conferir ordem e separação entre fixados e temporários. |
 
+## Dock avançado · 0.2.0
+
+- [x] Implementar e testar DWM, paginação, ampliação de vizinhos, ocultação, revelação na borda, sinal de atenção e diferenciação por identidade de janela.
+- [x] Persistir as novas opções, migrar os fixados e repetir testes com perfil temporário.
+- [x] Comparar variantes do pacote. A variante selecionada ficou abaixo da meta de 150 MB nas amostras curtas locais.
+- [ ] Repetir a medição em outras máquinas, em sessões prolongadas e durante as animações.
+
 ## Antes de avançar
 
 - [ ] Exercitar arraste real com mouse e diferentes escalas, reordenação com muitas janelas e menus em aplicações de instância única.
 - [ ] Validar jogos, janelas elevadas e aplicativos empacotados em máquinas de teste.
-- [ ] Após a aprovação da 0.1.0, planejar miniaturas DWM, ampliação, ocultação automática, identidade por janela e medição de consumo na 0.2.0.
+- [ ] Após a aprovação da 0.2.0, preparar a barra superior e os primeiros widgets para a 0.3.0.
 
 ## Portões posteriores
 

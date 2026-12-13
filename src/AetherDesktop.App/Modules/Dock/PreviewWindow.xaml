@@ -1,0 +1,42 @@
+<Window x:Class="AetherDesktop.App.Modules.Dock.PreviewWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="AetherDesktop" WindowStyle="None" ResizeMode="NoResize"
+    Background="{DynamicResource Base}" Foreground="{DynamicResource Ink}"
+    ShowInTaskbar="False" ShowActivated="False" Topmost="True"
+    FontFamily="Segoe UI" UseLayoutRounding="True" Height="220">
+  <Border Padding="10" BorderThickness="1" BorderBrush="{DynamicResource Track}">
+    <DockPanel>
+      <DockPanel DockPanel.Dock="Top" Height="32" Margin="4,0,4,4">
+        <StackPanel x:Name="Pager" DockPanel.Dock="Right" Orientation="Horizontal">
+          <Button Click="Back" x:Name="Previous" Content="&#xE76B;" FontFamily="Segoe MDL2 Assets" Padding="8,5"
+                  AutomationProperties.Name="{DynamicResource PreviousPage}" BorderThickness="0"/>
+          <TextBlock x:Name="Number" VerticalAlignment="Center" FontSize="12" Margin="5,0" Foreground="{DynamicResource Muted}"/>
+          <Button Click="Forward" x:Name="Next" Content="&#xE76C;" FontFamily="Segoe MDL2 Assets" Padding="8,5"
+                  AutomationProperties.Name="{DynamicResource NextPage}" BorderThickness="0"/>
+        </StackPanel>
+        <TextBlock x:Name="Heading" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                   FontWeight="SemiBold" FontSize="14"/>
+      </DockPanel>
+      <ItemsControl x:Name="Cards">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Button Click="Choose" Padding="5" Margin="3,0" BorderThickness="1" ToolTip="{Binding Title}"
+                    AutomationProperties.Name="{Binding Title}" Background="{DynamicResource Surface}">
+              <StackPanel Width="222">
+                <Border x:Name="Frame" Height="118" Background="{DynamicResource Base}" CornerRadius="5">
+                  <TextBlock x:Name="Reason" HorizontalAlignment="Center" VerticalAlignment="Center"
+                             TextWrapping="Wrap" TextAlignment="Center" Foreground="{DynamicResource Muted}"/>
+                </Border>
+                <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" FontSize="12" Margin="4,7,4,1"/>
+              </StackPanel>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </DockPanel>
+  </Border>
+</Window>

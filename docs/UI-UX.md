@@ -28,3 +28,13 @@ O botão da marca recupera a janela principal. O botão + abre o seletor de exec
 Durante o arraste, uma linha indica o novo ponto de inserção. A remoção exige ultrapassar a margem de 24 DIPs ao redor do dock. As setas e o botão Desafixar na página Dock fornecem uma alternativa. A visibilidade é temporária. A redefinição de aparência e idioma preserva as fixações.
 
 ![Dock no teste WPF](images/dock.png)
+
+## Dock 0.2.0
+
+As áreas de clique continuam medindo 50 × 50 DIPs. O ícone sob o ponteiro cresce para 134%, o primeiro vizinho para 115% e o segundo para 105%. O efeito dura 200 ms e respeita a opção de animação do Windows. O ponto inferior marca execução, o contador indica janelas e o ponto âmbar superior indica atenção.
+
+As prévias usam de um a quatro cartões por página conforme a largura disponível. O atraso inicial é de 500 ms, configurável de 200 a 1500 ms. O cursor dispõe de 320 ms para atravessar o espaço até a prévia. Um clique no cartão seleciona a janela. Se estiver minimizada, o título e a indicação de estado substituem a miniatura.
+
+O recolhimento automático vem desativado. Quando ligado, o atraso de saída é de 900 ms. A área de revelação abrange a largura do dock nos 8 DIPs inferiores da área útil e o espaço até o limite físico do monitor primário. A opção de ocultar durante tela cheia é independente e vem ligada.
+
+![Controles do dock 0.2.0](images/dock-settings.png)
