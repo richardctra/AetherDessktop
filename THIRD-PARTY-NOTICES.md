@@ -25,3 +25,7 @@ A 0.3.0 usa as APIs de desempenho, energia, Shell e mídia instaladas no Windows
 ## Critérios da seleção
 
 Em 12/12/2026 foram consultadas as páginas de pacotes, metadados de licença e frameworks compatíveis com net10.0. Foram usadas versões estáveis disponíveis dos projetos mantidos pela Microsoft, .NET Community Toolkit, Serilog e xUnit. A restauração com auditoria NuGet habilitada e a compilação local terminaram sem avisos. Reavaliar manutenção e vulnerabilidades antes de atualizar ou distribuir. NAudio, LibreHardwareMonitor, bibliotecas WinRT adicionais e instalador ficam para os módulos que precisarem deles.
+
+## Pesquisa · 0.4.0
+
+Não há novo pacote NuGet. O catálogo de aplicativos, ADODB, Windows Search e os recursos de atalhos são componentes do Windows chamados localmente. A consulta web só é encaminhada ao Google por uma ação explícita no resultado. Nenhum cliente ou serviço de pesquisa externo é incorporado ao executável.

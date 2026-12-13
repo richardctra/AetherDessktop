@@ -52,3 +52,15 @@ A temperatura na faixa identifica a origem. Se a CPU estiver indisponível, o r�
 ![Configuração](images/widget-settings.png)
 
 ![Seletor de data](images/calendar.png) ![Painel de RAM](images/ram.png)
+
+## Aether Search · 0.4.0
+
+A lupa fica no dock ao lado da marca. A janela de pesquisa aparece no terço superior da área útil, com foco no campo de texto. Os exemplos mostram categorias distintas. Com histórico habilitado, as últimas consultas usadas substituem os exemplos. Selecionar um exemplo ou item recente preenche o campo. Uma segunda ação escolhe um resultado. A faixa inferior indica o efeito de Enter. Esc e clique fora fecham a pesquisa.
+
+As preferências de pesquisa incluem o atalho global, a abertura manual, o controle de histórico, a limpeza e uma referência de comandos. As mensagens de conflito oferecem alternativas. O painel de confirmação de energia exige uma resposta afirmativa e identifica a ação no título.
+
+![Sugestões](images/search.png)
+
+![Resultados de configurações](images/search-results.png)
+
+![Preferências](images/search-settings.png)

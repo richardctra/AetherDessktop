@@ -1,4 +1,4 @@
-# Como validar a fundação, o dock e a barra superior
+# Como validar a fundação, o dock, a barra superior e a pesquisa
 
 ## Repetir a suíte
 
@@ -9,7 +9,7 @@ dotnet test --project tests/AetherDesktop.Core.Tests -c Release --no-build
 dotnet test --project tests/AetherDesktop.Integration.Tests -c Release --no-build
 ```
 
-A suíte básica possui 44 casos, incluindo agrupamento, diferenças de caminho, duplicatas, ordem, limite de fixações, migração e recuperação do dock. Cria diretórios temporários para valores iniciais, seleção por cultura, leitura e gravação, backup, dados inválidos, migração, esquema futuro, concorrência e cancelamento. A suíte de integração abre uma janela fora da área visível numa thread STA com Dispatcher. Carrega os recursos e os controles reais, navega entre telas, troca idioma, tema e cor, altera rapidamente a opacidade, lê o JSON e valida o fechamento imediato após restaurar os padrões.
+Na 0.2.0, a suíte básica reunia 44 casos, incluindo agrupamento, diferenças de caminho, duplicatas, ordem, limite de fixações, migração e recuperação do dock. Cria diretórios temporários para valores iniciais, seleção por cultura, leitura e gravação, backup, dados inválidos, migração, esquema futuro, concorrência e cancelamento. A suíte de integração abre uma janela fora da área visível numa thread STA com Dispatcher. Carrega os recursos e os controles reais, navega entre telas, troca idioma, tema e cor, altera rapidamente a opacidade, lê o JSON e valida o fechamento imediato após restaurar os padrões.
 
 Para capturar as renderizações, defina a variável de processo AETHER_PREVIEWS com o caminho de uma pasta existente antes da suíte WPF. Os arquivos aether-dark.png, aether-light.png, aether-dock-settings.png e aether-dock.png são substituídos nessa pasta. Sem a variável, os bitmaps ficam na memória. A janela de teste usa um armazenamento temporário. A inicialização de produção é verificada separadamente pelo executável.
 
@@ -82,3 +82,21 @@ Com essa opção, a área útil diminuiu no topo, retornou às dimensões anteri
 3. Comparar temperaturas com o provedor disponível, desligar Temperaturas e verificar o aviso nos detalhes da CPU e da GPU. Reativar e conferir nova amostra.
 4. Verificar o calendário na passagem de mês e ano. Alterar tema, escala e resolução. Confirmar que as janelas maximizadas ficam acessíveis e que a faixa se recolhe diante de tela cheia.
 5. Repetir as medições do pacote com widgets ligados e desligados. Os resultados de desempenho da 0.2.0 são específicos daquela versão.
+
+## 0.4.0 · 13/12/2026
+
+O build Release e a restauração bloqueada passaram sem avisos. A suíte passou com 87 casos de núcleo e persistência e um cenário integrado WPF, total de 88. A execução gráfica incluiu as opções AETHER_TEST_APPBAR e AETHER_TEST_ZONES. O teste verificou também que o botão removido não existe mais no topo e que o painel se fecha sem novo clique quando o mouse fica fora.
+
+- Aritmética decimal, precedência, entradas inválidas, português e inglês, ranking, filtros, cancelamento, codificação da URL, comandos exatos, configurações futuras, limites e limpeza do histórico.
+- A janela real percorreu as páginas de preferências. Houve busca de arquivo e pasta temporários, de Bluetooth e de uma expressão. O teste verificou a resposta à lupa, conflito de combinação, descarte de consulta anterior e a recusa de ação de energia sem confirmação.
+- Uma sondagem separada do catálogo real encontrou 231 aplicativos e abriu uma janela vazia do Bloco de Notas. O encerramento normal atingiu apenas essa nova janela. Uma consulta ao índice local devolveu arquivos e pastas existentes. A validação da pesquisa web inspecionou a URL sem abrir o navegador.
+- Em duas execuções do portátil, a entrega da mensagem WM_HOTKEY à janela de preferências abriu e ocultou a pesquisa. Não se simulou o teclado físico. Ao encerrar, a coordenada superior retornou de 32 para 0 e a barra nativa permaneceu visível nas três verificações. O código de saída foi 0 e os hashes das configurações permaneceram iguais.
+
+| Ensaio | Três janelas visíveis | CPU média | Memória residente ao final |
+| --- | --- | --- | --- |
+| 1 | 4,311 s | 2,244% | 190,64 MiB |
+| 2 | 3,152 s | 1,154% | 187,26 MiB |
+
+Abertura amostrada em intervalos de 120 ms. Após exibir e ocultar a pesquisa e minimizar as preferências, a medição aguardou quatro segundos e coletou tempo de CPU normalizado pelo número de processadores lógicos por 12 s. As duas amostras excederam as metas iniciais de abertura, CPU e memória. Repetir em sessões mais longas. Não foi medido FPS.
+
+Para a validação manual, pressione Alt + Espaço com outro aplicativo em primeiro plano, altere o atalho em Pesquisa, confira a liberação do anterior, teste a navegação por setas e Enter e use Ctrl + Enter sobre um documento. Experimente a abertura de apps empacotados e pastas redirecionadas. Cancele a confirmação de energia sem interromper o computador. Não houve desligamento, reinício ou suspensão durante os testes.

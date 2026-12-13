@@ -1,4 +1,8 @@
 using AetherDesktop.App.Modules.Dock;
+using AetherDesktop.App.Modules.Search;
+using AetherDesktop.Core.Search;
+using AetherDesktop.Infrastructure.Search;
+using AetherDesktop.Windows.Search;
 using AetherDesktop.App.Modules.MenuBar;
 using System.Windows.Controls.Primitives;
 using AetherDesktop.Core.Interfaces;
@@ -53,7 +57,7 @@ public class WindowTests
         }) { IsBackground = true };
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
-        await completion.Task.WaitAsync(TimeSpan.FromSeconds(25), TestContext.Current.CancellationToken);
+        await completion.Task.WaitAsync(TimeSpan.FromSeconds(45), TestContext.Current.CancellationToken);
     }
 
     private static async Task ExerciseWindow(Application app)
@@ -84,6 +88,14 @@ public class WindowTests
             {
                 Left = -20000, Top = -20000, Width = 1280, ShowActivated = false, IsHitTestVisible = false
             };
+            using var finder = new SearchViewModel(model, new SearchStore(root.FullName), new ApplicationCatalog(),
+                new FileSearch([root.FullName], false));
+            await finder.InitializeAsync();
+            var search = new SearchWindow(finder)
+            {
+                Left = -20000, Top = -20000, ShowActivated = false, IsHitTestVisible = false
+            };
+            window.AttachSearch(search, finder);
             window.AttachBar(bar, widgets);
             window.AttachDock(dock, dockModel);
             window.Left = -20000;
@@ -158,6 +170,11 @@ public class WindowTests
             Assert.Equal("Processor", widgets.Items.Single(x => x.Kind == WidgetKind.Cpu).Label);
             navigation.SelectedIndex = 4;
             Assert.Equal(4, model.Page);
+            model.IsPortuguese = true;
+            await ExerciseSearch(root, finder, search, window, dock);
+            model.IsEnglish = true;
+            navigation.SelectedIndex = 5;
+            Assert.Equal(5, model.Page);
             navigation.SelectedIndex = 0;
             ((RadioButton)window.FindName("LightOption")).IsChecked = true;
             ((ListBox)window.FindName("ColorOptions")).SelectedIndex = 2;
@@ -333,6 +350,67 @@ public class WindowTests
         Assert.Equal(0, model.ActiveCount);
     }
 
+    private static async Task ExerciseSearch(DirectoryInfo root, SearchViewModel finder, SearchWindow search,
+        SettingsWindow settings, DockWindow dock)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var testFile = Path.Combine(root.CreateSubdirectory("Documentos").FullName, "Relatório.pdf");
+        await File.WriteAllTextAsync(testFile, "test", token);
+        var clicked = false;
+        dock.SearchRequested += () => clicked = true;
+        ((Button)dock.FindName("SearchButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Assert.True(clicked);
+        Assert.True(((StackPanel)settings.FindName("SearchArea")).IsVisible);
+        Render(settings, "search-settings");
+        search.Show();
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        var input = (TextBox)search.FindName("Input");
+        Assert.Equal(4, finder.Results.Length);
+        Render(search, "search");
+        async Task Run(string query)
+        {
+            input.Text = query;
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            for (var i = 0; i < 100 && finder.Busy; i++) await Task.Delay(50, token);
+            Assert.False(finder.Busy);
+            Assert.NotNull(finder.Selected);
+        }
+        input.Text = "file other";
+        await Run("arquivo relatorio");
+        Assert.Equal(testFile, finder.Selected!.Hit.Target);
+        await Run("folder documentos");
+        Assert.Equal(ResultKind.Folder, finder.Selected!.Hit.Kind);
+        await Run("config Bluetooth");
+        Assert.Equal("ms-settings:bluetooth", finder.Selected!.Hit.Target);
+        await Run("250 * 1.15");
+        Assert.Equal("287,5", finder.Selected!.Title);
+        await Run("config a");
+        Assert.True(finder.Results.Length > 2);
+        Render(search, "search-results");
+        finder.Remember = true;
+        finder.Record("config som", new(ResultKind.Setting, "Som", "ms-settings:sound"));
+        finder.Reset();
+        Assert.Equal("config som", finder.Selected!.Title);
+        await finder.ClearCommand.ExecuteAsync(null);
+        Assert.True(finder.Cleared);
+        Assert.False(finder.Failed);
+        Assert.False(SearchActions.Open(new(ResultKind.Shutdown, "x", "x"), false, false));
+        Assert.True(SearchActions.RevealOnly(new(ResultKind.File, "x", "test.cmd")));
+        Assert.DoesNotContain("OR 1=1", FileSearch.IndexSql(SearchQuery.Parse("file ' OR 1=1", true))!);
+        finder.SetKey(new Shortcut(1, 9));
+        Assert.True(finder.Conflict);
+        using (var first = new SearchHotkey(new WindowInteropHelper(search).Handle))
+        {
+            var key = new Shortcut(7, 74);
+            if (first.TrySet(key))
+            {
+                finder.SetKey(key);
+                Assert.True(finder.Conflict);
+            }
+        }
+        search.Hide();
+    }
+
     private static async Task ExercisePreviews(Window source)
     {
         var hwnd = new WindowInteropHelper(source).Handle;
@@ -407,7 +485,7 @@ public class WindowTests
         var layout = (FrameworkElement)window.Content;
         var bitmap = new RenderTargetBitmap((int)window.ActualWidth, (int)window.ActualHeight, 96, 96, PixelFormats.Pbgra32);
         bitmap.Render(layout);
-        Assert.True(bitmap.PixelWidth >= (window is DockWindow ? 250 : 760));
+        Assert.True(bitmap.PixelWidth >= (window is DockWindow ? 250 : window is SearchWindow ? 600 : 760));
         if (Environment.GetEnvironmentVariable("AETHER_PREVIEWS") is not { } folder) return;
         var encoder = new PngBitmapEncoder();
         encoder.Frames.Add(BitmapFrame.Create(bitmap));

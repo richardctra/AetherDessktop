@@ -50,6 +50,12 @@
               <TextBlock Text="{DynamicResource BarTitle}"/>
             </StackPanel>
           </ListBoxItem>
+          <ListBoxItem AutomationProperties.Name="{DynamicResource SearchNav}">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Style="{StaticResource Icon}" Text="&#xE721;"/>
+              <TextBlock Text="{DynamicResource SearchNav}"/>
+            </StackPanel>
+          </ListBoxItem>
           <ListBoxItem AutomationProperties.Name="{DynamicResource About}">
             <StackPanel Orientation="Horizontal">
               <TextBlock Style="{StaticResource Icon}" Text="&#xE946;"/>
@@ -264,6 +270,59 @@
                   </Style.Triggers>
                 </Style>
               </StackPanel.Style>
+              <TextBlock Style="{StaticResource Heading}" Text="{DynamicResource SearchName}"/>
+              <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource SearchHelp}"/>
+              <StackPanel x:Name="SearchArea">
+                <Border Style="{StaticResource Card}" Padding="18,16">
+                  <StackPanel>
+                    <DockPanel>
+                      <Button DockPanel.Dock="Right" Click="OpenSearch" Background="{DynamicResource Tint}"
+                              Foreground="{DynamicResource Highlight}" Content="{DynamicResource SearchOpen}"/>
+                      <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" Text="{DynamicResource SearchHotkey}"/>
+                      <TextBox x:Name="ShortcutBox" Margin="16,0" IsReadOnly="True" Width="172" HorizontalAlignment="Left"
+                               Text="{Binding ShortcutText, Mode=OneWay}" IsEnabled="{Binding CanEdit}" TextAlignment="Center"
+                               Padding="5" Background="{DynamicResource Base}" Foreground="{DynamicResource Ink}"
+                               BorderBrush="{DynamicResource Track}" VerticalContentAlignment="Center"
+                               AutomationProperties.Name="{DynamicResource SearchHotkey}" PreviewKeyDown="CaptureKey"/>
+                    </DockPanel>
+                    <TextBlock TextWrapping="Wrap" Margin="0,10,0,0" FontSize="13" Foreground="{DynamicResource Muted}"
+                               Text="{DynamicResource SearchShortcutHelp}"/>
+                    <TextBlock Foreground="{DynamicResource Warning}" TextWrapping="Wrap" Margin="0,6,0,0"
+                               Text="{DynamicResource SearchConflict}" Visibility="{Binding Conflict, Converter={StaticResource VisibleIf}}"/>
+                  </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Padding="18,16" Margin="0,12,0,0" IsEnabled="{Binding CanEdit}">
+                  <StackPanel>
+                    <CheckBox Style="{StaticResource DockToggle}" IsChecked="{Binding Remember}" Content="{DynamicResource SearchRemember}"/>
+                    <TextBlock Text="{DynamicResource SearchPrivacy}" TextWrapping="Wrap" FontSize="13" Margin="0,8,0,12" Foreground="{DynamicResource Muted}"/>
+                    <StackPanel Orientation="Horizontal">
+                      <Button Command="{Binding ClearCommand}" Content="{DynamicResource SearchClear}"/>
+                      <TextBlock VerticalAlignment="Center" Margin="12,0" Foreground="{DynamicResource Success}" Text="{DynamicResource SearchCleared}"
+                                 Visibility="{Binding Cleared, Converter={StaticResource VisibleIf}}"/>
+                    </StackPanel>
+                  </StackPanel>
+                </Border>
+                <TextBlock Text="{DynamicResource Failed}" Foreground="{DynamicResource Warning}" Visibility="{Binding Failed, Converter={StaticResource VisibleIf}}"/>
+                <TextBlock Text="{DynamicResource Unavailable}" Foreground="{DynamicResource Warning}">
+                  <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                      <Style.Triggers><DataTrigger Binding="{Binding CanEdit}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+                    </Style>
+                  </TextBlock.Style>
+                </TextBlock>
+                <TextBlock FontWeight="SemiBold" Margin="2,18,0,3" Text="{DynamicResource SearchCommands}"/>
+                <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource SearchExamples}"/>
+              </StackPanel>
+            </StackPanel>
+            <StackPanel>
+              <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                  <Setter Property="Visibility" Value="Collapsed"/>
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding Page}" Value="5"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </StackPanel.Style>
               <TextBlock Style="{StaticResource Heading}" Text="{DynamicResource About}"/>
               <Border Style="{StaticResource Card}" Margin="0,20,0,0" Padding="24">
                 <StackPanel>
@@ -384,6 +443,7 @@
                 <Style.Triggers>
                   <DataTrigger Binding="{Binding Page}" Value="2"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
                   <DataTrigger Binding="{Binding Page}" Value="3"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                  <DataTrigger Binding="{Binding Page}" Value="4"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
                 </Style.Triggers>
               </Style>
             </Grid.Style>

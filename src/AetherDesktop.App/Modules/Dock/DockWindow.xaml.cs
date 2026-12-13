@@ -10,6 +10,8 @@ namespace AetherDesktop.App.Modules.Dock;
 
 public partial class DockWindow : Window
 {
+    public event Action? SearchRequested;
+    private void OpenSearch(object sender, RoutedEventArgs e) => SearchRequested?.Invoke();
     private readonly DockViewModel model;
     private Point origin;
     private DockTile? moving;
@@ -64,7 +66,7 @@ public partial class DockWindow : Window
     private void Position()
     {
         Rect area = SystemParameters.WorkArea;
-        Strip.MaxWidth = Math.Max(80, area.Width - 180);
+        Strip.MaxWidth = Math.Max(80, area.Width - 230);
         Left = Math.Round(area.Left + (area.Width - ActualWidth) / 2);
         Top = Math.Round(area.Bottom - ActualHeight - 4);
     }

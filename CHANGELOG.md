@@ -1,5 +1,12 @@
 # Histórico
 
+## 0.4.0 · 13 de dezembro de 2026 · Avaliação local
+
+- Aether Search com acesso pela lupa do dock, preferências ou atalho global configurável. Detecção de conflitos e navegação por teclado.
+- Catálogo do Windows, busca de arquivos e pastas no índice com alternativa local limitada, configurações, calculadora e histórico opcional com limpeza.
+- Consultas assíncronas canceláveis, comandos em português e inglês, pesquisa web explícita e confirmação para desligar, reiniciar ou suspender.
+- Inclui a barra superior sem o botão da marca e com fechamento automático dos painéis.
+
 ## 0.3.0 · 13 de dezembro de 2026 · Avaliação local
 
 - Correção na avaliação local com transparência real do fundo entre 0% e 100%, leitura de zonas térmicas do Windows e detecção da GPU NVIDIA em repouso.

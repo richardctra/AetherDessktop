@@ -1,4 +1,7 @@
 using System.Globalization;
+using AetherDesktop.App.Modules.Search;
+using AetherDesktop.Windows.Search;
+using AetherDesktop.Infrastructure.Search;
 using System.IO;
 using System.Windows;
 using AetherDesktop.App.Modules.Settings;
@@ -65,6 +68,11 @@ public partial class App : Application
                 .AddSingleton<MenuBarWindow>()
                 .AddSingleton<SettingsViewModel>()
                 .AddSingleton<SettingsWindow>()
+                .AddSingleton<ApplicationCatalog>()
+                .AddSingleton<FileSearch>()
+                .AddSingleton(new SearchStore(root))
+                .AddSingleton<SearchViewModel>()
+                .AddSingleton<SearchWindow>()
                 .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
 
             var model = services.GetRequiredService<SettingsViewModel>();
@@ -79,6 +87,11 @@ public partial class App : Application
             var bar = services.GetRequiredService<MenuBarWindow>();
             settings.AttachBar(bar, widgets);
             settings.AttachDock(dock, dockModel);
+            var search = services.GetRequiredService<SearchViewModel>();
+            await search.InitializeAsync();
+            var finder = services.GetRequiredService<SearchWindow>();
+            settings.AttachSearch(finder, search);
+            dock.SearchRequested += finder.Toggle;
             bar.Attach();
             ShutdownMode = ShutdownMode.OnMainWindowClose;
             MainWindow.Show();

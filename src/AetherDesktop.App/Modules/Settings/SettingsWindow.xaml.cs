@@ -1,4 +1,8 @@
 using System.ComponentModel;
+using AetherDesktop.App.Modules.Search;
+using AetherDesktop.Core.Search;
+using System.Windows.Input;
+using System.Windows.Interop;
 using AetherDesktop.App.Modules.MenuBar;
 using AetherDesktop.App.Modules.Dock;
 using System.Windows;
@@ -14,6 +18,28 @@ public partial class SettingsWindow : Window
     private bool ready;
     private DockWindow? dock;
     private DockViewModel? dockModel;
+
+    private SearchViewModel? finder;
+    private SearchWindow? searchWindow;
+
+    public void AttachSearch(SearchWindow window, SearchViewModel viewModel)
+    {
+        finder = viewModel;
+        searchWindow = window;
+        SearchArea.DataContext = viewModel;
+        SourceInitialized += (_, _) => viewModel.Attach(new WindowInteropHelper(this).Handle);
+    }
+
+    private void OpenSearch(object sender, RoutedEventArgs e) => searchWindow?.Toggle();
+
+    private void CaptureKey(object sender, KeyEventArgs args)
+    {
+        var key = args.Key == Key.System ? args.SystemKey : args.Key;
+        if (key is Key.Tab or Key.Escape or Key.LeftCtrl or Key.RightCtrl or Key.LeftShift or Key.RightShift
+            or Key.LeftAlt or Key.RightAlt or Key.LWin or Key.RWin) return;
+        args.Handled = true;
+        if (!args.IsRepeat) finder?.SetKey(new Shortcut((int)Keyboard.Modifiers, KeyInterop.VirtualKeyFromKey(key)));
+    }
 
     private MenuBarViewModel? widgets;
     private MenuBarWindow? bar;
@@ -92,12 +118,14 @@ public partial class SettingsWindow : Window
         IsEnabled = false;
         await Dispatcher.Yield();
         if (dock != null) dock.IsEnabled = false;
+        if (searchWindow != null) searchWindow.Hide();
+        if (finder != null) await finder.FlushAsync();
         await model.FlushAsync();
         if (widgets != null) await widgets.FlushAsync();
         if (dockModel != null) await dockModel.FlushAsync();
         if (dock != null) dock.IsEnabled = true;
         IsEnabled = true;
-        if ((model.Status == SaveState.Failed || dockModel?.Failed == true || widgets?.Failed == true) && MessageBox.Show(this, (string)FindResource("ExitFailed"),
+        if ((model.Status == SaveState.Failed || dockModel?.Failed == true || widgets?.Failed == true || finder?.Failed == true) && MessageBox.Show(this, (string)FindResource("ExitFailed"),
             Title, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
         {
             closing = false;
@@ -105,6 +133,8 @@ public partial class SettingsWindow : Window
         }
         IsEnabled = false;
         if (dock != null) dock.IsEnabled = false;
+        searchWindow?.ShutdownSearch();
+        finder?.Dispose();
         bar?.Detach();
         if (widgets != null) await widgets.StopAsync();
         ready = true;

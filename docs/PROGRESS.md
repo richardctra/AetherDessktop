@@ -1,4 +1,15 @@
-# Progresso · AetherDesktop 0.3.0
+# Progresso · AetherDesktop 0.4.0
+
+**13/12/2026 · Pesquisa em avaliação local.** Branch feature/search-0.4.0. O titular autorizou avançar sem aprovação específica das duas correções da barra. A main e o remoto permanecem em 175343d, tag v0.2.0. As alterações locais ainda não foram aprovadas para commit e push. A próxima etapa do roteiro é a 0.5.0, Launchpad. Aguardar avaliação da 0.4.0.
+
+## Estado da 0.4.0
+
+- Removido o acesso duplicado às preferências no topo. Os oito painéis fecham automaticamente ao sair do indicador e do painel. O acesso às preferências permanece no dock inferior. A edição 0.3.0 com essas correções foi empacotada separadamente antes de iniciar a pesquisa.
+- Aether Search abre por Alt + Espaço, lupa no dock ou preferências. Há provedores para apps, arquivos e pastas, 20 páginas do Windows, calculadora e comandos. A consulta usa debounce, cancelamento, classificação por relevância e histórico local opcional com limpeza. Comandos de energia pedem confirmação. Nenhuma nova dependência NuGet.
+- Build Release sem avisos, 88 testes aprovados. O ensaio real abriu o Bloco de Notas, consultou o índice, exibiu e ocultou a pesquisa via WM_HOTKEY e verificou a restauração da área útil. [Medições e pendências](TESTING.md) incluem consumo acima das metas, teclado físico, apps empacotados, acesso web e transições de energia.
+- Para preservar o histórico no futuro, a pasta de entregas contém AetherDesktop-0.3.0-source.zip e AetherDesktop-0.4.0-source.zip. Os arquivos da árvore de trabalho correspondem à 0.4.0. As branches locais compartilham a base da 0.2.0 enquanto não houver commits.
+
+## Histórico da 0.3.0
 
 **13/12/2026 · Barra superior em avaliação local.** Branch feature/menu-bar-0.3.0. O titular autorizou iniciar a pesquisa 0.4.0 após os ajustes da barra sem aguardar aprovação. A publicação das mudanças locais continua pendente.
 

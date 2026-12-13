@@ -35,6 +35,9 @@
             </Viewbox>
           </Border>
         </Button>
+        <Button x:Name="SearchButton" Style="{StaticResource Tile}" ToolTip="{DynamicResource SearchOpen}"
+                AutomationProperties.Name="{DynamicResource SearchOpen}" Click="OpenSearch"
+                FontFamily="Segoe MDL2 Assets" FontSize="22" Content="&#xE721;"/>
         <Border Background="{DynamicResource Track}" Width="1" Height="29" Margin="4,0,5,0"/>
         <Button DockPanel.Dock="Right" Style="{StaticResource Tile}" ToolTip="{DynamicResource PinFile}"
                 AutomationProperties.Name="{DynamicResource PinFile}" IsEnabled="{Binding CanEdit}"

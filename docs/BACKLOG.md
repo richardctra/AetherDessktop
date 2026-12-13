@@ -37,11 +37,19 @@
 - [ ] Validar sensor dedicado da CPU via WMI, bateria física e comandos com um player de teste.
 - [ ] Validar mudanças de escala, suspensão, retorno do Explorer e jogos exclusivos.
 
+## Aether Search · 0.4.0
+
+- [x] Remover o acesso duplicado no topo e dispensar os painéis ao sair, com passagem entre indicador e painel.
+- [x] Consultar o catálogo, o índice e as pastas pessoais. Validar abertura de uma janela vazia do Bloco de Notas.
+- [x] Implementar e testar filtros, relevância, frequência, calculadora, histórico opcional, conflito de atalhos e confirmação obrigatória dos comandos de energia.
+- [ ] Avaliar latência em catálogos grandes, URLs e caminhos especiais, apps empacotados, volumes removíveis e pastas redirecionadas.
+- [ ] Medir consumo por coletor com sessões prolongadas e reduzir a memória residente e o tempo de abertura. Testar transições de energia apenas em bancada dedicada.
+
 ## Antes de avançar
 
 - [ ] Exercitar arraste real com mouse e diferentes escalas, reordenação com muitas janelas e menus em aplicações de instância única.
 - [ ] Validar jogos, janelas elevadas e aplicativos empacotados em máquinas de teste.
-- [ ] Após a aprovação da 0.3.0, publicar a versão e iniciar a pesquisa da 0.4.0.
+- [ ] Aguardar aprovação para publicar o trabalho local e iniciar a 0.5.0. Preservar a separação entre os fontes das duas versões.
 
 ## Portões posteriores
 

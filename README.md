@@ -1,6 +1,30 @@
-# AetherDesktop · 0.3.0
+# AetherDesktop · 0.4.0
 
-Aplicativo WPF para personalizar a experiência do Windows. Esta versão inclui uma barra superior personalizável, um dock flutuante e uma janela de preferências. A barra de tarefas permanece visível e o Explorer continua responsável pela área de trabalho.
+Aplicativo WPF para personalizar a experiência do Windows. Esta versão inclui Aether Search, uma barra superior personalizável, um dock flutuante e preferências. A barra de tarefas permanece visível e o Explorer continua responsável pela área de trabalho.
+
+## Aether Search
+
+Abra com **Alt + Espaço**, pela lupa do dock ou por **Preferências → Pesquisa → Abrir pesquisa**. Use ↑ e ↓ para navegar, Page Up e Page Down para avançar em grupos, Enter para escolher e Esc para fechar. Clicar fora também fecha. Ao selecionar um exemplo ou item recente, confira a consulta e pressione Enter para executar o resultado.
+
+![Aether Search com sugestões em português](docs/images/search.png)
+
+| Digite | Resultado |
+| --- | --- |
+| `app calculadora` ou `aplicativo bloco` | Aplicativos registrados no Windows. |
+| `pasta Downloads` ou `folder documents` | Pastas e atalhos para diretórios pessoais. |
+| `arquivo relatório.pdf` ou `file relatorio` | Documentos por nome. Ctrl + Enter revela o arquivo no Explorer. Executáveis, scripts e extensões fora da lista de documentos também são apenas revelados. |
+| `config Bluetooth` ou `settings display` | Uma das 20 páginas de configurações cadastradas. |
+| `250 * 1,15` | Mostra 287,5. Enter copia o resultado. Aceita ponto ou vírgula, parênteses, +, -, *, / e porcentagem. |
+| `web previsão do tempo` | Ao escolher o resultado, abre a consulta no Google pelo navegador padrão. É a única busca com envio explícito à internet. |
+| `desligar`, `reiniciar` ou `suspender` | Pede confirmação antes de qualquer ação. Também aceita shutdown, restart e sleep. |
+
+Sem prefixo, a pesquisa combina fontes locais e prioriza correspondências exatas e iniciais. O Windows Search fornece os endereços de arquivos indexados. Uma busca complementar limitada cobre pastas pessoais quando o índice não responde ou ao filtrar arquivos e pastas. A cobertura depende do índice, dos locais acessíveis e dos limites da varredura.
+
+Em **Pesquisa**, selecione o campo do atalho e pressione Ctrl + Alt ou Ctrl + Shift com uma letra ou Espaço. Um conflito mantém o atalho anterior. Se a combinação inicial já estiver ocupada, use a lupa e escolha outra. Enquanto registrado, Alt + Espaço abre a pesquisa no lugar do menu de janela padrão.
+
+O histórico é opcional e vem desligado. Quando ligado, mantém até 20 consultas usadas e contagens de até 100 aplicativos no arquivo local `history\search.json`. Digitação sem abertura, consultas web e comandos de energia ficam de fora. Use **Limpar histórico** ou desligue a opção para remover o arquivo. O atalho e a opção de histórico ficam em `config\hotkeys.json`, com backup rotativo.
+
+![Atalho e privacidade](docs/images/search-settings.png)
 
 ## Barra superior
 

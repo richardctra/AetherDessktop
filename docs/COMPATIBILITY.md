@@ -49,3 +49,11 @@ No Windows 10 Home 22H2 x64 deste ensaio, GetSystemTimes, frequência, memória 
 - Frequência é informada pelo sistema e pode permanecer constante. As taxas de rede incluem interfaces virtuais e podem contabilizar o mesmo tráfego mais de uma vez. Não indicam velocidade contratada ou alcance da internet.
 - A mídia depende de uma sessão que exponha controles do Windows. Players sem integração ou com controles restritos podem ocultar dados ou impedir comandos. A consulta à sessão foi exercitada sem modificar a reprodução em andamento.
 - A faixa usa o monitor principal. Ainda faltam ensaios com mudanças de DPI, reinício do Shell, perda do driver, sessões prolongadas, suspensão e jogos exclusivos. A reserva da área vale apenas enquanto a faixa estiver registrada.
+
+## 0.4.0 · Pesquisa
+
+No notebook de teste, o Windows Search estava ativo e a pasta de aplicativos do Shell devolveu 231 itens. Funcionaram a leitura COM do catálogo, a consulta do índice de arquivos e a abertura do Bloco de Notas. A primeira montagem do catálogo pode levar alguns segundos.
+
+A cobertura depende das pastas indexadas, permissões, atalhos válidos e diretórios acessíveis. A alternativa limitada consulta Área de Trabalho, Documentos, Downloads sob o perfil, Imagens, Música e Vídeos. Downloads redirecionados, conteúdo somente na nuvem, compartilhamentos e locais fora das áreas indexadas podem faltar. Algumas páginas de configurações variam por edição e política. Um aplicativo pode recusar a abertura pelo Shell. O atalho inicial pode estar ocupado por outro programa e modifica a função normal de Alt + Espaço apenas durante o registro.
+
+O Windows ou a política de energia pode negar os comandos de suspensão e desligamento. Não se eleva o aplicativo para contornar uma recusa. Não houve teste de transição de energia real nem abertura de um site com uma pesquisa.

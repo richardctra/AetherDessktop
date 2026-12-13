@@ -1,4 +1,4 @@
-# Arquitetura · 0.3.0
+# Arquitetura · 0.4.0
 
 ## Limites dos projetos
 
@@ -98,3 +98,16 @@ A correção da 0.3.0 elimina a base opaca da janela superior. Uma camada separa
 PerformanceQuery compartilha o código PDH entre gráficos e sensores, com consultas isoladas para respeitar o ciclo de cada widget. Os [sensores térmicos do sistema](https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/thermal-management-in-windows) usam o contador de alta precisão em décimos de kelvin ou o contador em kelvin, com conversão para °C. A maior leitura válida aparece como Zona quando falta o sensor de CPU. NvidiaThermal resolve as [funções do driver](https://github.com/NVIDIA/nvapi/blob/main/nvapi_interface.h) em System32, consulta o alvo GPU e descarta leituras antigas quando o dispositivo entra em repouso.
 
 O alvo dos projetos WPF agora é net10.0-windows10.0.19041.0, necessário para referenciar WinRT diretamente pelo SDK. Core e Infrastructure seguem em net10.0. Não há dependência de serviço remoto, instalação de driver ou privilégio administrativo.
+
+## 0.4.0 · Aether Search
+
+SearchViewModel separa a entrada dos provedores ISearchProvider. A cada alteração, cancela a consulta anterior, descarta a seleção e espera 180 ms. O motor trabalha fora da thread gráfica e ignora retornos antigos. Cada fonte lenta tem um semáforo para limitar o trabalho concorrente. Uma chamada COM síncrona que já começou pode terminar após o cancelamento. A interface não espera seu fim para receber outra consulta.
+
+1. ApplicationCatalog enumera shell:AppsFolder sob demanda e reutiliza o catálogo por dois minutos. Se a pasta estiver vazia, consulta atalhos dos menus Iniciar do usuário e do sistema. O serviço singleton pode ser reutilizado pelo Launchpad. O dock continua usando suas identidades por janela para agrupar instâncias e ganha uma lupa.
+2. FileSearch usa a [interface OLE DB do Windows Search](https://learn.microsoft.com/en-us/windows/win32/search/using-sql-and-aqs-to-query-the-index) via ADODB. A seleção usa até seis termos filtrados, sem interpretar SQL digitado, e lê até 100 endereços System.ItemUrl. O nome de exibição pode ser traduzido e não representar o caminho real. Verifica existência em disco, filtra por tipo e descarta endereços não locais. A alternativa local percorre até 5 mil entradas, até quatro subníveis de diretórios, com orçamento de 250 ms por consulta, sem seguir pontos de nova análise. Os limites são conferidos entre entradas. Não há indexador próprio.
+3. SettingsProvider oferece 20 endereços da [lista de configurações do Windows](https://learn.microsoft.com/en-us/windows/uwp/launch-resume/launch-settings-app) e palavras-chave nos dois idiomas. CommandProvider produz ações tipadas. A calculadora usa um analisador de expressões decimais limitado a 256 caracteres. Não usa avaliação de código.
+4. O motor compara nomes sem distinguir maiúsculas nem diacríticos, classifica correspondências por igualdade, prefixo, trecho e termos, limita o bônus de frequência e retorna até 40 itens distintos por tipo e destino. A contagem considera apenas lançamentos pela pesquisa com histórico ativado.
+5. SearchHotkey usa [RegisterHotKey](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-registerhotkey) com MOD_NOREPEAT e tenta a nova combinação antes de liberar a anterior. O registro pertence à janela de preferências e termina junto com o processo.
+6. SearchStore grava hotkeys.json e search.json em esquema v1 com troca atômica. O histórico não tem backup para permitir limpeza completa da cópia administrada pelo aplicativo. Desligar o recurso limpa consultas e contadores. Arquivos de esquema mais novo impedem edição. O texto digitado não é registrado nos logs.
+
+Ações são selecionadas por enumeração. Web monta uma URL HTTPS com o termo codificado. Comandos exatos de energia exigem confirmação com resposta padrão negativa. O aplicativo usa um [executável de sistema com argumentos fixos](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/shutdown) para desligar e reiniciar, sem forçar o fechamento, e [SetSuspendState](https://learn.microsoft.com/en-us/windows/win32/api/powrprof/nf-powrprof-setsuspendstate) para suspensão. O texto de busca nunca é passado a um interpretador de comandos.
