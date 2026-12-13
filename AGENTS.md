@@ -2,7 +2,7 @@
 
 ## Começar uma sessão
 
-Leia README.md, docs/PROGRESS.md, docs/BACKLOG.md e os requisitos da etapa. Inspecione diretório, estado do Git e ferramentas antes de alterar arquivos. Respeite a etapa solicitada. A fundação 0.0.1 e o dock 0.1.0 foram aprovados. Ao terminar a 0.2.0, pare para avaliação. Preserve o trabalho existente.
+Leia README.md, docs/PROGRESS.md, docs/BACKLOG.md e os requisitos da etapa. Inspecione diretório, estado do Git e ferramentas antes de alterar arquivos. Respeite a etapa solicitada. As versões até a 0.2.0 foram aprovadas e publicadas. O titular autorizou avançar da 0.3.0 para a pesquisa após as duas correções da barra sem esperar aprovação. Mantenha as alterações ainda não aprovadas locais. Pare na 0.4.0 para avaliação. Preserve o trabalho existente.
 
 ## Desenvolvimento
 

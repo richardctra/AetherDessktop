@@ -38,3 +38,17 @@ As prévias usam de um a quatro cartões por página conforme a largura disponí
 O recolhimento automático vem desativado. Quando ligado, o atraso de saída é de 900 ms. A área de revelação abrange a largura do dock nos 8 DIPs inferiores da área útil e o espaço até o limite físico do monitor primário. A opção de ocultar durante tela cheia é independente e vem ligada.
 
 ![Controles do dock 0.2.0](images/dock-settings.png)
+
+## Barra superior · 0.3.0
+
+A faixa usa 32 DIPs e segue o tema e a cor de destaque. Cada tema usa a própria cor de fundo sobre uma janela transparente. O controle de transparência independente começa em 55%. A 100%, apenas o conteúdo e as áreas de interação dos botões permanecem. Os painéis mantêm o contraste original. A marca fica no dock inferior. A barra superior mantém apenas os indicadores à direita. O conjunto de indicadores reduz a escala se faltar espaço. Cada um abre um painel ancorado ao botão. O título da música é abreviado somente na faixa. Sair da área do ícone e do painel por 180 ms fecha o painel. Esse intervalo permite atravessar o espaço entre as duas áreas. A engrenagem abre a página de personalização. As setas sobem e descem itens na lista e a ordem horizontal acompanha imediatamente.
+
+A indicação — representa uma amostra ainda ausente. Os detalhes distinguem o sensor desligado, indisponibilidade e ausência de bateria. No calendário, o contorno identifica hoje e o preenchimento marca a seleção local. A seleção não cria eventos nem altera o relógio do Windows.
+
+A temperatura na faixa identifica a origem. Se a CPU estiver indisponível, o rótulo Zona identifica o maior valor das zonas térmicas fornecidas pelo firmware ao Windows. O painel separa cada zona e o estado de energia da GPU.
+
+![Temperaturas](images/temperatures.png)
+
+![Configuração](images/widget-settings.png)
+
+![Seletor de data](images/calendar.png) ![Painel de RAM](images/ram.png)

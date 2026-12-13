@@ -44,6 +44,12 @@
               <TextBlock Text="{DynamicResource DockTitle}"/>
             </StackPanel>
           </ListBoxItem>
+          <ListBoxItem AutomationProperties.Name="{DynamicResource BarTitle}">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Style="{StaticResource Icon}" Text="&#xE737;"/>
+              <TextBlock Text="{DynamicResource BarTitle}"/>
+            </StackPanel>
+          </ListBoxItem>
           <ListBoxItem AutomationProperties.Name="{DynamicResource About}">
             <StackPanel Orientation="Horizontal">
               <TextBlock Style="{StaticResource Icon}" Text="&#xE946;"/>
@@ -190,6 +196,74 @@
                   </Style.Triggers>
                 </Style>
               </StackPanel.Style>
+              <TextBlock Style="{StaticResource Heading}" Text="{DynamicResource BarTitle}"/>
+              <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource BarHint}"/>
+              <StackPanel x:Name="WidgetArea">
+                <Border Style="{StaticResource Card}" Padding="17,12">
+                  <StackPanel>
+                    <CheckBox x:Name="ShowBar" Style="{StaticResource DockToggle}" IsChecked="{Binding Visible}" IsEnabled="{Binding CanEdit}" Content="{DynamicResource BarShow}"/>
+                    <TextBlock Foreground="{DynamicResource Muted}" Margin="44,2,0,0" FontSize="12" Text="{DynamicResource BarStop}"/>
+                    <DockPanel Margin="0,12,0,1" IsEnabled="{Binding CanEdit}">
+                      <TextBlock DockPanel.Dock="Right" Width="52" TextAlignment="Right" FontWeight="SemiBold"
+                                 VerticalAlignment="Center" Text="{Binding Transparency, StringFormat={}{0}%}"/>
+                      <TextBlock VerticalAlignment="Center" Margin="0,0,20,0" Text="{DynamicResource BarTransparency}"/>
+                      <Slider x:Name="BarTransparencySlider" Minimum="0" Maximum="100" TickFrequency="1"
+                              IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" LargeChange="10"
+                              AutomationProperties.Name="{DynamicResource BarTransparency}"
+                              Value="{Binding Transparency, UpdateSourceTrigger=PropertyChanged}"/>
+                    </DockPanel>
+                  </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Padding="16,5" Margin="0,12,0,0" IsEnabled="{Binding CanEdit}">
+                  <ItemsControl ItemsSource="{Binding Items}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <DockPanel Height="39">
+                          <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                            <Button FontFamily="Segoe MDL2 Assets" Content="&#xE70E;" Padding="10,7" BorderThickness="0"
+                               Command="{Binding UpCommand}" IsEnabled="{Binding CanMoveUp}" AutomationProperties.Name="{DynamicResource MoveUp}" ToolTip="{DynamicResource MoveUp}"/>
+                            <Button FontFamily="Segoe MDL2 Assets" Content="&#xE70D;" Padding="10,7" BorderThickness="0"
+                               Command="{Binding DownCommand}" IsEnabled="{Binding CanMoveDown}" AutomationProperties.Name="{DynamicResource MoveDown}" ToolTip="{DynamicResource MoveDown}"/>
+                          </StackPanel>
+                          <CheckBox Style="{StaticResource DockToggle}" VerticalAlignment="Center" IsChecked="{Binding Enabled}" AutomationProperties.Name="{Binding Label}">
+                            <StackPanel Orientation="Horizontal">
+                              <TextBlock FontFamily="Segoe MDL2 Assets" Text="{Binding Icon}" Foreground="{DynamicResource Highlight}" VerticalAlignment="Center" Margin="5,0,12,0"/>
+                              <TextBlock Text="{Binding Label}"/>
+                            </StackPanel>
+                          </CheckBox>
+                        </DockPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </Border>
+                <TextBlock Margin="0,10,0,0" FontSize="12">
+                  <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                      <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+                      <Setter Property="Text" Value="{DynamicResource Saved}"/>
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding Saving}" Value="True"><Setter Property="Text" Value="{DynamicResource Saving}"/></DataTrigger>
+                        <DataTrigger Binding="{Binding Recovered}" Value="True"><Setter Property="Text" Value="{DynamicResource RecoveredText}"/></DataTrigger>
+                        <DataTrigger Binding="{Binding CanEdit}" Value="False"><Setter Property="Text" Value="{DynamicResource Unavailable}"/></DataTrigger>
+                        <DataTrigger Binding="{Binding Failed}" Value="True">
+                          <Setter Property="Foreground" Value="{DynamicResource Warning}"/>
+                          <Setter Property="Text" Value="{DynamicResource Failed}"/>
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </TextBlock.Style>
+                </TextBlock>
+              </StackPanel>
+            </StackPanel>
+            <StackPanel>
+              <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                  <Setter Property="Visibility" Value="Collapsed"/>
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding Page}" Value="4"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </StackPanel.Style>
               <TextBlock Style="{StaticResource Heading}" Text="{DynamicResource About}"/>
               <Border Style="{StaticResource Card}" Margin="0,20,0,0" Padding="24">
                 <StackPanel>
@@ -309,6 +383,7 @@
               <Style TargetType="Grid">
                 <Style.Triggers>
                   <DataTrigger Binding="{Binding Page}" Value="2"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                  <DataTrigger Binding="{Binding Page}" Value="3"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
                 </Style.Triggers>
               </Style>
             </Grid.Style>

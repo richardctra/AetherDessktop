@@ -3,6 +3,7 @@ using System.IO;
 using System.Windows;
 using AetherDesktop.App.Modules.Settings;
 using AetherDesktop.App.Modules.Dock;
+using AetherDesktop.App.Modules.MenuBar;
 using AetherDesktop.Windows.Shell;
 using AetherDesktop.Windows.WindowManagement;
 using AetherDesktop.App.Themes;
@@ -59,6 +60,9 @@ public partial class App : Application
                 .AddSingleton<WindowEvents>()
                 .AddSingleton<DockViewModel>()
                 .AddSingleton<DockWindow>()
+                .AddSingleton<IWidgetStore>(new JsonWidgetStore(root))
+                .AddSingleton<MenuBarViewModel>()
+                .AddSingleton<MenuBarWindow>()
                 .AddSingleton<SettingsViewModel>()
                 .AddSingleton<SettingsWindow>()
                 .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
@@ -70,7 +74,12 @@ public partial class App : Application
             var dockModel = services.GetRequiredService<DockViewModel>();
             await dockModel.InitializeAsync();
             var dock = services.GetRequiredService<DockWindow>();
+            var widgets = services.GetRequiredService<MenuBarViewModel>();
+            await widgets.InitializeAsync();
+            var bar = services.GetRequiredService<MenuBarWindow>();
+            settings.AttachBar(bar, widgets);
             settings.AttachDock(dock, dockModel);
+            bar.Attach();
             ShutdownMode = ShutdownMode.OnMainWindowClose;
             MainWindow.Show();
             dock.Show();

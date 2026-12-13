@@ -1,4 +1,4 @@
-# Compatibilidade · 12/12/2026
+# Compatibilidade · 13/12/2026
 
 ## Decisão sobre o runtime
 
@@ -38,3 +38,14 @@ O aplicativo usa [miniaturas do DWM](https://learn.microsoft.com/windows/win32/a
 [RegisterShellHookWindow](https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-registershellhookwindow) é documentada com ressalva de que pode mudar ou desaparecer. Foi isolada para observar somente pedidos de atenção HSHELL_FLASH, sem acesso a notificações pessoais. Se o registro falhar, o controle fica indisponível com uma explicação. Uma notificação que não pede atenção à janela pode não produzir sinal.
 
 A tela cheia foi validada com janela WPF sem moldura no monitor principal. Jogos exclusivos, áreas de trabalho virtuais, aplicativos elevados, DRM e escalas diferentes entre monitores ainda não foram validados. Grupos de perfil separados dependem dos identificadores publicados pelo aplicativo. A fixação salva apenas o caminho do executável e não recria argumentos de perfil.
+
+## 0.3.0 · 13/12/2026
+
+No Windows 10 Home 22H2 x64 deste ensaio, GetSystemTimes, frequência, memória física, PDH, contadores de rede e consulta da sessão de mídia funcionaram. O sistema reportou alimentação externa e ausência de bateria. O computador possui Intel HD Graphics 4600 e NVIDIA GeForce GTX 960M. Os contadores PDH funcionaram mesmo sem a classe WMI de desempenho gráfico consultada no diagnóstico.
+
+- A taxa de GPU considera o motor com maior uso. Memória dedicada e compartilhada podem abranger vários adaptadores. A temperatura de GPU vem do primeiro dispositivo NVIDIA detectado ou do maior valor disponível no provedor WMI. Em sistemas híbridos esses dados podem representar dispositivos diferentes. A leitura de um driver pode ativar uma GPU dedicada.
+- A consulta NVML inicial da GeForce GTX 960M devolveu 0 °C. A correção usa [NVAPI](https://docs.nvidia.com/nvapi/group__gputhermal.html) e conseguiu medir 70 °C e 72 °C com a GPU ativa. Quando o driver indicou [NVAPI_GPU_NOT_POWERED](https://github.com/NVIDIA/nvapi/blob/main/nvapi_lite_common.h), a interface passou a indicar repouso. NVML e o provedor WMI continuam disponíveis para outros casos.
+- O contador térmico do Windows disponibilizou TZS0 e TZS1. Os nomes fornecidos pelo firmware não identificam de forma confiável qual componente está em cada zona. A leitura dedicada de CPU continua dependente de um provedor WMI compatível, ausente nesta máquina. Não foram instalados drivers ou serviços.
+- Frequência é informada pelo sistema e pode permanecer constante. As taxas de rede incluem interfaces virtuais e podem contabilizar o mesmo tráfego mais de uma vez. Não indicam velocidade contratada ou alcance da internet.
+- A mídia depende de uma sessão que exponha controles do Windows. Players sem integração ou com controles restritos podem ocultar dados ou impedir comandos. A consulta à sessão foi exercitada sem modificar a reprodução em andamento.
+- A faixa usa o monitor principal. Ainda faltam ensaios com mudanças de DPI, reinício do Shell, perda do driver, sessões prolongadas, suspensão e jogos exclusivos. A reserva da área vale apenas enquanto a faixa estiver registrada.

@@ -10,9 +10,12 @@ O código e a arte próprios do AetherDesktop estão sob a licença MIT em LICEN
 | [Microsoft.Extensions.DependencyInjection 10.0.16](https://www.nuget.org/packages/Microsoft.Extensions.DependencyInjection/10.0.16) e Abstractions 10.0.16 | Composição do aplicativo | MIT, © Microsoft Corporation. [Avisos](docs/licenses/DI-Notices.txt) |
 | [Serilog 4.4.2](https://www.nuget.org/packages/Serilog/4.4.2) e [Serilog.Sinks.File 8.0.0](https://www.nuget.org/packages/Serilog.Sinks.File/8.0.0) | Logs locais e retenção | [Apache-2.0](docs/licenses/Apache-2.0.txt), Copyright © Serilog Contributors |
 | Microsoft.NETCore.App.Runtime.win-x64 10.0.16 | .NET e System.Text.Json na edição independente | [MIT](docs/licenses/Runtime-MIT.txt), [avisos](docs/licenses/Runtime-Notices.txt) |
+| [Microsoft.Windows.SDK.NET.Ref 10.0.19041.57](https://www.nuget.org/packages/Microsoft.Windows.SDK.NET.Ref/10.0.19041.57) | Referência implícita do SDK 10.0.405 para mídia WinRT. Inclui Microsoft.Windows.SDK.NET.dll e WinRT.Runtime.dll na saída | © Microsoft Corporation. [Termos do SDK](https://aka.ms/WinSDKLicenseURL) e [C#/WinRT MIT](https://github.com/microsoft/CsWinRT/blob/master/LICENSE), texto local em [MIT](docs/licenses/CsWinRT-MIT.txt) |
 | Microsoft.WindowsDesktop.App.Runtime.win-x64 10.0.16 | WPF na edição independente | [MIT](docs/licenses/Desktop-MIT.txt) |
 
 Para os pacotes de injeção de dependências, o aviso de copyright é © Microsoft Corporation. All rights reserved. Aplicam-se os termos MIT reproduzidos em LICENSE, com esse titular. Fontes Segoe UI e Segoe MDL2 Assets são recursos do Windows, sem redistribuição pelo projeto.
+
+A 0.3.0 usa as APIs de desempenho, energia, Shell e mídia instaladas no Windows. A integração opcional consulta as APIs [NVAPI](https://docs.nvidia.com/nvapi/group__gputhermal.html) e NVML já instaladas pelo driver NVIDIA em System32 e consulta sensores WMI publicados pelo LibreHardwareMonitor. O pacote não contém o driver, as bibliotecas NVIDIA ou binários do LibreHardwareMonitor. A versão do pacote de referência do Windows é selecionada pelo SDK para o alvo 10.0.19041.0.
 
 ## Desenvolvimento e testes
 

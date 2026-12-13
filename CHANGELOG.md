@@ -1,6 +1,14 @@
 # Histórico
 
-## 0.2.0 · 12 de dezembro de 2026 · Avaliação local
+## 0.3.0 · 13 de dezembro de 2026 · Avaliação local
+
+- Correção na avaliação local com transparência real do fundo entre 0% e 100%, leitura de zonas térmicas do Windows e detecção da GPU NVIDIA em repouso.
+- Barra superior com reserva temporária de espaço e oito widgets configuráveis. Removido o botão da marca no topo e incluído o fechamento automático ao sair do indicador e do painel.
+- Painéis para CPU, GPU, RAM, sensores compatíveis, tráfego, bateria, mídia e calendário mensal.
+- Comandos de mídia por sessão do Windows, coleta cancelável e avisos de indisponibilidade em português e inglês.
+- Preferências dos widgets com backup e tratamento de formatos futuros. Novos testes de armazenamento, cálculo de taxas e integração gráfica.
+
+## 0.2.0 · 12 de dezembro de 2026 · Aprovada
 
 - Prévias ao vivo via DWM, escolha de janelas, paginação, alternativa textual e ajuste de atraso.
 - Ampliação dos ícones e vizinhos, recolhimento opcional e detecção de tela cheia no monitor principal.

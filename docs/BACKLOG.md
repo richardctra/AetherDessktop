@@ -27,11 +27,21 @@
 - [x] Comparar variantes do pacote. A variante selecionada ficou abaixo da meta de 150 MB nas amostras curtas locais.
 - [ ] Repetir a medição em outras máquinas, em sessões prolongadas e durante as animações.
 
+## Barra superior · 0.3.0
+
+- [x] Publicar a 0.2.0 aprovada e verificar a tag remota.
+- [x] Disponibilizar o menu, oito widgets reordenáveis e detalhes com estados de indisponibilidade.
+- [x] Validar persistência, interrupção de leituras, calendário e reserva temporária com restauração da área de trabalho.
+- [x] Medir transparência real da faixa e validar temperaturas positivas de zonas térmicas e GPU no notebook.
+- [ ] Medir custo de cada widget e investigar os 1,235% de CPU e 176,21 MiB observados em uma amostra curta com os oito ativos.
+- [ ] Validar sensor dedicado da CPU via WMI, bateria física e comandos com um player de teste.
+- [ ] Validar mudanças de escala, suspensão, retorno do Explorer e jogos exclusivos.
+
 ## Antes de avançar
 
 - [ ] Exercitar arraste real com mouse e diferentes escalas, reordenação com muitas janelas e menus em aplicações de instância única.
 - [ ] Validar jogos, janelas elevadas e aplicativos empacotados em máquinas de teste.
-- [ ] Após a aprovação da 0.2.0, preparar a barra superior e os primeiros widgets para a 0.3.0.
+- [ ] Após a aprovação da 0.3.0, publicar a versão e iniciar a pesquisa da 0.4.0.
 
 ## Portões posteriores
 

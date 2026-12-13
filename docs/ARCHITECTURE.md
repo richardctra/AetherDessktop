@@ -1,4 +1,4 @@
-# Arquitetura · 0.2.0
+# Arquitetura · 0.3.0
 
 ## Limites dos projetos
 
@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | AetherDesktop.Core | Modelo imutável, validação, contrato e estados de carga | Nenhuma |
 | AetherDesktop.Infrastructure | Persistência local e migração de documentos | Core |
-| AetherDesktop.Windows | Janelas, eventos, processos e ícones nativos | Core |
+| AetherDesktop.Windows | Janelas, Shell, ícones, sensores, contadores e mídia | Core |
 | AetherDesktop.App | Composição, ciclo de vida, WPF, temas e MVVM | Core, Infrastructure e Windows |
 | AetherDesktop.Core.Tests | Testes do núcleo e do armazenamento em diretórios temporários | Core e Infrastructure |
 | AetherDesktop.Integration.Tests | Teste de janela real em STA com Dispatcher | App |
@@ -15,7 +15,7 @@ O monólito modular mantém os contratos do domínio portáveis. O projeto Windo
 
 ## Decisões
 
-1. **Runtime.** SDK 10, net10.0 para bibliotecas e net10.0-windows para WPF. O executável x64 foi testado no SO alvo. O manifesto define asInvoker e PerMonitorV2. Ver [compatibilidade](COMPATIBILITY.md).
+1. **Runtime.** SDK 10, net10.0 para bibliotecas e net10.0-windows10.0.19041.0 para WPF. O executável x64 foi testado no SO alvo. O manifesto define asInvoker e PerMonitorV2. Ver [compatibilidade](COMPATIBILITY.md).
 2. **Composição.** App é a raiz de DI. Um mutex nomeado no escopo Local limita a execução à sessão Windows. Tentativas subsequentes saem sem ativar a janela anterior. O contêiner valida os serviços na inicialização. A janela principal só aparece após a leitura assíncrona.
 3. **Apresentação.** SettingsViewModel usa ObservableObject e RelayCommand. A View cuida de comandos de janela, temporizador alinhado ao minuto, confirmação de descarte e apresentação. ThemeManager troca ResourceDictionary por idioma e tema, recalculando pincéis de destaque e do painel. A troca de idioma não muda a cultura global do Windows.
 4. **E/S e concorrência.** A aplicação publica alterações visuais antes do salvamento. Cada edição cancela o atraso anterior de 300 ms e recebe uma revisão. A revisão impede que respostas antigas alterem o estado atual. O armazenamento serializa operações com SemaphoreSlim. O fechamento normal aguarda a escrita mais recente e tenta novamente em caso de falha. O usuário pode cancelar a saída se persistir o erro.
@@ -73,3 +73,28 @@ DockLayout conserva a ordem dos fixados, deduplica janelas e ordena os demais gr
   }
 }
 ```
+
+## 0.3.0 · Barra superior e monitoramento
+
+O Core define o esquema lógico de oito widgets, as diferenças entre contadores e a cadência. O armazenamento serializa a visibilidade e uma lista ordenada de chaves únicas com estado de ativação. O documento versão 1 usa nomes de enumeração, arquivo temporário, substituição local e backup. A leitura impede gravações sobre esquemas futuros. Uma revisão mais nova pode substituir gravações que ainda estejam na fila. Os valores monitorados, nomes de músicas e interfaces não integram o JSON ou os logs.
+
+A janela acompanha a posição do ponteiro apenas durante a exibição de um painel, em coordenadas de tela convertidas para cada janela. Com 180 ms fora das duas áreas, encerra o painel e o temporizador. A janela MenuBarWindow reserva uma faixa temporária pelo protocolo [AppBar do Shell](https://learn.microsoft.com/en-us/windows/win32/shell/application-desktop-toolbars). TopAppBar negocia dimensões em pixels físicos, reage a mensagens de reposicionamento, recriação da barra do Windows e tela cheia. Ao ocultar ou sair, remove o registro. Sem registro ela fica como janela comum, sem prioridade permanente sobre as demais. A aplicação não grava uma área de trabalho permanente.
+
+MenuBarViewModel mantém uma tarefa cancelável por widget habilitado. O Dispatcher recebe apenas amostras que ainda pertencem a uma tarefa ativa. As métricas de temperatura são compartilhadas. Desligar o widget de temperatura suspende ambas as leituras, inclusive nos detalhes da CPU e da GPU. As janelas de preferências e a barra compartilham os mesmos modelos. Na saída o aplicativo conclui as gravações e aguarda até 1,5 s pelo encerramento dos coletores.
+
+| Widget | Cadência | Origem |
+| --- | --- | --- |
+| CPU | 1 s | Diferença dos tempos de [GetSystemTimes](https://learn.microsoft.com/en-us/windows/desktop/api/processthreadsapi/nf-processthreadsapi-getsystemtimes), descontando o tempo ocioso. Média dos MHz reportados por [CallNtPowerInformation](https://learn.microsoft.com/en-us/windows/win32/api/powerbase/nf-powerbase-callntpowerinformation). |
+| GPU | 2 s | [PDH](https://learn.microsoft.com/en-us/windows/win32/api/pdh/nf-pdh-pdhaddenglishcounterw) por motor, com soma entre processos. Sem taxa utilizável, tenta o primeiro dispositivo [NVML](https://docs.nvidia.com/deploy/nvml-api/latest/api/group__nvmlDeviceQueries.html). O painel informa a origem. |
+| RAM | 2 s | Memória física total e disponível de GlobalMemoryStatusEx. |
+| Rede | 2 s | Variação de bytes por interface IP ativa dividida pelo intervalo medido por Stopwatch. Ignora loopback, túneis e contadores reiniciados. |
+| Sensores | 3 s | Zonas térmicas por PDH, NVAPI e NVML no diretório de sistema e consulta local a root\\LibreHardwareMonitor. Aguarda um minuto para tentar reencontrar um provedor WMI ausente. |
+| Bateria | 30 s | GetSystemPowerStatus com distinção entre ausência de bateria e informação desconhecida. |
+| Relógio | Virada de minuto | Hora local e formato do idioma escolhido. Calendário em memória. |
+| Mídia | Eventos | [Sessão atual do Windows](https://learn.microsoft.com/en-us/uwp/api/windows.media.control.globalsystemmediatransportcontrolssessionmanager) e [capacidade de transporte do player](https://learn.microsoft.com/en-us/uwp/api/windows.media.control.globalsystemmediatransportcontrolssession). Uma fila de um elemento agrupa alterações rápidas. |
+
+A correção da 0.3.0 elimina a base opaca da janela superior. Uma camada separada usa a opacidade complementar da transparência. A propriedade opcional transparency de widgets.json v1 recebe 55 ao abrir o formato anterior. A gravação aguarda 220 ms após o último movimento, sem reiniciar coletores.
+
+PerformanceQuery compartilha o código PDH entre gráficos e sensores, com consultas isoladas para respeitar o ciclo de cada widget. Os [sensores térmicos do sistema](https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/thermal-management-in-windows) usam o contador de alta precisão em décimos de kelvin ou o contador em kelvin, com conversão para °C. A maior leitura válida aparece como Zona quando falta o sensor de CPU. NvidiaThermal resolve as [funções do driver](https://github.com/NVIDIA/nvapi/blob/main/nvapi_interface.h) em System32, consulta o alvo GPU e descarta leituras antigas quando o dispositivo entra em repouso.
+
+O alvo dos projetos WPF agora é net10.0-windows10.0.19041.0, necessário para referenciar WinRT diretamente pelo SDK. Core e Infrastructure seguem em net10.0. Não há dependência de serviço remoto, instalação de driver ou privilégio administrativo.

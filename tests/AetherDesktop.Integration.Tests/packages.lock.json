@@ -1,7 +1,7 @@
 {
   "version": 1,
   "dependencies": {
-    "net10.0-windows7.0": {
+    "net10.0-windows10.0.19041": {
       "xunit.v3": {
         "type": "Direct",
         "requested": "[4.0.4, )",
@@ -163,9 +163,9 @@
       "aetherdesktop.app": {
         "type": "Project",
         "dependencies": {
-          "AetherDesktop.Core": "[0.1.0, )",
-          "AetherDesktop.Infrastructure": "[0.1.0, )",
-          "AetherDesktop.Windows": "[0.1.0, )",
+          "AetherDesktop.Core": "[0.3.0, )",
+          "AetherDesktop.Infrastructure": "[0.3.0, )",
+          "AetherDesktop.Windows": "[0.3.0, )",
           "CommunityToolkit.Mvvm": "[8.4.2, )",
           "Microsoft.Extensions.DependencyInjection": "[10.0.16, )",
           "Serilog": "[4.4.2, )",
@@ -178,13 +178,13 @@
       "aetherdesktop.infrastructure": {
         "type": "Project",
         "dependencies": {
-          "AetherDesktop.Core": "[0.1.0, )"
+          "AetherDesktop.Core": "[0.3.0, )"
         }
       },
       "aetherdesktop.windows": {
         "type": "Project",
         "dependencies": {
-          "AetherDesktop.Core": "[0.1.0, )"
+          "AetherDesktop.Core": "[0.3.0, )"
         }
       }
     }

@@ -1,12 +1,33 @@
-# AetherDesktop · 0.2.0
+# AetherDesktop · 0.3.0
 
-Aplicativo WPF para personalizar a experiência do Windows. Esta versão inclui um dock flutuante e uma janela de preferências. A barra de tarefas permanece visível e o Explorer continua responsável pela área de trabalho.
+Aplicativo WPF para personalizar a experiência do Windows. Esta versão inclui uma barra superior personalizável, um dock flutuante e uma janela de preferências. A barra de tarefas permanece visível e o Explorer continua responsável pela área de trabalho.
+
+## Barra superior
+
+![Barra com a mídia desativada e o relógio movido para a esquerda](docs/images/menu-bar.png)
+
+Use o símbolo A do dock inferior para abrir as preferências. A barra superior exibe somente os indicadores. Clique em um deles para ver os detalhes. O painel se fecha ao sair com o ponteiro do indicador e do painel. A barra reserva temporariamente 32 DIPs no alto da tela principal. Desative **Mostrar barra superior** para devolver esse espaço e parar a coleta.
+
+- Ajuste **Barra superior → Transparência do fundo** de 0% (opaco) a 100% (sem fundo). O padrão é 55%. A alteração é imediata e independente da opacidade do dock. Texto, ícones e painéis mantêm a opacidade original.
+- Em **Barra superior**, ligue ou desligue cada widget e use as setas para mudar a ordem. O primeiro item da lista fica à esquerda. A ordem, a visibilidade e os oito interruptores ficam em `config\widgets.json`, com cópia anterior em `backups\widgets.json`.
+- **Data e hora** abre um calendário mensal. Use as setas para navegar, clique em uma data para marcá-la e use **Hoje** para voltar.
+- **Mídia** mostra título e artista quando o player fornece esses dados ao Windows. Os botões de faixa anterior, reproduzir ou pausar e próxima faixa dependem dos comandos autorizados pelo player. Desative o widget para ocultar os títulos.
+- **CPU, GPU, RAM, rede e bateria** mostram dados locais. A primeira taxa depende de duas amostras. O tráfego pode incluir adaptadores virtuais. A ausência de bateria é identificada.
+- **Temperaturas** mostra a temperatura da CPU quando publicada pelo LibreHardwareMonitor via WMI. Sem essa leitura, a barra prioriza a zona térmica mais quente do Windows e, em seguida, a GPU. Clique para conferir as zonas e os componentes separadamente. A indicação **Em repouso** aparece quando a NVIDIA informa que a GPU está desligada. A atualização ocorre a cada 3 segundos. Nenhum driver é instalado.
+
+![Painel de temperaturas do notebook](docs/images/temperatures.png)
+
+![Preferências da barra](docs/images/widget-settings.png)
+
+![Calendário](docs/images/calendar.png) ![Memória física](docs/images/ram.png)
+
+## Dock
 
 ![Dock real com os aplicativos padrão](docs/images/dock.png)
 
 ![Preferências do dock em português](docs/images/dock-settings.png)
 
-## Novidades do dock
+### Recursos do dock
 
 - **Prévia ao passar o mouse.** Deixe o ponteiro sobre um aplicativo aberto por 500 ms e clique na janela desejada. As setas percorrem grupos grandes. Uma janela minimizada mostra seu título e pode ser restaurada. Conteúdo protegido pode não aparecer.
 - **Ampliação.** O ícone sob o ponteiro e os dois vizinhos de cada lado crescem suavemente. O Windows pode desativar a transição animada.
@@ -26,7 +47,7 @@ Aplicativo WPF para personalizar a experiência do Windows. Esta versão inclui 
 
 ## Usar a edição portátil
 
-1. Extraia o pacote inteiro em uma pasta local e abra **AetherDesktop.exe**. A edição win-x64 inclui o .NET Desktop 10.0.16. Dispensa instalador, conta, rede e privilégios administrativos. É uma compilação de avaliação sem assinatura digital.
+1. Feche a versão anterior pelo X das preferências. Extraia o pacote inteiro em uma pasta local e abra **AetherDesktop.exe**. A edição win-x64 inclui o .NET Desktop 10.0.16. Dispensa instalador, conta, rede e privilégios administrativos. É uma compilação de avaliação sem assinatura digital.
 2. Em **Aparência**, escolha o tema e a cor. Mova o controle de opacidade para comparar o cartão do relógio sobre a paisagem. O dock também acompanha tema, destaque e opacidade sobre uma camada de contraste.
 3. Em **Idioma**, alterne entre português brasileiro e inglês. O salvamento é automático. **Restaurar padrões** também redefine o idioma conforme o sistema.
 4. Feche pelo X ou Alt+F4. Uma segunda execução termina se a primeira ainda estiver aberta. Para retirar a edição portátil, feche o programa e remova a pasta extraída. Os dados do usuário ficam separados.

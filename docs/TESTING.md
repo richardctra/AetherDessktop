@@ -1,4 +1,4 @@
-# Como validar a fundação e o dock
+# Como validar a fundação, o dock e a barra superior
 
 ## Repetir a suíte
 
@@ -53,3 +53,32 @@ Windows 10 Home 22H2 x64, oito processadores lógicos. O ensaio mediu o tempo en
 | Não | Abertas | 1,328 s | 12,131 s | Abaixo da resolução da amostra | 103,17 MiB | 47,98 MiB |
 
 Foi selecionada a variante sem compressão interna. O executável ocupa 140.545.817 bytes antes do ZIP. A amostra com preferências abertas registrou incremento zero no contador de CPU. Isso não permite concluir custo nulo. As execuções foram sequenciais, sem controle do cache do sistema, sob carga ambiente variável. Não constituem garantia de desempenho. Ainda faltam medições prolongadas, taxas de quadros e comparação em máquinas diferentes.
+
+## 0.3.0 · 13/12/2026
+
+A restauração bloqueada e o build Release passaram sem avisos. Foram aprovados 60 casos do núcleo e da persistência e um cenário integrado WPF com várias verificações, totalizando 61. Os testes cobrem taxas com tempo decorrido variável, reinício de contadores, intervalos, ordem, desligamento, backup, dados inválidos e proteção de versão futura.
+
+O cenário gráfico verifica a ausência do antigo botão e menu, testa o fechamento automático e abre os oito painéis, seleciona uma data no calendário, lê valores reais de CPU e RAM, troca idioma, altera a ordem e confere o JSON. O perfil usado é temporário. Para verificar a reserva real do topo em sessão gráfica de teste, use os comandos abaixo depois do build. A reserva pode reposicionar janelas maximizadas por alguns segundos.
+
+```powershell
+$env:AETHER_TEST_APPBAR = '1'
+try { dotnet test --solution AetherDesktop.sln -c Release --no-build }
+finally { Remove-Item Env:AETHER_TEST_APPBAR }
+```
+
+Com essa opção, a área útil diminuiu no topo, retornou às dimensões anteriores ao esconder a faixa, diminuiu novamente ao reativar e voltou ao retângulo original ao remover o registro. A barra de tarefas estava visível antes e depois. Os hashes dos arquivos JSON do perfil real permaneceram iguais. As imagens em docs/images foram renderizadas por WPF. A captura da faixa exclui a mídia para não registrar títulos pessoais.
+
+### Correções de transparência e temperatura
+
+- As verificações de renderização mediram o canal alfa em pixels livres do fundo para 0%, 75% e 100% de transparência. O teste também confirmou pixels opacos nos indicadores, a permanência dos coletores, os limites válidos e a leitura do formato anterior sem perder ordem ou interruptores.
+- Em uma máquina com zonas térmicas, defina também `$env:AETHER_TEST_ZONES = '1'` antes da suíte para exigir a presença de um valor em graus Celsius no indicador e no painel. Remova a variável ao finalizar. O ensaio local passou com as duas opções ativadas. A sondagem nativa repetiu quatro medições espaçadas por três segundos. A temperatura da GPU estava disponível nas duas primeiras e o driver indicou repouso nas duas seguintes. As zonas TZS0 e TZS1 forneceram valores nas quatro medições.
+- Execução local como primeira instância do pacote corrigido. As três janelas apareceram em aproximadamente 2,47 s por amostragem. A coordenada superior da área útil passou de 0 para 32 e retornou a 0 no encerramento normal com código 0. A barra do Windows estava visível antes, durante e depois. Os hashes dos JSON de configuração não mudaram.
+- Com as preferências minimizadas e os oito widgets ativos, após quatro segundos de espera, o tempo de CPU do processo dividido pelo tempo de parede e pelo número de processadores lógicos resultou em 1,235% em 12 s. A memória residente ao fim foi 176,21 MiB. Os dois valores excedem as metas iniciais nessa amostra curta. Repetir em repouso prolongado e isolar o custo de cada coletor antes de tirar conclusões sobre a causa.
+
+### Validações complementares
+
+1. Em um aparelho com bateria, ligar e desligar a alimentação e verificar a taxa e a carga em até 30 segundos.
+2. Com um player de teste e uma lista local, executar reprodução, pausa, próxima e anterior. Trocar o player ativo, encerrá-lo e verificar a remoção de metadados. Repetir com comandos bloqueados.
+3. Comparar temperaturas com o provedor disponível, desligar Temperaturas e verificar o aviso nos detalhes da CPU e da GPU. Reativar e conferir nova amostra.
+4. Verificar o calendário na passagem de mês e ano. Alterar tema, escala e resolução. Confirmar que as janelas maximizadas ficam acessíveis e que a faixa se recolhe diante de tela cheia.
+5. Repetir as medições do pacote com widgets ligados e desligados. Os resultados de desempenho da 0.2.0 são específicos daquela versão.

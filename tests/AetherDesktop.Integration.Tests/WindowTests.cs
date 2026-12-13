@@ -1,4 +1,6 @@
 using AetherDesktop.App.Modules.Dock;
+using AetherDesktop.App.Modules.MenuBar;
+using System.Windows.Controls.Primitives;
 using AetherDesktop.Core.Interfaces;
 using AetherDesktop.Core.Models;
 using AetherDesktop.Windows.Shell;
@@ -76,6 +78,13 @@ public class WindowTests
             using var dockModel = new DockViewModel(desktop, dockStore, hooks, new IconService(), Log.Logger);
             await dockModel.InitializeAsync();
             var dock = new DockWindow(dockModel);
+            using var widgets = new MenuBarViewModel(new JsonWidgetStore(root.FullName), model, Log.Logger);
+            await widgets.InitializeAsync();
+            var bar = new MenuBarWindow(widgets, window)
+            {
+                Left = -20000, Top = -20000, Width = 1280, ShowActivated = false, IsHitTestVisible = false
+            };
+            window.AttachBar(bar, widgets);
             window.AttachDock(dock, dockModel);
             window.Left = -20000;
             window.Top = -20000;
@@ -143,6 +152,12 @@ public class WindowTests
             Assert.False(await dockModel.PinAsync("powershell /c example"));
             navigation.SelectedIndex = 3;
             Assert.Equal(3, model.Page);
+            model.IsPortuguese = true;
+            await ExerciseWidgets(window, bar, widgets, root.FullName);
+            model.IsEnglish = true;
+            Assert.Equal("Processor", widgets.Items.Single(x => x.Kind == WidgetKind.Cpu).Label);
+            navigation.SelectedIndex = 4;
+            Assert.Equal(4, model.Page);
             navigation.SelectedIndex = 0;
             ((RadioButton)window.FindName("LightOption")).IsChecked = true;
             ((ListBox)window.FindName("ColorOptions")).SelectedIndex = 2;
@@ -159,12 +174,163 @@ public class WindowTests
             ((Button)window.FindName("ResetButton")).Command.Execute(null);
             var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             window.Closed += (_, _) => closed.SetResult();
+            bar.Close();
             dock.Close();
             window.Close();
             await closed.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
             Assert.Equal(new Core.Models.DesktopSettings(), (await store.LoadAsync(TestContext.Current.CancellationToken)).Settings);
         }
         finally { root.Delete(true); }
+    }
+
+    private static T Child<T>(DependencyObject parent) where T : DependencyObject
+    {
+        var queue = new Queue<DependencyObject>();
+        queue.Enqueue(parent);
+        while (queue.TryDequeue(out var current))
+        {
+            if (current is T found) return found;
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(current); i++)
+                queue.Enqueue(VisualTreeHelper.GetChild(current, i));
+        }
+        throw new InvalidOperationException(typeof(T).Name);
+    }
+
+    private static async Task ExerciseWidgets(SettingsWindow settings, MenuBarWindow bar, MenuBarViewModel model, string root)
+    {
+        var token = TestContext.Current.CancellationToken;
+        Assert.Equal(8, model.ActiveCount);
+        Assert.True(((StackPanel)settings.FindName("WidgetArea")).IsVisible);
+        var toggle = (CheckBox)settings.FindName("ShowBar");
+        toggle.IsChecked = false;
+        Assert.Equal(0, model.ActiveCount);
+        toggle.IsChecked = true;
+        Assert.Equal(8, model.ActiveCount);
+        await model.FlushAsync();
+        var slider = (Slider)settings.FindName("BarTransparencySlider");
+        Assert.Equal(55, slider.Value);
+        for (int i = 0; i <= 75; i += 5) slider.Value = i;
+        await model.FlushAsync();
+        Render(settings, "widget-settings");
+        var media = model.Items.Single(x => x.IsMedia);
+        media.Enabled = false;
+        var clock = model.Items.Single(x => x.IsClock);
+        clock.UpCommand.Execute(null);
+        Assert.Same(clock, model.Items[^2]);
+        Assert.Equal(7, model.ActiveCount);
+        await model.FlushAsync();
+        var saved = await new JsonWidgetStore(root).LoadAsync(token);
+        Assert.Equal(75, saved.Layout.Transparency);
+        Assert.Equal(WidgetKind.Clock, saved.Layout.Items[^2].Kind);
+        Assert.False(saved.Layout.Items[0].Enabled);
+        Assert.False(model.Failed);
+        bar.Show();
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        Assert.True(bar.AllowsTransparency);
+        Assert.Equal(Colors.Transparent, ((SolidColorBrush)bar.Background).Color);
+        foreach (var value in new[] { 0, 100, 75 })
+        {
+            slider.Value = value;
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            var bitmap = new RenderTargetBitmap(1280, 32, 96, 96, PixelFormats.Pbgra32);
+            bitmap.Render((FrameworkElement)bar.Content);
+            var pixels = new byte[1280 * 32 * 4];
+            bitmap.CopyPixels(pixels, 1280 * 4, 0);
+            var alpha = pixels[(16 * 1280 + 210) * 4 + 3];
+            Assert.InRange(Math.Abs(alpha - 255 * (100 - value) / 100d), 0, 2);
+            Assert.Contains(Enumerable.Range(0, 32), y =>
+                Enumerable.Range(800, 470).Any(x => pixels[(y * 1280 + x) * 4 + 3] >= 240));
+            Assert.Equal(7, model.ActiveCount);
+        }
+        var indicators = (ItemsControl)bar.FindName("Indicators");
+        var panel = (Popup)bar.FindName("Panel");
+        panel.Opacity = 0;
+        Assert.Null(bar.FindName("MenuButton"));
+        Assert.Null(bar.FindName("MainMenu"));
+        var frame = (Border)bar.FindName("Details");
+        panel.Child = null;
+        panel.Child = new Border { Opacity = 0, Child = frame };
+        media.Enabled = true;
+        bar.UpdateLayout();
+        var sensors = model.Items.Single(x => x.Kind == WidgetKind.Thermal);
+        if (Environment.GetEnvironmentVariable("AETHER_TEST_ZONES") == "1")
+        {
+            for (int i = 0; i < 50 && !sensors.Summary.Contains("°C"); i++) await Task.Delay(100, token);
+            Assert.Contains("°C", sensors.Summary);
+            Assert.Contains(sensors.Rows, row => row.Label.StartsWith("Zona ", StringComparison.Ordinal)
+                && row.Value.Contains("°C"));
+        }
+        foreach (var item in model.Items.Where(x => x.Enabled))
+        {
+            var button = Child<Button>(indicators.ItemContainerGenerator.ContainerFromItem(item));
+            Assert.True(button.IsVisible);
+            button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert.True(panel.IsOpen);
+            Assert.Same(item, ((Border)bar.FindName("Details")).DataContext);
+            if (item.IsClock)
+            {
+                var days = (UniformGrid)bar.FindName("Days");
+                Assert.Equal(49, days.Children.Count);
+                ((Button)days.Children[25]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Assert.Equal(49, days.Children.Count);
+            }
+            else if (!item.IsMedia) Assert.NotEmpty(item.Rows);
+            if (item.IsClock || item.Kind is WidgetKind.Ram or WidgetKind.Thermal)
+            {
+                await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                var content = frame;
+                if (Environment.GetEnvironmentVariable("AETHER_PREVIEWS") is { } folder)
+                {
+                    var bmp = new RenderTargetBitmap((int)content.ActualWidth + 12, (int)content.ActualHeight + 12,
+                        96, 96, PixelFormats.Pbgra32);
+                    bmp.Render(content);
+                    var encoder = new PngBitmapEncoder();
+                    encoder.Frames.Add(BitmapFrame.Create(bmp));
+                    using var output = File.Create(Path.Combine(folder, $"aether-{item.Kind}.png"));
+                    encoder.Save(output);
+                }
+            }
+            if (item.IsClock)
+            {
+                panel.HorizontalOffset = -30000;
+                frame.IsHitTestVisible = false;
+                frame.Visibility = Visibility.Hidden;
+                await Task.Delay(400, token);
+                Assert.False(panel.IsOpen);
+                frame.Visibility = Visibility.Visible;
+            }
+            panel.IsOpen = false;
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        }
+        media.Enabled = false;
+        await Task.Delay(1300, token);
+        Assert.Contains("%", model.Items.Single(x => x.Kind == WidgetKind.Cpu).Summary);
+        Assert.Contains("%", model.Items.Single(x => x.Kind == WidgetKind.Ram).Summary);
+        Render(bar, "menu-bar");
+        bar.Hide();
+        if (Environment.GetEnvironmentVariable("AETHER_TEST_APPBAR") == "1")
+        {
+            var original = SystemParameters.WorkArea;
+            bar.Opacity = 0;
+            try
+            {
+                bar.Attach();
+                await Task.Delay(600, token);
+                Assert.True(bar.Topmost);
+                Assert.True(SystemParameters.WorkArea.Top > original.Top);
+                model.Visible = false;
+                await Task.Delay(600, token);
+                Assert.Equal(original, SystemParameters.WorkArea);
+                model.Visible = true;
+                await Task.Delay(500, token);
+                Assert.True(SystemParameters.WorkArea.Top > original.Top);
+            }
+            finally { bar.Detach(); }
+            await Task.Delay(400, token);
+            Assert.Equal(original, SystemParameters.WorkArea);
+        }
+        model.Visible = false;
+        Assert.Equal(0, model.ActiveCount);
     }
 
     private static async Task ExercisePreviews(Window source)

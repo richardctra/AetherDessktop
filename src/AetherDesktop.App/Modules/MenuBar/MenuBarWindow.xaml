@@ -1,0 +1,121 @@
+<Window x:Class="AetherDesktop.App.Modules.MenuBar.MenuBarWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:m="clr-namespace:AetherDesktop.Windows.Monitoring;assembly=AetherDesktop.Windows"
+    Title="AetherDesktop · Menu" ShowInTaskbar="False" ShowActivated="False"
+    WindowStyle="None" ResizeMode="NoResize" Height="32" Left="0" Top="0"
+    AllowsTransparency="True" Background="Transparent" Foreground="{DynamicResource Ink}" FontFamily="Segoe UI"
+    FontSize="13" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display" PreviewKeyDown="KeyPressed">
+  <Window.Resources>
+    <Style x:Key="BarButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <!-- Preserve the button hit area on a layered window with a fully transparent backdrop. -->
+      <Setter Property="Background" Value="#01000000"/>
+      <Setter Property="Padding" Value="9,1"/>
+      <Setter Property="Height" Value="27"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style x:Key="MediaButton" TargetType="Button" BasedOn="{StaticResource BarButton}">
+      <Setter Property="Width" Value="48"/>
+      <Setter Property="Height" Value="36"/>
+      <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+      <Setter Property="FontSize" Value="16"/>
+    </Style>
+    <Style x:Key="Flyout" TargetType="Border">
+      <Setter Property="CornerRadius" Value="16"/>
+      <Setter Property="Padding" Value="18"/>
+      <Setter Property="Width" Value="332"/>
+      <Setter Property="Background" Value="{DynamicResource Surface}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Margin" Value="6"/>
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource Ink}"/>
+    </Style>
+  </Window.Resources>
+  <Grid>
+    <Border x:Name="BarBackground" Background="{DynamicResource Rail}" Opacity="{Binding BackgroundOpacity}"
+            BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Line}" IsHitTestVisible="False"/>
+    <DockPanel Margin="6,0">
+      <Popup x:Name="Panel" StaysOpen="True" Placement="Bottom" AllowsTransparency="True" PreviewKeyDown="KeyPressed">
+        <Border x:Name="Details" Style="{StaticResource Flyout}" DataContext="{x:Null}">
+          <StackPanel>
+            <DockPanel Margin="0,0,0,10">
+              <Button DockPanel.Dock="Right" Style="{StaticResource BarButton}" Click="Customize" Content="&#xE713;"
+                      FontFamily="Segoe MDL2 Assets" ToolTip="{DynamicResource BarEdit}" AutomationProperties.Name="{DynamicResource BarEdit}"/>
+              <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource Highlight}" FontFamily="Segoe MDL2 Assets"
+                         FontSize="18" Margin="0,0,10,0" Text="{Binding Icon}"/>
+              <TextBlock VerticalAlignment="Center" FontSize="18" FontWeight="SemiBold" Text="{Binding Label}"/>
+            </DockPanel>
+            <ScrollViewer MaxHeight="225" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl ItemsSource="{Binding Rows}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Line}" Padding="0,9">
+                    <DockPanel>
+                      <TextBlock Text="{Binding Value}" DockPanel.Dock="Right" FontWeight="SemiBold"/>
+                      <TextBlock Text="{Binding Label}" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis"/>
+                    </DockPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            </ScrollViewer>
+            <StackPanel Visibility="{Binding IsMedia, Converter={StaticResource VisibleIf}}">
+              <TextBlock Text="{Binding Playback.Title}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" MaxHeight="64" TextTrimming="CharacterEllipsis"/>
+              <TextBlock Text="{Binding Playback.Artist}" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis" Margin="0,2,0,10"/>
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                <Button Style="{StaticResource MediaButton}" Content="&#xE892;" Command="{Binding TransportCommand}"
+                    CommandParameter="{x:Static m:TransportAction.Previous}" IsEnabled="{Binding Playback.Previous, FallbackValue=False}"
+                    AutomationProperties.Name="{DynamicResource PreviousTrack}" ToolTip="{DynamicResource PreviousTrack}"/>
+                <Button Style="{StaticResource MediaButton}" Background="{DynamicResource Tint}" Foreground="{DynamicResource Highlight}"
+                    Content="{Binding TransportIcon}" Command="{Binding TransportCommand}" Margin="6,0"
+                    CommandParameter="{x:Static m:TransportAction.Toggle}" IsEnabled="{Binding Playback.Toggle, FallbackValue=False}"
+                    AutomationProperties.Name="{Binding TransportLabel}" ToolTip="{Binding TransportLabel}"/>
+                <Button Style="{StaticResource MediaButton}" Content="&#xE893;" Command="{Binding TransportCommand}"
+                    CommandParameter="{x:Static m:TransportAction.Next}" IsEnabled="{Binding Playback.Next, FallbackValue=False}"
+                    AutomationProperties.Name="{DynamicResource NextTrack}" ToolTip="{DynamicResource NextTrack}"/>
+              </StackPanel>
+              <TextBlock Text="{DynamicResource TransportError}" Foreground="{DynamicResource Warning}" Margin="0,8,0,0"
+                         Visibility="{Binding Rejected, Converter={StaticResource VisibleIf}}"/>
+            </StackPanel>
+            <TextBlock Text="{Binding Note}" TextWrapping="Wrap" Margin="0,5,0,0" Foreground="{DynamicResource Muted}">
+              <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                  <Style.Triggers><DataTrigger Binding="{Binding Note}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+                </Style>
+              </TextBlock.Style>
+            </TextBlock>
+            <StackPanel Visibility="{Binding IsClock, Converter={StaticResource VisibleIf}}">
+              <DockPanel Margin="0,14,0,8">
+                <Button DockPanel.Dock="Right" Style="{StaticResource BarButton}" Click="NextMonth" Content="&#xE76C;" FontFamily="Segoe MDL2 Assets"
+                        AutomationProperties.Name="{DynamicResource LaterMonth}"/>
+                <Button DockPanel.Dock="Right" Style="{StaticResource BarButton}" Click="PreviousMonth" Content="&#xE76B;" FontFamily="Segoe MDL2 Assets"
+                        AutomationProperties.Name="{DynamicResource EarlierMonth}"/>
+                <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" x:Name="MonthLabel"/>
+              </DockPanel>
+              <UniformGrid x:Name="Days" Columns="7"/>
+              <Button Margin="0,8,0,0" Click="Today" Content="{DynamicResource TodayLabel}"/>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </Popup>
+      <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Right">
+        <ItemsControl x:Name="Indicators" ItemsSource="{Binding Items}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Button Click="OpenPanel" Style="{StaticResource BarButton}" Visibility="{Binding Enabled, Converter={StaticResource VisibleIf}}"
+                      ToolTip="{Binding Label}" AutomationProperties.Name="{Binding Label}">
+                <StackPanel Orientation="Horizontal">
+                  <TextBlock Text="{Binding Icon}" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center"
+                             Foreground="{DynamicResource Highlight}" Margin="0,0,6,0"/>
+                  <TextBlock Text="{Binding Summary}" MaxWidth="160" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Viewbox>
+    </DockPanel>
+  </Grid>
+</Window>

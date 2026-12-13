@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using AetherDesktop.App.Modules.MenuBar;
 using AetherDesktop.App.Modules.Dock;
 using System.Windows;
 using System.Windows.Threading;
@@ -13,6 +14,16 @@ public partial class SettingsWindow : Window
     private bool ready;
     private DockWindow? dock;
     private DockViewModel? dockModel;
+
+    private MenuBarViewModel? widgets;
+    private MenuBarWindow? bar;
+
+    public void AttachBar(MenuBarWindow window, MenuBarViewModel viewModel)
+    {
+        widgets = viewModel;
+        bar = window;
+        WidgetArea.DataContext = widgets;
+    }
 
     public void AttachDock(DockWindow window, DockViewModel viewModel)
     {
@@ -82,15 +93,20 @@ public partial class SettingsWindow : Window
         await Dispatcher.Yield();
         if (dock != null) dock.IsEnabled = false;
         await model.FlushAsync();
+        if (widgets != null) await widgets.FlushAsync();
         if (dockModel != null) await dockModel.FlushAsync();
         if (dock != null) dock.IsEnabled = true;
         IsEnabled = true;
-        if ((model.Status == SaveState.Failed || dockModel?.Failed == true) && MessageBox.Show(this, (string)FindResource("ExitFailed"),
+        if ((model.Status == SaveState.Failed || dockModel?.Failed == true || widgets?.Failed == true) && MessageBox.Show(this, (string)FindResource("ExitFailed"),
             Title, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
         {
             closing = false;
             return;
         }
+        IsEnabled = false;
+        if (dock != null) dock.IsEnabled = false;
+        bar?.Detach();
+        if (widgets != null) await widgets.StopAsync();
         ready = true;
         Close();
     }

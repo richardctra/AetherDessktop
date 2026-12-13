@@ -1,15 +1,25 @@
-# Progresso · AetherDesktop 0.2.0
+# Progresso · AetherDesktop 0.3.0
 
-**12/12/2026 · Dock avançado em avaliação local.** Branch de trabalho feature/dock-0.2.0. Não publicar a 0.2.0 nem iniciar a barra superior sem aprovação.
+**13/12/2026 · Barra superior em avaliação local.** Branch feature/menu-bar-0.3.0. O titular autorizou iniciar a pesquisa 0.4.0 após os ajustes da barra sem aguardar aprovação. A publicação das mudanças locais continua pendente.
 
-## Estado da 0.2.0
+## Estado da 0.3.0
+
+- A versão 0.2.0 aprovada foi incorporada à main por avanço direto. GitHub confirmou main e v0.2.0 em 175343de911ade5da5f28f12ae973820f4022bcd. Mensagem do commit em feature/dock-0.2.0, `feat: add live dock previews, magnification and automatic hiding`.
+- Retirado o botão de preferências no topo e implementado o fechamento automático ao sair do painel e do indicador. Implementados reserva temporária no topo do monitor principal, oito indicadores, painéis de detalhes e preferências de visibilidade e ordem. O esquema v1 de widgets.json tem backup e proteção para formatos futuros. A coleta é interrompida quando o usuário desativa o widget ou a barra.
+- O build Release com SDK 10.0.405 e a restauração bloqueada passaram sem avisos. Foram aprovados 61 testes, incluindo WPF, miniaturas do dock, dados reais, abertura dos painéis, reordenação e devolução da área útil após ocultar ou remover a faixa. O perfil real manteve os mesmos hashes de configuração. Ver [TESTING.md](TESTING.md).
+- A versão portátil foi publicada localmente em arquivo único. O teste de segunda instância encontrou a 0.2.0 aberta e saiu normalmente. Na revisão da transparência e dos sensores, a edição portátil abriu as três janelas como primeira instância, devolveu a área útil ao fechar e preservou as configurações. Com as preferências minimizadas, uma amostra de 12 segundos mediu 1,235% de CPU e 176,21 MiB residentes, acima das metas iniciais. Investigar em medições prolongadas.
+- Revisão local da 0.3.0 com fundo independente de 0% a 100% de transparência, padrão de 55% e carregamento de layouts antigos. A janela agora permite composição real sobre a área de trabalho.
+- Temperaturas disponíveis nas zonas TZS0 e TZS1 e na GPU ativa por NVAPI. A barra mostra a maior leitura de zona quando não há sensor identificado de CPU. A GPU em repouso recebe uma indicação específica. A máquina não reportou bateria ou temperatura dedicada de CPU. Foi detectada sessão de mídia, sem comandos de transporte durante o teste. Faltam testes desses recursos em hardware e player de referência. Ver [COMPATIBILITY.md](COMPATIBILITY.md).
+- A barra de tarefas original continua visível. Não houve substituição do Explorer, instalação de driver ou ativação de inicialização automática.
+
+## Histórico da 0.2.0
 
 - Implementadas miniaturas DWM paginadas, ampliação dos ícones próximos, ocultação e revelação na borda, detecção de tela cheia no monitor primário, agrupamento com identidade por janela e sinalização de pedidos de atenção do Shell.
 - Adicionados controles localizados e configurações persistentes. O teste da edição portátil migrou o dock real da v1 para a v2. Os três caminhos permaneceram na mesma ordem e o hash do backup coincidiu com o original. O Explorer e a barra original permaneceram disponíveis.
 - Release sem erros nem avisos. 44 casos do núcleo e armazenamento e uma integração WPF passaram. O ensaio externo acompanhou a mudança de cor da janela na prévia, a liberação dos registros, o retorno pela borda, a ocultação em tela cheia e o ciclo do sinal de atenção. Ver [TESTING.md](TESTING.md).
 - Corrigida a possível oscilação de visibilidade com o ponteiro parado na borda. O pacote final sem compressão interna mediu 103,69 MiB residentes e CPU média de 0,016% em amostra de 12,144 s com as preferências minimizadas. Abertura observada em cerca de 1,3 s. Não houve medição de FPS.
 - Nenhuma nova dependência externa. Aplicações protegidas, jogos exclusivos, DPI misto, perfis reais de navegadores e estabilidade por longos períodos continuam pendentes. A página de compatibilidade explica os limites dos alertas e da identidade por janela.
-- Próxima versão planejada após autorização do titular: 0.3.0, barra superior e widgets.
+- A etapa seguinte foi autorizada em 13/12/2026.
 
 ## Histórico da 0.1.0
 
