@@ -243,7 +243,8 @@ public sealed partial class LaunchpadViewModel(IApplicationCatalog catalog, Laun
             {
                 try
                 {
-                    var image = await Task.Run(() => icons.GetAsync(tile.App!, token), token);
+                    var image = dock.Replacement(tile.Id) ?? dock.Replacement(tile.App!.Executable)
+                        ?? await Task.Run(() => icons.GetAsync(tile.App!, token), token);
                     if (!token.IsCancellationRequested) tile.Icon = image;
                 }
                 catch (Exception) { /* Retain the name and initial if the Shell cannot supply an icon. */ }

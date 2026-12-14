@@ -1,3 +1,4 @@
+using AetherDesktop.Windows.Personalization;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
@@ -41,15 +42,16 @@ public partial class ControlCenterWindow : Window
     {
         if (IsVisible) { Hide(); return; }
         anchor = origin;
-        var bounds = SystemParameters.WorkArea;
+        var bounds = Displays.For(Displays.Style.Center).Work;
         MaxHeight = Math.Max(150, bounds.Height - 16);
         Left = Math.Max(bounds.Left, bounds.Right - Width - 6);
         Top = bounds.Top + 4;
         model.Open();
         Show();
+        Displays.Position(this, Displays.Style.Center, ActualWidth, ActualHeight, 5);
         Activate();
         lastInside = Environment.TickCount64;
-        if (origin != null) hover.Start();
+        if (origin != null && origin.IsVisible) hover.Start();
     }
 
     private void CheckPointer(object? sender, EventArgs e)

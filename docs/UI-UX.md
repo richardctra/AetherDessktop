@@ -96,3 +96,21 @@ A página Recuperação mostra o estado do auxiliar, o botão de restauração, 
 ![Proteção ativa e opções de recuperação](images/recovery.png)
 
 O modo seguro usa a mesma seção de recuperação em uma janela independente. Omite a ocultação da barra e a edição de atalhos. Permite retirar o atalho de início automático e liberar a próxima inicialização após uma falha.
+
+## Preferências · 0.8.0
+
+A Visão geral abre as tarefas mais comuns. Os valores de CPU, memória e tempo em execução pertencem ao processo principal. A captura de teste reflete uma execução da bancada WPF. A página Atalhos leva ao controle responsável por cada combinação.
+
+![Atalhos](images/shortcuts.png)
+
+Em Perfis, salve o visual atual antes de experimentar outro. Excluir um perfil próprio requer confirmação e remove as associações dele. Para desfazer uma troca automática, feche o aplicativo associado ou remova a regra.
+
+![Perfis](images/profiles.png)
+
+Em Monitores, escolha o componente e a tela. Arraste o marcador ou ajuste os dois controles percentuais pelo teclado. A largura completa da barra elimina o deslocamento horizontal. Redefinir posição recupera a referência do componente.
+
+![Posições relativas](images/displays.png)
+
+Na página Papéis de parede, compare as cenas antes de aplicar. O fundo atual permanece em uso durante a escolha.
+
+![Prévia da paisagem](images/wallpapers.png)

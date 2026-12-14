@@ -5,6 +5,8 @@ public sealed record Shortcut(int Modifiers, int Key)
     public static Shortcut Default => new(1, 32);
     public bool IsValid() => this == Default || Modifiers is 3 or 5 or 6 or 7 &&
         Key is 32 or >= 65 and <= 90 && !(Modifiers == 3 && Key is 67 or 68 or 71 or 76 or 82);
+    public static Shortcut DockDefault => new(3, 68);
+    public bool IsDockKey() => this == DockDefault || this != Default && IsValid();
     public static Shortcut CenterDefault => new(3, 67);
     public bool IsCenterKey() => this == CenterDefault || this != Default && IsValid();
     public bool IsLaunchpadKey() => this == new Shortcut(3, 76) || this != Default && IsValid();

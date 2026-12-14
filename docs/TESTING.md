@@ -192,3 +192,23 @@ A mensagem de emergência no auxiliar encerrou os dois processos. A área útil 
 ### Validação pendente no Windows
 
 Em uma sessão de teste descartável, verificar o teclado físico, o comportamento de ocultação e restauração das barras reais, alterações de monitores e a recuperação após uma recriação do Shell. Não encerrar o Explorer para simular uma interface alternativa. Validar logon com atalho consentido, logoff, suspensão, retomada, modo seguro após falha e remoção com --uninstall. Conferir que um atalho alheio e as configurações locais são preservados. A bancada não alterou a pasta Startup real.
+
+## Personalização avançada · 0.8.0 · 13/12/2026
+
+Compilação Release com restauração bloqueada, zero erros e zero avisos. Os 125 testes passaram com os cinco módulos opcionais de integração habilitados. Os cinco casos adicionais do RecoveryLab também passaram, com janelas de teste isoladas.
+
+- O Core verifica os quatro presets, limites de posição, cenas inválidas, precedência das regras, preservação da privacidade na exportação e recuperação do armazenamento.
+- A integração WPF salva Trabalho, aplica Minimalista, ativa Gamer temporariamente e retorna ao estado anterior. Substitui e recupera um ícone, ajusta posições e verifica a seleção na navegação. Compara os pixels em quadros separados por 230 ms, exigindo mudança em movimento e igualdade em pausa.
+- O executável portátil de paisagens em modo de prévia fora da tela respondeu às três cenas, mudanças de velocidade, pausa e retomada. Fechar a entrada encerrou o auxiliar com código zero. O teste não anexou a janela ao Explorer.
+- No portátil, as três janelas apareceram em 2,657 s com amostragem a cada 120 ms. A segunda instância saiu com código zero. A mensagem de emergência enviada ao auxiliar encerrou a sessão. O limite superior da área útil voltou de 32 para 0. Ambos os comandos de restauração retornaram zero. O modo seguro abriu somente a janela de recuperação. A barra original ficou visível e os hashes dos JSON do usuário permaneceram iguais.
+
+### Amostra de desempenho
+
+No Windows 10 Home 22H2 x64, com preferências minimizadas, fundo animado desligado e quatro segundos de espera, foram medidos 12 segundos. CPU combinada normalizada de 1,35%. Memória residente de 194,46 MiB na interface e 24,64 MiB no auxiliar de recuperação. A soma de 219,10 MiB pode contar páginas compartilhadas. Os valores ultrapassaram as metas de 1% e 150 MB. Repetir por períodos prolongados com os módulos ativados separadamente na 0.9.0.
+
+### Conferência manual em sessão de teste
+
+1. Salvar um perfil, associar outro a um aplicativo comum, abrir e fechar esse aplicativo. Observar a troca e a restauração. Repetir com duas regras simultâneas e fechar na ordem inversa.
+2. Conectar uma segunda tela à esquerda a 150%. Mover cada componente, maximizar uma janela, desconectar e reconectar a tela. Verificar a posição, a escala e a área reservada.
+3. Aplicar cada cena à tela escolhida, testar seleção e abertura dos ícones da área de trabalho, pausa, retomada e saída. Verificar que o fundo original continua configurado e que o auxiliar termina.
+4. Conferir o atalho físico do dock, o tratamento de conflito e a navegação pelo teclado nas duas traduções.

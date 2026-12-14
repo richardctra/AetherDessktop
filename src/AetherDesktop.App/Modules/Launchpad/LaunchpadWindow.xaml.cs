@@ -1,3 +1,4 @@
+using AetherDesktop.Windows.Personalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -41,17 +42,18 @@ public partial class LaunchpadWindow : Window
     {
         if (exiting || fading) return;
         if (IsVisible) { Dismiss(); return; }
-        var area = SystemParameters.WorkArea;
+        var area = Displays.For(Displays.Style.Grid).Work;
         Left = area.Left;
         Top = area.Top;
         Width = area.Width;
         Height = area.Height;
         VisibilityRequested?.Invoke(true);
         Show();
+        Displays.Position(this, Displays.Style.Grid, Width, Height);
         Activate();
         Filter.Focus();
-        if (SystemParameters.ClientAreaAnimation)
-            CanvasRoot.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(155))
+        if (SystemParameters.ClientAreaAnimation && Displays.Style.Motion > 0)
+            CanvasRoot.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(1.55 * Displays.Style.Motion))
                 { FillBehavior = FillBehavior.Stop });
         await model.OpenAsync();
     }
@@ -61,9 +63,9 @@ public partial class LaunchpadWindow : Window
         if (!IsVisible || exiting || fading) return;
         CloseMenu();
         turnDelay.Stop();
-        if (!SystemParameters.ClientAreaAnimation) { FinishClose(); return; }
+        if (!SystemParameters.ClientAreaAnimation || Displays.Style.Motion == 0) { FinishClose(); return; }
         fading = true;
-        var fade = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(120));
+        var fade = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(1.2 * Displays.Style.Motion));
         fade.Completed += (_, _) => { if (!exiting) FinishClose(); };
         CanvasRoot.BeginAnimation(OpacityProperty, fade);
     }

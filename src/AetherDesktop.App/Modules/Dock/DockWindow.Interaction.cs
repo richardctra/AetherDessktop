@@ -1,3 +1,4 @@
+using AetherDesktop.Windows.Personalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -72,9 +73,11 @@ public partial class DockWindow
     private bool CursorNearEdge()
     {
         if (!DesktopState.TryCursor(out int x, out int y)) return false;
-        var dpi = VisualTreeHelper.GetDpi(this);
-        return DockBehavior.NearEdge(x / dpi.DpiScaleX, y / dpi.DpiScaleY, Left,
-            ActualWidth, SystemParameters.WorkArea.Bottom, SystemParameters.PrimaryScreenHeight);
+        var screen = Displays.For(Displays.Style.Dock);
+        var px = x / screen.Scale;
+        var py = y / screen.Scale;
+        return DockBehavior.NearEdge(px, py, Left, ActualWidth, screen.Work.Bottom, screen.Pixels.Bottom / screen.Scale)
+            || (px >= Left && px <= Left + ActualWidth && py >= Top && py <= Top + ActualHeight);
     }
 
     private void StopInteraction()
@@ -167,7 +170,7 @@ public partial class DockWindow
         {
             if (Items.ItemContainerGenerator.ContainerFromIndex(i) is not ContentPresenter presenter ||
                 presenter.ContentTemplate?.FindName("Art", presenter) is not Grid art) continue;
-            var goal = index < 0 ? 1 : DockBehavior.Magnification(i - index);
+            var goal = index < 0 ? 1 : 1 + (DockBehavior.Magnification(i - index) - 1) * Displays.Style.Motion / 100d;
             if (art.RenderTransform is not ScaleTransform scale || scale.IsFrozen)
                 art.RenderTransform = scale = new ScaleTransform();
             if (scale.GetAnimationBaseValue(ScaleTransform.ScaleXProperty) is double old && old == goal) continue;
@@ -175,7 +178,7 @@ public partial class DockWindow
             scale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
             scale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
             scale.ScaleX = scale.ScaleY = goal;
-            if (!SystemParameters.ClientAreaAnimation) continue;
+            if (!SystemParameters.ClientAreaAnimation || Displays.Style.Motion == 0) continue;
             var animation = new DoubleAnimation(from, goal, TimeSpan.FromMilliseconds(200))
             {
                 EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },

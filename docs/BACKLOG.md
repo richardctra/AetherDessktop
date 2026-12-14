@@ -75,7 +75,17 @@
 - [x] Validar a recuperação de duas janelas isoladas em saída normal, término abrupto, demora, emergência e substituição do identificador da janela primária.
 - [ ] Verificar em sessão descartável com o Shell real, telas adicionais, teclado físico, logon, suspensão, retomada e logoff. Manter ocultação e início automático desligados por padrão.
 - [ ] Reduzir consumo de CPU e RAM, medir em execuções prolongadas e reavaliar o orçamento do auxiliar.
-- [ ] Aguardar aprovação para publicar a 0.7.0 e iniciar Personalização avançada.
+- [x] Publicar a 0.7.0 aprovada e confirmar a tag no remoto.
+
+## Personalização avançada · 0.8.0
+
+- [x] Disponibilizar as 17 páginas em português e inglês com diagnóstico e acesso aos atalhos.
+- [x] Salvar, importar e exportar perfis. Validar precedência de regras, ativação temporária e restauração.
+- [x] Ajustar tamanhos, movimento, ícones e posições relativas. Oferecer escolha de monitor por componente.
+- [x] Criar três cenas e testar movimento, pausa, mudanças e fim do processo isoladamente.
+- [ ] Conferir telas físicas adicionais, DPI misto e reconexão. Validar as cenas atrás dos ícones do Explorer em sessão de teste, incluindo suspensão e retomada.
+- [ ] Medir o impacto dos três processos separadamente e revisar as metas de CPU e memória. Verificar associações com aplicativos reais comuns, empacotados e protegidos.
+- [ ] Aguardar aprovação da 0.8.0 antes de publicar e iniciar a 0.9.0.
 
 ## Portões posteriores
 

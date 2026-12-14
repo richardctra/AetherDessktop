@@ -1,4 +1,7 @@
 using AetherDesktop.App.Modules.Dock;
+using AetherDesktop.App.Modules.Personalization;
+using AetherDesktop.Infrastructure.Personalization;
+using AetherDesktop.Windows.Personalization;
 using AetherDesktop.App.Modules.Launchpad;
 using AetherDesktop.Core.Launchpad;
 using AetherDesktop.Infrastructure.Launchpad;
@@ -128,6 +131,10 @@ public class WindowTests
             var startup = new StartupShortcut(root.FullName, Path.Combine(AppContext.BaseDirectory, "AetherDesktop.App.exe"));
             using var recovery = new RecoveryViewModel(model, startup, new StartupGuard(root.FullName), false);
             window.AttachRecovery(recovery);
+            using var studio = new StudioViewModel(new StyleStore(root.FullName), model, dockModel, widgets,
+                finder, launcher, center, recovery);
+            window.AttachStudio(studio);
+            await studio.InitializeAsync();
             window.Left = -20000;
             window.Top = -20000;
             window.Show();
@@ -140,13 +147,13 @@ public class WindowTests
             Assert.Equal(55, model.Opacity);
             Render(window, "dark");
             var navigation = (ListBox)window.FindName("Navigation");
-            navigation.SelectedIndex = 1;
+            navigation.SelectedValue = "1";
             var english = (RadioButton)window.FindName("EnglishOption");
             Assert.True(english.IsVisible);
             english.IsChecked = true;
             Assert.True(model.IsEnglish);
             Assert.Equal("Appearance", window.FindResource("Appearance"));
-            navigation.SelectedIndex = 2;
+            navigation.SelectedValue = "2";
             Assert.Equal(2, model.Page);
             Assert.True(((StackPanel)window.FindName("DockArea")).IsVisible);
             Assert.Equal(3, dockModel.Pinned.Count);
@@ -192,23 +199,23 @@ public class WindowTests
             Assert.Equal(first.Item.App.Executable, saved.Layout.Pins[2]);
             Assert.Equal(third.Item.App.Executable, saved.Layout.Pins[0]);
             Assert.False(await dockModel.PinAsync("powershell /c example"));
-            navigation.SelectedIndex = 3;
+            navigation.SelectedValue = "3";
             Assert.Equal(3, model.Page);
             model.IsPortuguese = true;
             await ExerciseWidgets(window, bar, widgets, root.FullName);
             model.IsEnglish = true;
             Assert.Equal("Processor", widgets.Items.Single(x => x.Kind == WidgetKind.Cpu).Label);
-            navigation.SelectedIndex = 4;
+            navigation.SelectedValue = "4";
             Assert.Equal(4, model.Page);
             model.IsPortuguese = true;
             await ExerciseSearch(root, finder, search, window, dock);
             model.IsEnglish = true;
-            navigation.SelectedIndex = 5;
+            navigation.SelectedValue = "5";
             Assert.Equal(5, model.Page);
             model.IsPortuguese = true;
             await ExerciseLaunchpad(launcher, pad, window, dockModel, padStore);
             model.IsEnglish = true;
-            navigation.SelectedIndex = 6;
+            navigation.SelectedValue = "6";
             Assert.Equal(6, model.Page);
             model.IsPortuguese = true;
             Assert.True(((StackPanel)window.FindName("CenterArea")).IsVisible);
@@ -219,7 +226,7 @@ public class WindowTests
             model.IsEnglish = true;
             await model.FlushAsync();
             Render(window, "center-settings-en");
-            navigation.SelectedIndex = 7;
+            navigation.SelectedValue = "7";
             Assert.Equal(7, model.Page);
             model.IsPortuguese = true;
             Assert.True(((RecoveryPane)window.FindName("RecoveryArea")).IsVisible);
@@ -256,9 +263,11 @@ public class WindowTests
                 Render(window, "recovery-en");
             }
             model.IsEnglish = true;
-            navigation.SelectedIndex = 8;
+            navigation.SelectedValue = "8";
             Assert.Equal(8, model.Page);
-            navigation.SelectedIndex = 0;
+            await ExerciseStudio(window, studio, root.FullName);
+            model.IsEnglish = true;
+            navigation.SelectedValue = "0";
             ((RadioButton)window.FindName("LightOption")).IsChecked = true;
             ((ListBox)window.FindName("ColorOptions")).SelectedIndex = 2;
             var slider = (Slider)window.FindName("OpacitySlider");
@@ -644,6 +653,68 @@ public class WindowTests
         public IReadOnlyList<RunningWindow> Snapshot() => [];
     }
 
+    private static async Task ExerciseStudio(SettingsWindow window, StudioViewModel studio, string root)
+    {
+        studio.Settings.IsPortuguese = true;
+        Assert.True(studio.CanEdit);
+        Assert.Equal(4, studio.Profiles.Length);
+        Assert.NotEmpty(studio.Screens);
+        var original = studio.Capture("Trabalho");
+        Assert.True(studio.Add(original));
+        Assert.False(studio.Add(original));
+        await studio.ApplyAsync("@2");
+        Assert.True(studio.Dock.AutoHide);
+        Assert.Single(studio.Widgets.Items, w => w.Enabled);
+        await studio.ActivateAsync("@3");
+        Assert.True(studio.AutoActive);
+        Assert.False(studio.Widgets.Visible);
+        Assert.Equal(0, studio.Motion);
+        await studio.ActivateAsync(null);
+        Assert.False(studio.AutoActive);
+        Assert.Equal(30, studio.Motion);
+        await studio.ApplyAsync("Trabalho");
+        Assert.Equal(original.Visual.Motion, studio.Motion);
+        var tile = studio.Dock.Pinned.First();
+        var file = Path.Combine(root, "test.png");
+        var png = new PngBitmapEncoder();
+        png.Frames.Add(BitmapFrame.Create(BitmapSource.Create(2, 2, 96, 96, PixelFormats.Bgra32,
+            null, Enumerable.Repeat((byte)255, 16).ToArray(), 8)));
+        using (var output = File.Create(file)) png.Save(output);
+        await studio.SetIconAsync(tile, file);
+        Assert.NotSame(tile.Original, tile.Icon);
+        await studio.SetIconAsync(tile, null);
+        Assert.Same(tile.Original, tile.Icon);
+        studio.X = 15;
+        studio.Y = 70;
+        Assert.Equal(15, Displays.Style.Dock.X);
+        Assert.Equal(70, Displays.Style.Dock.Y);
+        studio.ResetPositionCommand.Execute(null);
+        Assert.Equal(50, Displays.Style.Dock.X);
+        Assert.Equal(100, Displays.Style.Dock.Y);
+        studio.Notice = "";
+        studio.SelectedScene = 1;
+        foreach (var (index, image) in new[] { (8, "overview"), (9, "profiles"), (10, "wallpapers"),
+            (11, "displays"), (12, "shortcuts"), (13, "performance"), (14, "widgets"), (15, "startup") })
+        {
+            studio.Settings.Page = index;
+            if (index == 10) studio.SelectedScene = 2;
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            Assert.Equal(index.ToString(), ((ListBox)window.FindName("Navigation")).SelectedValue);
+            Render(window, image);
+            if (index == 10) await CheckAnimationAsync((StudioPane)window.FindName("Studio"));
+        }
+        studio.Settings.Page = 9;
+        studio.Settings.IsEnglish = true;
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        Render(window, "profiles-en");
+        await studio.FlushAsync();
+        Assert.False(studio.Failed);
+        var saved = await new StyleStore(root).LoadAsync();
+        Assert.Single(saved.Book.Profiles);
+        Assert.Equal("Trabalho", saved.Book.Profiles[0].Name);
+        studio.Settings.Page = 16;
+    }
+
     private static async Task ExerciseCenter(ControlCenterViewModel center, ControlCenterWindow panel,
         MenuBarViewModel widgets, MenuBarWindow bar)
     {
@@ -727,6 +798,29 @@ public class WindowTests
         Assert.False(panel.IsVisible);
         Assert.Equal(0, widgets.ActiveCount);
         bar.Hide();
+    }
+
+    private static async Task CheckAnimationAsync(StudioPane pane)
+    {
+        var preview = (AetherDesktop.Scenery.SceneView)pane.FindName("PreviewScene");
+        Assert.True(preview.IsVisible);
+        byte[] Frame()
+        {
+            var image = new RenderTargetBitmap((int)preview.ActualWidth, (int)preview.ActualHeight,
+                96, 96, PixelFormats.Pbgra32);
+            image.Render(preview);
+            var pixels = new byte[image.PixelWidth * image.PixelHeight * 4];
+            image.CopyPixels(pixels, image.PixelWidth * 4, 0);
+            return pixels;
+        }
+        foreach (bool pause in new[] { false, true })
+        {
+            preview.Configure(1, 90, pause);
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            var first = Frame();
+            await Task.Delay(230, TestContext.Current.CancellationToken);
+            Assert.Equal(pause, first.AsSpan().SequenceEqual(Frame()));
+        }
     }
 
     private static void Render(Window window, string name)

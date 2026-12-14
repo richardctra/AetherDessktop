@@ -21,8 +21,8 @@
           BorderBrush="{DynamicResource Track}" Padding="8,5">
     <Border.Effect><DropShadowEffect BlurRadius="14" Opacity="0.26" ShadowDepth="3"/></Border.Effect>
     <Grid>
-      <Border Background="{DynamicResource Base}" Opacity=".76" CornerRadius="20" Margin="-8,-5"/>
-      <Border Background="{DynamicResource Glass}" CornerRadius="20" Margin="-8,-5"/>
+      <Border x:Name="Inner" Background="{DynamicResource Base}" Opacity=".76" CornerRadius="20" Margin="-8,-5"/>
+      <Border x:Name="GlassLayer" Background="{DynamicResource Glass}" CornerRadius="20" Margin="-8,-5"/>
       <DockPanel LastChildFill="True">
         <Button x:Name="Brand" Style="{StaticResource Tile}" ToolTip="{DynamicResource OpenSettings}"
                 AutomationProperties.Name="{DynamicResource OpenSettings}" Click="ShowSettings" MouseRightButtonUp="ShowMenu">

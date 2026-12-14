@@ -18,7 +18,10 @@ public sealed partial class DockTile(DockItem item, ImageSource? icon, bool divi
 {
     [ObservableProperty] private DockItem item = item;
     [ObservableProperty] private bool attentionRequested;
-    public ImageSource? Icon { get; } = icon;
+    public ImageSource? Original { get; } = icon;
+    [ObservableProperty] private ImageSource? iconImage = icon;
+    public ImageSource? Icon => IconImage;
+    partial void OnIconImageChanged(ImageSource? value) => OnPropertyChanged(nameof(Icon));
     public bool Divider { get; } = divider;
     public string Label { get; } = label;
 }
@@ -54,16 +57,42 @@ public sealed partial class DockViewModel(IDesktopWindows desktop, IDockStore st
     private readonly HashSet<nint> requests = [];
     public event Action? SnapshotChanged;
 
-    public bool Magnify { get => layout.Options.Magnify; set => ChangeOptions(layout.Options with { Magnify = value }); }
-    public bool Previews { get => layout.Options.Previews; set => ChangeOptions(layout.Options with { Previews = value }); }
-    public bool AutoHide { get => layout.Options.AutoHide; set => ChangeOptions(layout.Options with { AutoHide = value }); }
-    public bool HideFullscreen { get => layout.Options.HideFullscreen; set => ChangeOptions(layout.Options with { HideFullscreen = value }); }
-    public bool Attention { get => layout.Options.Attention; set => ChangeOptions(layout.Options with { Attention = value }); }
-    public int PreviewDelay { get => layout.Options.PreviewDelay; set => ChangeOptions(layout.Options with { PreviewDelay = Math.Clamp(value, 200, 1500) }); }
+    private DockOptions? transient;
+    public DockOptions Options => transient ?? layout.Options;
+    private IReadOnlyDictionary<string, ImageSource> replacements = new Dictionary<string, ImageSource>();
+    public ImageSource? Replacement(string? key) => key == null || replacements.Count == 0 ? null :
+        replacements.GetValueOrDefault(Core.Personalization.Visuals.IconKey(key));
+
+    public void SetIcons(IReadOnlyDictionary<string, ImageSource> iconsByKey)
+    {
+        replacements = iconsByKey;
+        foreach (var tile in Tiles)
+            tile.IconImage = Replacement(tile.Item.App.Executable) ?? tile.Original;
+    }
+
+    public void ApplyOptions(DockOptions? options, bool temporary)
+    {
+        transient = temporary ? options : null;
+        if (!temporary && options != null && CanEdit && layout.Options != options)
+        {
+            layout = new(layout.Pins, options);
+            QueueSave();
+        }
+        foreach (var name in new[] { nameof(Magnify), nameof(Previews), nameof(AutoHide), nameof(HideFullscreen),
+            nameof(Attention), nameof(PreviewDelay) }) OnPropertyChanged(name);
+        Schedule();
+    }
+
+    public bool Magnify { get => Options.Magnify; set => ChangeOptions(layout.Options with { Magnify = value }); }
+    public bool Previews { get => Options.Previews; set => ChangeOptions(layout.Options with { Previews = value }); }
+    public bool AutoHide { get => Options.AutoHide; set => ChangeOptions(layout.Options with { AutoHide = value }); }
+    public bool HideFullscreen { get => Options.HideFullscreen; set => ChangeOptions(layout.Options with { HideFullscreen = value }); }
+    public bool Attention { get => Options.Attention; set => ChangeOptions(layout.Options with { Attention = value }); }
+    public int PreviewDelay { get => Options.PreviewDelay; set => ChangeOptions(layout.Options with { PreviewDelay = Math.Clamp(value, 200, 1500) }); }
 
     private void ChangeOptions(DockOptions options, [System.Runtime.CompilerServices.CallerMemberName] string? property = null)
     {
-        if (disposed || !CanEdit || options == layout.Options) return;
+        if (transient != null || disposed || !CanEdit || options == layout.Options) return;
         layout = new(layout.Pins, options);
         if (!Attention) { requests.Clear(); UpdateAttention(); }
         OnPropertyChanged(property);
@@ -134,7 +163,7 @@ public sealed partial class DockViewModel(IDesktopWindows desktop, IDockStore st
         loading = true;
         try
         {
-            Fullscreen = DesktopState.FullscreenOnPrimary();
+            Fullscreen = DesktopState.FullscreenOnDockScreen();
             if (!force && Fullscreen && HideFullscreen) return;
             var latest = await Task.Run(desktop.Snapshot);
             if (disposed) return;
@@ -193,6 +222,7 @@ public sealed partial class DockViewModel(IDesktopWindows desktop, IDockStore st
         })));
         if (disposed || version != renderRevision) return;
         Tiles = result;
+        SetIcons(replacements);
         UpdateAttention();
         SnapshotChanged?.Invoke();
     }

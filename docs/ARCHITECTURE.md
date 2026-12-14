@@ -1,4 +1,4 @@
-# Arquitetura · 0.7.0
+# Arquitetura · 0.8.0
 
 ## Limites dos projetos
 
@@ -143,6 +143,24 @@ O Dispatcher envia um sinal a cada segundo. AetherDesktop.Recovery.exe roda fora
 
 O aplicativo principal só aceita ocultação a pedido do usuário. Exige confirmação do auxiliar, registro do atalho, barra primária visível, barras secundárias visíveis e ocultação automática do Windows desligada. [EnumWindows](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-enumwindows) localiza as classes Shell_TrayWnd e Shell_SecondaryTrayWnd. O proprietário deve coincidir com o processo da [janela do Shell](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getshellwindow). O conjunto de identificadores e PIDs é comparado durante a supervisão. O controle usa [ShowWindowAsync](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-showwindowasync) e confere a visibilidade. A barra superior continua tratando TaskbarCreated para renovar a reserva de área útil.
 
-A edição de desenvolvimento carrega o auxiliar da subpasta Recovery. A edição portátil usa dois executáveis independentes na mesma pasta. O modo seguro cria somente a janela de recuperação. O argumento de restauração é processado antes do mutex de instância única.
+A edição de desenvolvimento carrega o auxiliar da subpasta Recovery. A edição portátil da 0.7.0 usa dois executáveis independentes na mesma pasta. O modo seguro cria somente a janela de recuperação. O argumento de restauração é processado antes do mutex de instância única.
 
 A inicialização automática usa um [atalho do Shell](https://learn.microsoft.com/en-us/windows/win32/shell/links) na pasta Startup do usuário. A gestão verifica a descrição e os argumentos do atalho. Uma sessão iniciada por --startup cria recovery/startup.pending no diretório local do aplicativo. A saída regular ou encerramento de sessão limpa o marcador. Se a sessão anterior falhar, a próxima tentativa automática termina e a abertura manual leva ao modo seguro. O usuário pode rearmar a inicialização pela interface.
+
+## 0.8.0 · Personalização avançada
+
+### Preferências e armazenamento
+
+O StudioViewModel coordena o tema, o dock e os widgets. Visuals guarda dimensões, posições percentuais, movimento, fundo e imagens. StyleBook mantém até 32 perfis do usuário e 32 associações no arquivo local `config/styles.json`. O StyleStore serializa gravações, usa substituição com backup, trata arquivos inválidos e preserva versões futuras. A leitura limita o conjunto a 32 MiB e o perfil importado a 10 MiB. As regras de aplicativo e os atalhos permanecem locais. O ícone usa o hash SHA-256 da identidade local. Esse identificador serve para correspondência e pode mudar em outro computador.
+
+A cada três segundos, quando há regras, a consulta filtra por nome, sessão e caminho do executável. A última correspondência vence. As alterações temporárias mantêm a configuração manual para restauração. A aplicação manual de um perfil usa os repositórios de cada módulo. Uma interrupção durante essa gravação pode salvar somente parte do conjunto.
+
+### Telas
+
+Displays usa [EnumDisplayMonitors](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-enumdisplaymonitors) e [GetMonitorInfoW](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getmonitorinfow) para obter limites físicos e área útil. Cada componente seleciona uma tela. Na falta do dispositivo, a posição é calculada na principal. A desconexão preserva o identificador escolhido. A reserva por [SHAppBarMessage](https://learn.microsoft.com/en-us/windows/win32/api/shellapi/nf-shellapi-shappbarmessage) só se aplica nas bordas superior e inferior com largura total. Mudanças de cor ou de posição do dock preservam a reserva.
+
+### Animação isolada
+
+A interface pública [IDesktopWallpaper](https://learn.microsoft.com/en-us/windows/win32/api/shobjidl_core/nn-shobjidl_core-idesktopwallpaper) controla imagens e apresentações de slides. Para desenhar continuamente atrás dos ícones, o auxiliar WPF usa uma janela filha da camada WorkerW do Explorer. A busca pela janela e a mensagem 0x052C são uma [convenção não documentada](https://github.com/bendawg2010/WallPop-Windows/blob/main/App/WorkerW.cs). Essa dependência fica isolada em DesktopLayer. A consulta confere o proprietário, procura um host separado da vista dos ícones e admite uma solicitação ao Progman com tempo limite de um segundo. Sem host compatível, o processo sai e a interface indica falha.
+
+O processo recebe cena, velocidade e pausa pela entrada padrão. Ele encerra ao perder o canal, o proprietário ou o host. A prévia das preferências reutiliza o desenho WPF local. O modo de teste `--preview` do auxiliar cria uma superfície separada sem procurar o Explorer. Não há gravação do papel de parede do Windows.

@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using AetherDesktop.Windows.Personalization;
 using System.Text;
 
 namespace AetherDesktop.Windows.WindowManagement;
@@ -7,7 +8,7 @@ public static class DesktopState
 {
     public static nint Foreground => GetForegroundWindow();
 
-    public static bool FullscreenOnPrimary()
+    public static bool FullscreenOnDockScreen()
     {
         var hwnd = Foreground;
         if (hwnd == 0 || hwnd == GetShellWindow() || hwnd == GetDesktopWindow()
@@ -20,8 +21,9 @@ public static class DesktopState
             return false;
         const long caption = 0x00C00000;
         if ((GetWindowLongPtrW(hwnd, -16).ToInt64() & caption) == caption && IsZoomed(hwnd)) return false;
-        return rect.Left <= 0 && rect.Top <= 0 && rect.Right >= GetSystemMetrics(0)
-            && rect.Bottom >= GetSystemMetrics(1);
+        var screen = Displays.For(Displays.Style.Dock).Pixels;
+        return rect.Left <= screen.Left && rect.Top <= screen.Top && rect.Right >= screen.Right
+            && rect.Bottom >= screen.Bottom;
     }
 
     public static bool TryCursor(out int x, out int y)

@@ -80,8 +80,14 @@ O portátil final registrou 206,12 MiB de memória residente após a pesquisa e 
 
 ## Integração e recuperação · 0.7.0
 
-Mantenha os dois executáveis x64 da mesma versão juntos. A ausência do auxiliar, um conflito de atalho ou falha de conexão impedem a ocultação. O modo seguro usa o idioma do sistema e dispensa a carga dos módulos normais. O início automático requer acesso à pasta Startup do usuário e à automação do Windows Script Host para atalhos. Políticas da máquina podem impedir essa operação.
+Mantenha os executáveis x64 da mesma versão juntos. A ausência do auxiliar, um conflito de atalho ou falha de conexão impedem a ocultação. O modo seguro usa o idioma do sistema e dispensa a carga dos módulos normais. O início automático requer acesso à pasta Startup do usuário e à automação do Windows Script Host para atalhos. Políticas da máquina podem impedir essa operação.
 
 A identificação das barras depende das classes de janela do Explorer no Windows 10. Essas classes podem mudar. A ocultação apenas muda a visibilidade das janelas e não garante reaproveitamento do espaço reservado pelo Shell. A barra pode reaparecer por decisão do Windows. O programa não insiste em ocultá-la nesse caso. Se a interface principal e o auxiliar forem encerrados simultaneamente, use o comando independente --restore-taskbar. A operação depende da presença de um Shell funcional.
 
 A bancada confirmou a recuperação entre processos em duas janelas descartáveis. A ocultação das barras reais, reinício efetivo do Explorer, logon automático e dispositivos com mais de um monitor físico permanecem pendentes. Consulte [resultados e limites dos ensaios](TESTING.md).
+
+## Personalização · 0.8.0
+
+O pacote x64 inclui AetherDesktop.exe, AetherDesktop.Recovery.exe e AetherDesktop.Wallpaper.exe na mesma pasta. As paisagens são opcionais. A seleção do monitor foi exercitada em uma tela de 1920 × 1080 a 100%. Ainda é necessário validar monitores físicos adicionais com DPI diferente, origem negativa, troca da tela principal e reconexão.
+
+A prévia e a troca de cenas foram testadas isoladamente. A camada de fundo depende de uma convenção interna do Explorer e pode ficar indisponível em outras versões ou configurações do Windows. Consulte a [decisão de arquitetura](ARCHITECTURE.md). Se o host não estiver disponível, use **Parar**. O modo seguro continua disponível. Processos protegidos podem impedir a ativação automática de um perfil.

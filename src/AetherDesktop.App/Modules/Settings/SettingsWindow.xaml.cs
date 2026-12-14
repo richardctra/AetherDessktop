@@ -1,4 +1,6 @@
 using System.ComponentModel;
+using AetherDesktop.App.Modules.Personalization;
+using Microsoft.Win32;
 using AetherDesktop.App.Modules.Recovery;
 using AetherDesktop.App.Modules.ControlCenter;
 using AetherDesktop.App.Modules.Search;
@@ -17,6 +19,33 @@ public partial class SettingsWindow : Window
 {
     private readonly SettingsViewModel model;
     private readonly DispatcherTimer clock = new();
+    private StudioViewModel? studio;
+    public void AttachStudio(StudioViewModel value)
+    {
+        studio = value;
+        SourceInitialized += (_, _) => value.Attach(new WindowInteropHelper(this).Handle);
+        Studio.DataContext = Alerts.DataContext = Sizes.DataContext = value;
+        model.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName != nameof(model.Page)) return;
+            MainScroll.ScrollToTop();
+            Dispatcher.InvokeAsync(() => Navigation.ScrollIntoView(Navigation.SelectedItem));
+        };
+    }
+
+    private async void ChooseArtwork(object sender, RoutedEventArgs e)
+    {
+        if (studio == null || sender is not FrameworkElement { DataContext: DockTile tile }) return;
+        var file = new OpenFileDialog { Filter = (string)FindResource("PIconFilter") };
+        if (file.ShowDialog(this) == true) await studio.SetIconAsync(tile, file.FileName);
+    }
+
+    private async void RestoreArtwork(object sender, RoutedEventArgs e)
+    {
+        if (studio != null && sender is FrameworkElement { DataContext: DockTile tile })
+            await studio.SetIconAsync(tile, null);
+    }
+
     private RecoveryViewModel? recovery;
     public void AttachRecovery(RecoveryViewModel value)
     {
@@ -186,12 +215,13 @@ public partial class SettingsWindow : Window
         if (searchWindow != null) searchWindow.Hide();
         if (finder != null) await finder.FlushAsync();
         if (launchpad != null) await launchpad.FlushAsync();
+        if (studio != null) await studio.FlushAsync();
         await model.FlushAsync();
         if (widgets != null) await widgets.FlushAsync();
         if (dockModel != null) await dockModel.FlushAsync();
         if (dock != null) dock.IsEnabled = true;
         IsEnabled = true;
-        if ((model.Status == SaveState.Failed || dockModel?.Failed == true || widgets?.Failed == true || finder?.Failed == true || launchpad?.Failed == true) && MessageBox.Show(this, (string)FindResource("ExitFailed"),
+        if ((studio?.Failed == true || model.Status == SaveState.Failed || dockModel?.Failed == true || widgets?.Failed == true || finder?.Failed == true || launchpad?.Failed == true) && MessageBox.Show(this, (string)FindResource("ExitFailed"),
             Title, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
         {
             closing = false;
@@ -199,6 +229,7 @@ public partial class SettingsWindow : Window
         }
         IsEnabled = false;
         if (dock != null) dock.IsEnabled = false;
+        studio?.Dispose();
         if (recovery != null) await recovery.ShutdownAsync();
         centerWindow?.Shutdown();
         center?.Dispose();

@@ -1,10 +1,25 @@
-# AetherDesktop · 0.7.0
+# AetherDesktop · 0.8.0
 
 Aplicativo WPF para personalizar a experiência do Windows. Esta versão inclui Central de controle, Launchpad, Aether Search, uma barra superior personalizável, um dock flutuante e preferências. O Explorer continua responsável pela área de trabalho e a barra do Windows fica visível por padrão.
 
+## Personalização avançada
+
+Em **Visão geral**, escolha uma área das preferências. Os indicadores medem o processo principal. Use **Aparência** para ajustar o tema, as cores, a transparência, o arredondamento e as animações. A página **Atalhos** reúne os comandos globais, incluindo **Ctrl + Alt + D** para alternar a visibilidade do dock nesta sessão.
+
+![Preferências e indicadores](docs/images/overview.png)
+
+- **Perfis** oferece Padrão, Produtividade, Minimalista e Gamer. Antes de experimentar, dê um nome ao visual atual e clique em **Salvar perfil**. Para voltar, clique em **Aplicar** na linha desse perfil. O Gamer pausa a paisagem e reduz efeitos e prévias. O modo de jogo completo está previsto para a 0.9.0.
+- **Associar app** ativa um perfil temporário quando o executável escolhido está aberto. A última regra correspondente prevalece. Ao fechar todos os aplicativos associados, o visual manual retorna. O reconhecimento pode levar alguns segundos e depende do acesso ao processo.
+- **Exportar atual** salva o visual em JSON. Inclui imagens personalizadas e posições. O arquivo de exportação exclui as regras de ativação, os atalhos e a lista de aplicativos fixados. Para importar com outro nome, digite-o antes de clicar em **Importar**.
+- **Dock** permite substituir o ícone de um item fixado por uma imagem PNG, JPEG ou ICO e recuperar o original. O Launchpad reutiliza o ícone quando identifica o mesmo aplicativo.
+- **Monitores** permite escolher uma tela por componente. Arraste o marcador para posicionar dock, barra, pesquisa e Central. Para reservar espaço para a barra, use 100% de largura e posicione-a no topo ou na base. O Launchpad ocupa a área útil e o fundo ocupa a tela escolhida.
+- **Papéis de parede** oferece três cenas originais. A seleção mostra uma prévia. **Aplicar ao monitor** inicia o auxiliar de animação. **Pausar** congela a cena e **Parar** revela o fundo do Windows. A integração com o Explorer é experimental. Veja as [limitações](docs/COMPATIBILITY.md).
+
+![Prévia de Sol de outono](docs/images/wallpapers.png)
+
 ## Segurança e recuperação
 
-Extraia **a pasta inteira** e mantenha **AetherDesktop.exe** e **AetherDesktop.Recovery.exe** juntos. Execute o primeiro. O segundo monitora a janela principal de forma independente. Em **Preferências → Recuperação**, confira o estado da proteção e o atalho de emergência.
+Extraia **a pasta inteira** e mantenha **AetherDesktop.exe**, **AetherDesktop.Recovery.exe** e **AetherDesktop.Wallpaper.exe** juntos. Execute o primeiro. O segundo monitora a janela principal de forma independente. Em **Preferências → Recuperação**, confira o estado da proteção e o atalho de emergência.
 
 ![Página de segurança e recuperação](docs/images/recovery.png)
 
@@ -45,7 +60,7 @@ O atalho fica em `config\settings.json`, no campo opcional `centerShortcut`. A C
 
 ## Launchpad
 
-Pressione **Ctrl + Alt + L**, clique nos quatro quadrados entre o símbolo A e a lupa do dock ou use **Preferências → Launchpad → Abrir Launchpad**. A grade ocupa a área útil do monitor principal, preservando a barra de tarefas do Windows. O dock do AetherDesktop volta ao fechar o painel.
+Pressione **Ctrl + Alt + L**, clique nos quatro quadrados entre o símbolo A e a lupa do dock ou use **Preferências → Launchpad → Abrir Launchpad**. A grade ocupa a área útil do monitor escolhido, preservando a barra de tarefas do Windows. O dock do AetherDesktop volta ao fechar o painel.
 
 ![Launchpad com um conjunto de aplicativos do Windows e uma pasta de teste](docs/images/launchpad.png)
 
@@ -153,9 +168,10 @@ dotnet test --solution AetherDesktop.sln -c Release --no-build
 dotnet run --project src/AetherDesktop.App -c Release --no-build
 ```
 
-Para reproduzir o pacote local, publique os dois projetos. Renomeie AetherDesktop.App.exe para AetherDesktop.exe e mantenha AetherDesktop.Recovery.exe ao lado. Inclua a licença, os avisos de terceiros e docs/licenses ao distribuir. A compressão permanece no ZIP externo. Essa configuração reduziu a memória residente nas [medições locais](docs/TESTING.md). Após publicar, restaure novamente a solução no modo bloqueado antes de usar --no-restore.
+Para reproduzir o pacote local, publique os três projetos. Renomeie AetherDesktop.App.exe para AetherDesktop.exe e mantenha AetherDesktop.Recovery.exe e AetherDesktop.Wallpaper.exe ao lado. Inclua a licença, os avisos de terceiros e docs/licenses ao distribuir. A compressão permanece no ZIP externo. Essa configuração reduziu a memória residente nas [medições locais](docs/TESTING.md). Após publicar, restaure novamente a solução no modo bloqueado antes de usar --no-restore.
 
 ```powershell
+dotnet publish src/AetherDesktop.Wallpaper -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=false -p:DebugType=None -p:NuGetLockFilePath=obj/portable.lock.json -o artifacts/win-x64
 dotnet publish src/AetherDesktop.Recovery -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=false -p:DebugType=None -p:NuGetLockFilePath=obj/portable.lock.json -o artifacts/win-x64
 dotnet publish src/AetherDesktop.App -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=false -p:DebugType=None -p:NuGetLockFilePath=obj/portable.lock.json -o artifacts/win-x64
 ```

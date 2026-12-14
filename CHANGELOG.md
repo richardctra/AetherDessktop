@@ -1,6 +1,13 @@
 # Histórico
 
-## 0.7.0 · 13 de dezembro de 2026 · Avaliação local
+## 0.8.0 · 13 de dezembro de 2026 · Avaliação local
+
+- Preferências com 17 seções nos dois idiomas, visão geral, diagnóstico, ajustes de tamanho e movimento e atalho configurável para o dock.
+- Quatro perfis iniciais, salvamento de perfis próprios, importação, exportação e alternância temporária por aplicativo.
+- Ícones locais para os fixados, seleção de monitor e mapa de posicionamento por componente.
+- Três paisagens animadas com prévia, velocidade, pausa e execução independente. A animação vem desativada.
+
+## 0.7.0 · 13 de dezembro de 2026 · Publicada em v0.7.0
 
 - Processo independente AetherDesktop.Recovery.exe com atalho de emergência configurável, supervisão da interface e restauração da barra em caso de desconexão ou travamento.
 - Página de segurança e recuperação em português e inglês. A ocultação da barra original é opcional e restrita à sessão. O início automático exige ativação pelo usuário e tem proteção contra ciclos de falha.

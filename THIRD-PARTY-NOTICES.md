@@ -41,3 +41,7 @@ A integração usa as APIs fornecidas pelo Windows e as referências do SDK já 
 ## Integração e recuperação · 0.7.0
 
 O auxiliar AetherDesktop.Recovery.exe é distribuído com o runtime .NET 10 para Windows x64. Aplicam-se os mesmos avisos e a licença do runtime incluídos em docs/licenses. Não foram adicionadas bibliotecas de terceiros. A bancada RecoveryLab é destinada aos testes do código-fonte.
+
+## Personalização avançada · 0.8.0
+
+O auxiliar AetherDesktop.Wallpaper.exe inclui o runtime de área de trabalho .NET 10 x64. Aplicam-se os avisos e licenças de docs/licenses. As três paisagens são desenhadas por código próprio em WPF. Esta etapa não adicionou pacotes ou imagens de terceiros.

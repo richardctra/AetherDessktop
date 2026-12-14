@@ -81,6 +81,33 @@ public sealed partial class MenuBarViewModel(IWidgetStore store, SettingsViewMod
         Save();
     }
 
+    private bool temporary;
+    public WidgetLayout Capture() => new(Visible, Items.Select(item => new WidgetOption(item.Kind, item.Enabled)).ToArray(), Transparency);
+
+    public void ApplyLayout(WidgetLayout layout, bool preview, bool persist = true)
+    {
+        if (!layout.Valid || !ready) return;
+        ready = false;
+        temporary = preview;
+        VisibilityAndOrder();
+        ready = true;
+        Refresh();
+        if (persist && !preview) Save();
+
+        void VisibilityAndOrder()
+        {
+            Visible = layout.Visible;
+            Transparency = layout.Transparency;
+            for (int i = 0; i < layout.Items.Length; i++)
+            {
+                var option = layout.Items[i];
+                var widget = Items.Single(x => x.Kind == option.Kind);
+                widget.Enabled = option.Enabled;
+                if (Items[i] != widget) Items.Move(Items.IndexOf(widget), i);
+            }
+        }
+    }
+
     private bool centerOpen;
 
     public void SetCenterOpen(bool open)
@@ -112,6 +139,7 @@ public sealed partial class MenuBarViewModel(IWidgetStore store, SettingsViewMod
             }
         }
         foreach (var item in Items) Format(item);
+        OnPropertyChanged(nameof(ActiveCount));
     }
 
     private async Task ForgetAsync(Task task, CancellationTokenSource source)
@@ -203,7 +231,7 @@ public sealed partial class MenuBarViewModel(IWidgetStore store, SettingsViewMod
 
     private void Save(bool defer = false)
     {
-        if (!CanEdit) return;
+        if (temporary || !CanEdit) return;
         sliderDelay?.Cancel();
         sliderDelay?.Dispose();
         sliderDelay = defer ? new CancellationTokenSource() : null;

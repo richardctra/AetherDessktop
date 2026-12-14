@@ -1,0 +1,311 @@
+<UserControl x:Class="AetherDesktop.App.Modules.Personalization.StudioPane"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:scene="clr-namespace:AetherDesktop.Scenery"
+    x:Name="Root" Foreground="{DynamicResource Ink}" FontSize="14">
+<UserControl.Resources>
+  <Style x:Key="Block" TargetType="Border" BasedOn="{StaticResource Card}">
+    <Setter Property="Padding" Value="16,13"/>
+    <Setter Property="Margin" Value="0,0,0,12"/>
+  </Style>
+  <Style x:Key="Note" TargetType="TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="TextWrapping" Value="Wrap"/>
+    <Setter Property="LineHeight" Value="19"/>
+    <Setter Property="Margin" Value="0,6,0,0"/>
+  </Style>
+  <Style x:Key="HighlightButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+    <Setter Property="Foreground" Value="{DynamicResource Highlight}"/>
+    <Setter Property="Background" Value="{DynamicResource Tint}"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
+</UserControl.Resources>
+<Grid>
+<StackPanel>
+  <StackPanel.Style><Style TargetType="StackPanel">
+    <Setter Property="Visibility" Value="Collapsed"/>
+    <Style.Triggers><DataTrigger Binding="{Binding Settings.Page}" Value="8"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+  </Style></StackPanel.Style>
+  <TextBlock Style="{StaticResource Heading}" Text="{DynamicResource POverview}"/>
+  <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource POverviewHint}"/>
+<Border CornerRadius="16" ClipToBounds="True" Margin="0,0,0,14">
+  <Grid Height="146">
+    <scene:SceneView x:Name="Hero"/>
+    <Border Background="#42071226"/>
+    <StackPanel Margin="22" VerticalAlignment="Center">
+      <TextBlock Foreground="#DBE7FC" Text="{Binding Settings.Version}" FontWeight="SemiBold"/>
+      <TextBlock Foreground="White" Text="{DynamicResource PIntroTitle}" FontSize="25" FontWeight="SemiBold"/>
+      <TextBlock Foreground="White" Margin="0,6,0,0" Text="{Binding Settings.Date}"/>
+    </StackPanel>
+  </Grid>
+</Border>
+<UniformGrid Columns="3" Margin="-4,0,-4,13"><Border Style="{StaticResource Block}" Margin="4"><StackPanel><TextBlock Text="{DynamicResource WidgetCpu}" Foreground="{DynamicResource Muted}" FontSize="12"/><TextBlock Text="{Binding Cpu}" Margin="0,5,0,0" FontWeight="SemiBold" FontSize="20"/></StackPanel></Border>
+<Border Style="{StaticResource Block}" Margin="4"><StackPanel><TextBlock Text="{DynamicResource WidgetRam}" Foreground="{DynamicResource Muted}" FontSize="12"/><TextBlock Text="{Binding Memory}" Margin="0,5,0,0" FontWeight="SemiBold" FontSize="20"/></StackPanel></Border>
+<Border Style="{StaticResource Block}" Margin="4"><StackPanel><TextBlock Text="{DynamicResource PTime}" Foreground="{DynamicResource Muted}" FontSize="12"/><TextBlock Text="{Binding Uptime}" Margin="0,5,0,0" FontWeight="SemiBold" FontSize="20"/></StackPanel></Border></UniformGrid>
+<UniformGrid Columns="2" Margin="-3,0"><Button Command="{Binding NavigateCommand}" CommandParameter="0" Margin="3" Padding="8,12" Background="{DynamicResource Surface}"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE771;" Foreground="{DynamicResource Highlight}"/><TextBlock Text="{DynamicResource PThemeTitle}" FontWeight="SemiBold"/></StackPanel></Button>
+<Button Command="{Binding NavigateCommand}" CommandParameter="9" Margin="3" Padding="8,12" Background="{DynamicResource Surface}"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE77B;" Foreground="{DynamicResource Highlight}"/><TextBlock Text="{DynamicResource PProfiles}" FontWeight="SemiBold"/></StackPanel></Button>
+<Button Command="{Binding NavigateCommand}" CommandParameter="10" Margin="3" Padding="8,12" Background="{DynamicResource Surface}"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE91B;" Foreground="{DynamicResource Highlight}"/><TextBlock Text="{DynamicResource PWallpaper}" FontWeight="SemiBold"/></StackPanel></Button>
+<Button Command="{Binding NavigateCommand}" CommandParameter="11" Margin="3" Padding="8,12" Background="{DynamicResource Surface}"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE7F4;" Foreground="{DynamicResource Highlight}"/><TextBlock Text="{DynamicResource PMonitors}" FontWeight="SemiBold"/></StackPanel></Button>
+<Button Command="{Binding NavigateCommand}" CommandParameter="7" Margin="3" Padding="8,12" Background="{DynamicResource Surface}"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xEA18;" Foreground="{DynamicResource Highlight}"/><TextBlock Text="{DynamicResource RNav}" FontWeight="SemiBold"/></StackPanel></Button>
+<Button Command="{Binding NavigateCommand}" CommandParameter="13" Margin="3" Padding="8,12" Background="{DynamicResource Surface}"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE9D9;" Foreground="{DynamicResource Highlight}"/><TextBlock Text="{DynamicResource PDetail}" FontWeight="SemiBold"/></StackPanel></Button></UniformGrid>
+</StackPanel>
+<StackPanel>
+  <StackPanel.Style><Style TargetType="StackPanel">
+    <Setter Property="Visibility" Value="Collapsed"/>
+    <Style.Triggers><DataTrigger Binding="{Binding Settings.Page}" Value="9"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+  </Style></StackPanel.Style>
+  <TextBlock Style="{StaticResource Heading}" Text="{DynamicResource PProfiles}"/>
+  <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource PProfilesHint}"/>
+<StackPanel IsEnabled="{Binding Editable}">
+<Border Style="{StaticResource Block}">
+  <StackPanel>
+    <DockPanel>
+      <Button DockPanel.Dock="Right" Content="{DynamicResource PCreate}" Command="{Binding CreateCommand}" Margin="10,0,0,0" Style="{StaticResource HighlightButton}"/>
+      <TextBlock Text="{DynamicResource PName}" VerticalAlignment="Center" Margin="0,0,12,0" FontWeight="SemiBold"/>
+      <TextBox x:Name="ProfileName" Text="{Binding CustomName, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{DynamicResource PName}" MaxLength="36" Padding="8,4" Foreground="{DynamicResource Ink}" Background="{DynamicResource Base}" BorderBrush="{DynamicResource Track}" VerticalContentAlignment="Center"/>
+    </DockPanel>
+    <TextBlock Style="{StaticResource Note}" Text="{DynamicResource PStored}"/>
+    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+      <Button Content="{DynamicResource PImport}" Command="{Binding ImportCommand}" Margin="0,0,10,0"/>
+      <Button Content="{DynamicResource PExport}" Command="{Binding ExportCommand}"/>
+    </StackPanel>
+  </StackPanel>
+</Border>
+<ItemsControl ItemsSource="{Binding Profiles}">
+  <ItemsControl.ItemTemplate><DataTemplate>
+    <Border Style="{StaticResource Block}" Padding="14,7" Margin="0,0,0,6">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+          <Button Content="{DynamicResource PDelete}" Click="Delete" BorderThickness="0">
+            <Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+              <Style.Triggers><DataTrigger Binding="{Binding Key}" Value="@0"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger><DataTrigger Binding="{Binding Key}" Value="@1"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger><DataTrigger Binding="{Binding Key}" Value="@2"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger><DataTrigger Binding="{Binding Key}" Value="@3"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+            </Style></Button.Style>
+          </Button>
+          <Button Content="{DynamicResource PLink}" Command="{Binding DataContext.AssociateCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Key}" Margin="4,0,10,0" BorderThickness="0"/>
+          <Button Content="{DynamicResource PApply}" Command="{Binding DataContext.ApplyCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Key}" Style="{StaticResource HighlightButton}"/>
+        </StackPanel>
+        <TextBlock VerticalAlignment="Center" Text="{Binding Title}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" Margin="3,0,4,0"/>
+      </DockPanel>
+    </Border>
+  </DataTemplate></ItemsControl.ItemTemplate>
+</ItemsControl>
+</StackPanel>
+<TextBlock FontWeight="SemiBold" Margin="0,10,0,0" Text="{DynamicResource PMatch}"/>
+<TextBlock Style="{StaticResource Note}" Text="{DynamicResource PMatchHint}"/>
+<ItemsControl ItemsSource="{Binding Rules}" Margin="0,8,0,0">
+  <ItemsControl.ItemTemplate><DataTemplate>
+    <DockPanel Margin="0,3"><Button DockPanel.Dock="Right" Content="{DynamicResource PUnlink}" Command="{Binding DataContext.UnlinkCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Rule}"/>
+      <TextBlock Text="{Binding Caption}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/></DockPanel>
+  </DataTemplate></ItemsControl.ItemTemplate>
+</ItemsControl>
+</StackPanel>
+<StackPanel>
+  <StackPanel.Style><Style TargetType="StackPanel">
+    <Setter Property="Visibility" Value="Collapsed"/>
+    <Style.Triggers><DataTrigger Binding="{Binding Settings.Page}" Value="10"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+  </Style></StackPanel.Style>
+  <TextBlock Style="{StaticResource Heading}" Text="{DynamicResource PWallpaper}"/>
+  <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource PWallpaperHint}"/>
+<StackPanel IsEnabled="{Binding Editable}">
+<Grid Height="198" Margin="0,0,0,12">
+  <scene:SceneView x:Name="PreviewScene"/>
+  <Border VerticalAlignment="Top" HorizontalAlignment="Left" Margin="14" CornerRadius="8" Padding="12,6" Background="#77091025"><TextBlock Foreground="White" Text="{DynamicResource Preview}" FontSize="12"/></Border>
+</Grid>
+<UniformGrid Columns="3" Margin="-3,0,-3,12"><RadioButton GroupName="Scene" Tag="1" Checked="ChooseScene" x:Name="Scene1" Content="{DynamicResource PScene1}" Padding="7,11" Margin="3"/>
+<RadioButton GroupName="Scene" Tag="2" Checked="ChooseScene" x:Name="Scene2" Content="{DynamicResource PScene2}" Padding="7,11" Margin="3"/>
+<RadioButton GroupName="Scene" Tag="3" Checked="ChooseScene" x:Name="Scene3" Content="{DynamicResource PScene3}" Padding="7,11" Margin="3"/></UniformGrid>
+<Border Style="{StaticResource Block}"><StackPanel>
+  <DockPanel Height="38">
+  <TextBlock Text="{DynamicResource PSpeed}" VerticalAlignment="Center" Width="188"/>
+  <TextBlock DockPanel.Dock="Right" Text="{Binding Speed, StringFormat={}{0}%}" VerticalAlignment="Center" TextAlignment="Right" Width="50" FontWeight="SemiBold"/>
+  <Slider AutomationProperties.Name="{DynamicResource PSpeed}" Minimum="10" Maximum="100" Value="{Binding Speed}" IsMoveToPointEnabled="True" IsSnapToTickEnabled="True" TickFrequency="1"/>
+</DockPanel>
+  <DockPanel Margin="0,8,0,0">
+    <Button DockPanel.Dock="Right" Content="{DynamicResource PPickScreen}" Click="WallpaperMonitor" BorderThickness="0"/>
+    <Button DockPanel.Dock="Left" Content="{DynamicResource PShowScene}" Command="{Binding StartSceneCommand}" Style="{StaticResource HighlightButton}" Margin="0,0,8,0"/>
+    <StackPanel Orientation="Horizontal" IsEnabled="{Binding HasScene}">
+      <Button Command="{Binding PauseSceneCommand}" Margin="0,0,8,0">
+        <Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+          <Setter Property="Content" Value="{DynamicResource PPause}"/>
+          <Style.Triggers><DataTrigger Binding="{Binding Paused}" Value="True"><Setter Property="Content" Value="{DynamicResource PPlay}"/></DataTrigger></Style.Triggers>
+        </Style></Button.Style>
+      </Button>
+      <Button Command="{Binding StopSceneCommand}" Content="{DynamicResource PStop}"/>
+    </StackPanel>
+  </DockPanel>
+</StackPanel></Border>
+<DockPanel Margin="0,3,0,0"><TextBlock Text="{DynamicResource PCurrent}" Foreground="{DynamicResource Muted}" Margin="0,0,10,0"/><TextBlock Text="{Binding SceneLabel}" FontWeight="SemiBold"/></DockPanel>
+<TextBlock Style="{StaticResource Note}" Text="{DynamicResource PVideoNote}"/>
+<TextBlock Style="{StaticResource Note}" Foreground="{DynamicResource Warning}" Text="{DynamicResource PPaperError}" Visibility="{Binding WallpaperFailed, Converter={StaticResource VisibleIf}}"/>
+</StackPanel>
+</StackPanel>
+<StackPanel>
+  <StackPanel.Style><Style TargetType="StackPanel">
+    <Setter Property="Visibility" Value="Collapsed"/>
+    <Style.Triggers><DataTrigger Binding="{Binding Settings.Page}" Value="11"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+  </Style></StackPanel.Style>
+  <TextBlock Style="{StaticResource Heading}" Text="{DynamicResource PMonitors}"/>
+  <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource PMonitorsHint}"/>
+<StackPanel IsEnabled="{Binding Editable}">
+<UniformGrid Columns="3" Margin="-3,0,-3,10"><RadioButton x:Name="Part0" GroupName="Part" Tag="0" Checked="ChoosePart" Margin="3" Content="{DynamicResource PPart0}" Padding="8,8"/>
+<RadioButton x:Name="Part1" GroupName="Part" Tag="1" Checked="ChoosePart" Margin="3" Content="{DynamicResource PPart1}" Padding="8,8"/>
+<RadioButton x:Name="Part2" GroupName="Part" Tag="2" Checked="ChoosePart" Margin="3" Content="{DynamicResource PPart2}" Padding="8,8"/>
+<RadioButton x:Name="Part3" GroupName="Part" Tag="3" Checked="ChoosePart" Margin="3" Content="{DynamicResource PPart3}" Padding="8,8"/>
+<RadioButton x:Name="Part4" GroupName="Part" Tag="4" Checked="ChoosePart" Margin="3" Content="{DynamicResource PPart4}" Padding="8,8"/>
+<RadioButton x:Name="Part5" GroupName="Part" Tag="5" Checked="ChoosePart" Margin="3" Content="{DynamicResource PPart5}" Padding="8,8"/></UniformGrid>
+<Border Style="{StaticResource Block}">
+  <StackPanel>
+    <DockPanel>
+      <TextBlock Text="{Binding TargetLabel}" FontWeight="SemiBold" Margin="0,0,12,0"/>
+      <TextBlock Text="{Binding ScreenLabel}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Highlight}"/>
+    </DockPanel>
+    <WrapPanel Margin="0,10,0,0">
+      <Button Content="{DynamicResource PPrimary}" Command="{Binding ScreenCommand}" Margin="0,0,6,4" FontSize="12"/>
+      <ItemsControl ItemsSource="{Binding Screens}">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate><DataTemplate>
+          <Button Content="{Binding Label}" Command="{Binding DataContext.ScreenCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Id}" Margin="0,0,6,4" FontSize="12"/>
+        </DataTemplate></ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </WrapPanel>
+    <Grid x:Name="Map" Height="113" Margin="0,8,0,4" Background="{DynamicResource Base}" ClipToBounds="True" Cursor="Hand" SizeChanged="MapChanged" MouseLeftButtonDown="Grab" MouseMove="Drag" MouseLeftButtonUp="DropPart" Visibility="{Binding CanPosition, Converter={StaticResource VisibleIf}}">
+      <Border x:Name="Marker" Width="90" Height="15" HorizontalAlignment="Left" VerticalAlignment="Top" CornerRadius="6" Background="{DynamicResource Accent}"/>
+    </Grid>
+    <StackPanel Visibility="{Binding CanPosition, Converter={StaticResource VisibleIf}}">
+      <DockPanel Height="38">
+  <TextBlock Text="{DynamicResource PX}" VerticalAlignment="Center" Width="188"/>
+  <TextBlock DockPanel.Dock="Right" Text="{Binding X, StringFormat={}{0}%}" VerticalAlignment="Center" TextAlignment="Right" Width="50" FontWeight="SemiBold"/>
+  <Slider AutomationProperties.Name="{DynamicResource PX}" Minimum="0" Maximum="100" Value="{Binding X}" IsMoveToPointEnabled="True" IsSnapToTickEnabled="True" TickFrequency="1"/>
+</DockPanel>
+      <DockPanel Height="38">
+  <TextBlock Text="{DynamicResource PY}" VerticalAlignment="Center" Width="188"/>
+  <TextBlock DockPanel.Dock="Right" Text="{Binding Y, StringFormat={}{0}%}" VerticalAlignment="Center" TextAlignment="Right" Width="50" FontWeight="SemiBold"/>
+  <Slider AutomationProperties.Name="{DynamicResource PY}" Minimum="0" Maximum="100" Value="{Binding Y}" IsMoveToPointEnabled="True" IsSnapToTickEnabled="True" TickFrequency="1"/>
+</DockPanel>
+    </StackPanel>
+    <StackPanel Visibility="{Binding BarSelected, Converter={StaticResource VisibleIf}}">
+      <DockPanel Height="38">
+  <TextBlock Text="{DynamicResource PBarWidth}" VerticalAlignment="Center" Width="188"/>
+  <TextBlock DockPanel.Dock="Right" Text="{Binding BarWidth, StringFormat={}{0}%}" VerticalAlignment="Center" TextAlignment="Right" Width="50" FontWeight="SemiBold"/>
+  <Slider AutomationProperties.Name="{DynamicResource PBarWidth}" Minimum="40" Maximum="100" Value="{Binding BarWidth}" IsMoveToPointEnabled="True" IsSnapToTickEnabled="True" TickFrequency="1"/>
+</DockPanel>
+      <DockPanel Height="38">
+  <TextBlock Text="{DynamicResource PBarHeight}" VerticalAlignment="Center" Width="188"/>
+  <TextBlock DockPanel.Dock="Right" Text="{Binding BarHeight, StringFormat={}{0}}" VerticalAlignment="Center" TextAlignment="Right" Width="50" FontWeight="SemiBold"/>
+  <Slider AutomationProperties.Name="{DynamicResource PBarHeight}" Minimum="28" Maximum="52" Value="{Binding BarHeight}" IsMoveToPointEnabled="True" IsSnapToTickEnabled="True" TickFrequency="1"/>
+</DockPanel>
+      <TextBlock Style="{StaticResource Note}" Text="{DynamicResource POrigin}"/>
+    </StackPanel>
+    <StackPanel Visibility="{Binding DockSelected, Converter={StaticResource VisibleIf}}">
+      <DockPanel Height="38">
+  <TextBlock Text="{DynamicResource PIconSize}" VerticalAlignment="Center" Width="188"/>
+  <TextBlock DockPanel.Dock="Right" Text="{Binding IconSize, StringFormat={}{0}}" VerticalAlignment="Center" TextAlignment="Right" Width="50" FontWeight="SemiBold"/>
+  <Slider AutomationProperties.Name="{DynamicResource PIconSize}" Minimum="24" Maximum="60" Value="{Binding IconSize}" IsMoveToPointEnabled="True" IsSnapToTickEnabled="True" TickFrequency="1"/>
+</DockPanel>
+    </StackPanel>
+    <Button Margin="0,10,0,0" HorizontalAlignment="Left" Content="{DynamicResource PPositionReset}" Command="{Binding ResetPositionCommand}"/>
+  </StackPanel>
+</Border></StackPanel>
+</StackPanel>
+<StackPanel>
+  <StackPanel.Style><Style TargetType="StackPanel">
+    <Setter Property="Visibility" Value="Collapsed"/>
+    <Style.Triggers><DataTrigger Binding="{Binding Settings.Page}" Value="12"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+  </Style></StackPanel.Style>
+  <TextBlock Style="{StaticResource Heading}" Text="{DynamicResource PHotkeys}"/>
+  <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource PHotkeysHint}"/>
+<Border Style="{StaticResource Block}"><DockPanel><Button DockPanel.Dock="Right" Command="{Binding NavigateCommand}" CommandParameter="4" Background="{DynamicResource Tint}" Foreground="{DynamicResource Highlight}" Width="168" Content="{Binding Search.ShortcutText}"/><TextBlock Text="{DynamicResource SearchName}" FontWeight="SemiBold" VerticalAlignment="Center"/></DockPanel></Border><Border Style="{StaticResource Block}"><DockPanel><Button DockPanel.Dock="Right" Command="{Binding NavigateCommand}" CommandParameter="5" Background="{DynamicResource Tint}" Foreground="{DynamicResource Highlight}" Width="168" Content="{Binding Launchpad.HotkeyText}"/><TextBlock Text="{DynamicResource LPTitle}" FontWeight="SemiBold" VerticalAlignment="Center"/></DockPanel></Border><Border Style="{StaticResource Block}"><DockPanel><Button DockPanel.Dock="Right" Command="{Binding NavigateCommand}" CommandParameter="6" Background="{DynamicResource Tint}" Foreground="{DynamicResource Highlight}" Width="168" Content="{Binding Center.HotkeyText}"/><TextBlock Text="{DynamicResource CCTitle}" FontWeight="SemiBold" VerticalAlignment="Center"/></DockPanel></Border><Border Style="{StaticResource Block}"><DockPanel><Button DockPanel.Dock="Right" Command="{Binding NavigateCommand}" CommandParameter="7" Background="{DynamicResource Tint}" Foreground="{DynamicResource Highlight}" Width="168" Content="{Binding Recovery.KeyText}"/><TextBlock Text="{DynamicResource RHotkey}" FontWeight="SemiBold" VerticalAlignment="Center"/></DockPanel></Border><Border Style="{StaticResource Block}">
+  <StackPanel>
+    <DockPanel>
+      <Button DockPanel.Dock="Right" Content="{DynamicResource LPReset}" Command="{Binding ResetDockKeyCommand}" IsEnabled="{Binding Settings.CanEdit}"/>
+      <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{DynamicResource DockVisible}" Margin="0,0,12,0"/>
+      <TextBox Text="{Binding DockKeyText, Mode=OneWay}" IsReadOnly="True" Padding="5" HorizontalAlignment="Left"
+               Background="{DynamicResource Base}" Foreground="{DynamicResource Ink}" BorderBrush="{DynamicResource Track}"
+               TextAlignment="Center" Width="144" VerticalContentAlignment="Center" PreviewKeyDown="CaptureDockKey"
+               IsEnabled="{Binding Settings.CanEdit}" AutomationProperties.Name="{DynamicResource DockTitle}"/>
+    </DockPanel>
+    <TextBlock Style="{StaticResource Note}" Text="{DynamicResource SearchConflict}" Foreground="{DynamicResource Warning}" Visibility="{Binding DockConflict, Converter={StaticResource VisibleIf}}"/>
+  </StackPanel>
+</Border>
+<TextBlock Text="{DynamicResource SearchClose}" Style="{StaticResource Note}"/>
+</StackPanel>
+<StackPanel>
+  <StackPanel.Style><Style TargetType="StackPanel">
+    <Setter Property="Visibility" Value="Collapsed"/>
+    <Style.Triggers><DataTrigger Binding="{Binding Settings.Page}" Value="13"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+  </Style></StackPanel.Style>
+  <TextBlock Style="{StaticResource Heading}" Text="{DynamicResource PPerformance}"/>
+  <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource PPerformanceHint}"/>
+<UniformGrid Columns="3" Margin="-4,0,-4,13"><Border Style="{StaticResource Block}" Margin="4"><StackPanel><TextBlock Text="{DynamicResource WidgetCpu}" Foreground="{DynamicResource Muted}" FontSize="12"/><TextBlock Text="{Binding Cpu}" Margin="0,5,0,0" FontWeight="SemiBold" FontSize="20"/></StackPanel></Border>
+<Border Style="{StaticResource Block}" Margin="4"><StackPanel><TextBlock Text="{DynamicResource WidgetRam}" Foreground="{DynamicResource Muted}" FontSize="12"/><TextBlock Text="{Binding Memory}" Margin="0,5,0,0" FontWeight="SemiBold" FontSize="20"/></StackPanel></Border>
+<Border Style="{StaticResource Block}" Margin="4"><StackPanel><TextBlock Text="{DynamicResource PTime}" Foreground="{DynamicResource Muted}" FontSize="12"/><TextBlock Text="{Binding Uptime}" Margin="0,5,0,0" FontWeight="SemiBold" FontSize="20"/></StackPanel></Border></UniformGrid>
+<Border Style="{StaticResource Block}"><StackPanel>
+<DockPanel Margin="0,6">
+  <TextBlock Text="{DynamicResource RNav}" FontWeight="SemiBold"/>
+  <TextBlock HorizontalAlignment="Right"><TextBlock.Style><Style TargetType="TextBlock">
+    <Setter Property="Text" Value="{DynamicResource PIdle}"/><Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+    <Style.Triggers><DataTrigger Binding="{Binding Recovery.Registered}" Value="True"><Setter Property="Text" Value="{DynamicResource PRunning}"/><Setter Property="Foreground" Value="{DynamicResource Success}"/></DataTrigger></Style.Triggers>
+  </Style></TextBlock.Style></TextBlock>
+</DockPanel><DockPanel Margin="0,6">
+  <TextBlock Text="{DynamicResource PWallpaper}" FontWeight="SemiBold"/>
+  <TextBlock HorizontalAlignment="Right"><TextBlock.Style><Style TargetType="TextBlock">
+    <Setter Property="Text" Value="{DynamicResource PIdle}"/><Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+    <Style.Triggers><DataTrigger Binding="{Binding WallpaperRunning}" Value="True"><Setter Property="Text" Value="{DynamicResource PRunning}"/><Setter Property="Foreground" Value="{DynamicResource Success}"/></DataTrigger></Style.Triggers>
+  </Style></TextBlock.Style></TextBlock>
+</DockPanel>
+<DockPanel Margin="0,6"><TextBlock Text="{DynamicResource PMonitors}" FontWeight="SemiBold"/><TextBlock HorizontalAlignment="Right" Text="{Binding Screens.Length}"/></DockPanel>
+<DockPanel Margin="0,6"><TextBlock Text="{DynamicResource PWidgets}" FontWeight="SemiBold"/><TextBlock HorizontalAlignment="Right" Text="{Binding Widgets.ActiveCount}"/></DockPanel>
+</StackPanel></Border>
+<Border Style="{StaticResource Block}" IsEnabled="{Binding Editable}"><StackPanel>
+<DockPanel Height="38">
+  <TextBlock Text="{DynamicResource PMotion}" VerticalAlignment="Center" Width="188"/>
+  <TextBlock DockPanel.Dock="Right" Text="{Binding Motion, StringFormat={}{0}%}" VerticalAlignment="Center" TextAlignment="Right" Width="50" FontWeight="SemiBold"/>
+  <Slider AutomationProperties.Name="{DynamicResource PMotion}" Minimum="0" Maximum="125" Value="{Binding Motion}" IsMoveToPointEnabled="True" IsSnapToTickEnabled="True" TickFrequency="1"/>
+</DockPanel>
+<CheckBox Style="{StaticResource DockToggle}" Content="{DynamicResource PreviewLabel}" IsChecked="{Binding Dock.Previews}"/>
+<CheckBox Style="{StaticResource DockToggle}" Content="{DynamicResource FullscreenLabel}" IsChecked="{Binding Dock.HideFullscreen}"/>
+</StackPanel></Border>
+</StackPanel>
+<StackPanel>
+  <StackPanel.Style><Style TargetType="StackPanel">
+    <Setter Property="Visibility" Value="Collapsed"/>
+    <Style.Triggers><DataTrigger Binding="{Binding Settings.Page}" Value="14"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+  </Style></StackPanel.Style>
+  <TextBlock Style="{StaticResource Heading}" Text="{DynamicResource PWidgets}"/>
+  <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource PWidgetsHint}"/>
+<Border Style="{StaticResource Block}" DataContext="{Binding Widgets}">
+<StackPanel><CheckBox Style="{StaticResource DockToggle}" IsEnabled="{Binding CanEdit}" IsChecked="{Binding Visible}" Content="{DynamicResource BarShow}"/>
+<ItemsControl ItemsSource="{Binding Items}" IsEnabled="{Binding CanEdit}">
+  <ItemsControl.ItemTemplate><DataTemplate>
+    <DockPanel Height="43">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+        <Button Content="&#xE74A;" FontFamily="Segoe MDL2 Assets" IsEnabled="{Binding CanMoveUp}" Command="{Binding UpCommand}" BorderThickness="0" AutomationProperties.Name="{DynamicResource MoveUp}"/>
+        <Button Content="&#xE74B;" FontFamily="Segoe MDL2 Assets" IsEnabled="{Binding CanMoveDown}" Command="{Binding DownCommand}" BorderThickness="0" AutomationProperties.Name="{DynamicResource MoveDown}"/>
+      </StackPanel>
+      <CheckBox Style="{StaticResource DockToggle}" IsChecked="{Binding Enabled}" Content="{Binding Label}"/>
+    </DockPanel>
+  </DataTemplate></ItemsControl.ItemTemplate>
+</ItemsControl></StackPanel>
+</Border>
+</StackPanel>
+<StackPanel>
+  <StackPanel.Style><Style TargetType="StackPanel">
+    <Setter Property="Visibility" Value="Collapsed"/>
+    <Style.Triggers><DataTrigger Binding="{Binding Settings.Page}" Value="15"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+  </Style></StackPanel.Style>
+  <TextBlock Style="{StaticResource Heading}" Text="{DynamicResource PStart}"/>
+  <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource PStartHint}"/>
+<Border Style="{StaticResource Block}" DataContext="{Binding Recovery}">
+<StackPanel>
+  <CheckBox Style="{StaticResource DockToggle}" Content="{DynamicResource RStartup}" IsEnabled="{Binding CanStart}" IsChecked="{Binding StartupEnabled, Mode=OneWay}" Command="{Binding ToggleStartupCommand}"/>
+  <TextBlock Style="{StaticResource Note}" Text="{DynamicResource RStartHint}"/>
+  <TextBlock Style="{StaticResource Note}" Foreground="{DynamicResource Warning}" Text="{DynamicResource RStartupError}" Visibility="{Binding StartupError, Converter={StaticResource VisibleIf}}"/>
+  <TextBlock Style="{StaticResource Note}" Foreground="{DynamicResource Warning}" Text="{DynamicResource RPrevious}" Visibility="{Binding Previous, Converter={StaticResource VisibleIf}}"/>
+</StackPanel>
+</Border>
+<TextBlock Style="{StaticResource Note}" Text="{DynamicResource RManual}"/>
+<Button Content="{DynamicResource RTitle}" Command="{Binding NavigateCommand}" CommandParameter="7" Margin="0,12,0,0" HorizontalAlignment="Left"/>
+</StackPanel>
+</Grid>
+</UserControl>

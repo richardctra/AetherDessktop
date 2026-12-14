@@ -21,7 +21,12 @@ public sealed partial class SettingsViewModel(ISettingsStore store, ThemeManager
     private int revision;
 
     [ObservableProperty] private SaveState status = SaveState.Saved;
-    [ObservableProperty] private int page;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(Section))] private int page;
+    public string Section
+    {
+        get => Page.ToString(CultureInfo.InvariantCulture);
+        set { if (int.TryParse(value, out var index) && index is >= 0 and <= 16) Page = index; }
+    }
     [ObservableProperty] private bool recovered;
     [ObservableProperty] private bool canEdit = true;
     [ObservableProperty] private string time = "";
@@ -30,8 +35,18 @@ public sealed partial class SettingsViewModel(ISettingsStore store, ThemeManager
     public string Version => $"v{typeof(SettingsViewModel).Assembly.GetName().Version!.ToString(3)}";
     public IReadOnlyList<string> Colors => DesktopSettings.Palette;
     public string Accent { get => current.Accent; set { if (value != null) Update(current with { Accent = value }); } }
+    public Shortcut DockShortcut { get => current.DockShortcut; set => Update(current with { DockShortcut = value }); }
     public Shortcut EmergencyShortcut { get => current.EmergencyShortcut; set => Update(current with { EmergencyShortcut = value }); }
     public Shortcut CenterShortcut { get => current.CenterShortcut; set => Update(current with { CenterShortcut = value }); }
+    public void ApplyTheme(string mode, string accentColor, int glass, bool temporary)
+    {
+        var next = current with { Theme = mode, Accent = accentColor, Opacity = glass };
+        if (temporary) theme.Apply(next);
+        else { Update(next); theme.Apply(current); }
+    }
+
+    public void EndPreview() => theme.Apply(current);
+
     public int Opacity { get => current.Opacity; set => Update(current with { Opacity = value }); }
     public bool IsDark { get => current.Theme == "Dark"; set { if (value) Update(current with { Theme = "Dark" }); } }
     public bool IsLight { get => !IsDark; set { if (value) Update(current with { Theme = "Light" }); } }
@@ -66,7 +81,7 @@ public sealed partial class SettingsViewModel(ISettingsStore store, ThemeManager
     }
 
     [RelayCommand]
-    private void Reset() => Update(DesktopSettings.Defaults(system) with { CenterShortcut = current.CenterShortcut, EmergencyShortcut = current.EmergencyShortcut });
+    private void Reset() => Update(DesktopSettings.Defaults(system) with { DockShortcut = current.DockShortcut, CenterShortcut = current.CenterShortcut, EmergencyShortcut = current.EmergencyShortcut });
 
     private void Update(DesktopSettings next)
     {

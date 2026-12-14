@@ -22,6 +22,17 @@
     <ProjectReference Include="../AetherDesktop.Recovery/AetherDesktop.Recovery.csproj"
                       ReferenceOutputAssembly="false" Private="false" PrivateAssets="all" Condition="'$(RuntimeIdentifier)' == ''" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../AetherDesktop.Wallpaper/SceneView.cs" Link="Modules/Personalization/SceneView.cs" />
+    <ProjectReference Include="../AetherDesktop.Wallpaper/AetherDesktop.Wallpaper.csproj" Private="false"
+                      ReferenceOutputAssembly="false" PrivateAssets="all" Condition="'$(RuntimeIdentifier)' == ''"/>
+  </ItemGroup>
+  <Target Name="CopyWallpaper" AfterTargets="Build" Condition="'$(RuntimeIdentifier)' == ''">
+    <ItemGroup>
+      <SceneFiles Include="../AetherDesktop.Wallpaper/bin/$(Configuration)/$(TargetFramework)/AetherDesktop.Wallpaper.*"/>
+    </ItemGroup>
+    <Copy SourceFiles="@(SceneFiles)" DestinationFolder="$(TargetDir)Wallpaper" SkipUnchangedFiles="true"/>
+  </Target>
   <Target Name="CopyRecovery" AfterTargets="Build" Condition="'$(RuntimeIdentifier)' == ''">
     <ItemGroup>
       <WatcherFiles Include="../AetherDesktop.Recovery/bin/$(Configuration)/net10.0-windows/AetherDesktop.Recovery.*"

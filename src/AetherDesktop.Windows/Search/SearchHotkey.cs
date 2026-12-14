@@ -4,7 +4,7 @@ using AetherDesktop.Core.Search;
 
 namespace AetherDesktop.Windows.Search;
 
-public enum HotkeyTarget { Search, Launchpad, Center }
+public enum HotkeyTarget { Search, Launchpad, Center, Dock }
 
 public sealed class SearchHotkey : IDisposable
 {
@@ -26,6 +26,7 @@ public sealed class SearchHotkey : IDisposable
     {
         var valid = target switch
         {
+            HotkeyTarget.Dock => key.IsDockKey(),
             HotkeyTarget.Center => key.IsCenterKey(),
             HotkeyTarget.Launchpad => key.IsLaunchpadKey(),
             _ => key.IsValid()

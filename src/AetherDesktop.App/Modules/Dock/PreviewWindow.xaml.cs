@@ -1,3 +1,4 @@
+using AetherDesktop.Windows.Personalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
@@ -10,7 +11,7 @@ namespace AetherDesktop.App.Modules.Dock;
 public partial class PreviewWindow : Window
 {
     private readonly ThumbnailService thumbnails = new();
-    private readonly int capacity = Math.Clamp((int)((SystemParameters.WorkArea.Width - 40) / 244), 1, 4);
+    private readonly int capacity = Math.Clamp((int)((Displays.For(Displays.Style.Dock).Work.Width - 40) / 244), 1, 4);
     private readonly Action<RunningWindow> select;
     private IReadOnlyList<RunningWindow> windows;
     private int page;
@@ -26,7 +27,8 @@ public partial class PreviewWindow : Window
         anchor = center;
         Heading.Text = heading;
         windows = items;
-        Top = Math.Max(SystemParameters.WorkArea.Top, top - Height);
+        var work = Displays.For(Displays.Style.Dock).Work;
+        Top = top - Height >= work.Top ? top - Height : Math.Min(work.Bottom - Height, top + 76);
         SourceInitialized += (_, _) => DesktopWindows.ConfigureDock(new WindowInteropHelper(this).Handle);
         Closed += (_, _) => { closed = true; thumbnails.Dispose(); };
         DpiChanged += (_, _) => Dispatcher.InvokeAsync(RenderThumbnails);
@@ -49,7 +51,7 @@ public partial class PreviewWindow : Window
         page = Math.Clamp(requested, 0, last);
         var part = windows.Skip(page * capacity).Take(capacity).ToArray();
         Width = 22 + 244 * part.Length;
-        var area = SystemParameters.WorkArea;
+        var area = Displays.For(Displays.Style.Dock).Work;
         Left = Math.Clamp(anchor - Width / 2, area.Left, Math.Max(area.Left, area.Right - Width));
         Cards.ItemsSource = part;
         Number.Text = $"{page + 1} / {last + 1}";

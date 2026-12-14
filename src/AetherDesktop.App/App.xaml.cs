@@ -1,4 +1,6 @@
 using System.Globalization;
+using AetherDesktop.App.Modules.Personalization;
+using AetherDesktop.Infrastructure.Personalization;
 using AetherDesktop.App.Modules.Recovery;
 using AetherDesktop.Core.Recovery;
 using AetherDesktop.Windows.Recovery;
@@ -28,6 +30,7 @@ namespace AetherDesktop.App;
 
 public partial class App : Application
 {
+    private StudioViewModel? studio;
     private RecoveryViewModel? recovery;
     private Mutex? instance;
     private ServiceProvider? services;
@@ -165,12 +168,16 @@ public partial class App : Application
             settings.AttachCenter(services.GetRequiredService<ControlCenterViewModel>(), services.GetRequiredService<ControlCenterWindow>);
             recovery = new(model, startup, guard, automatic);
             settings.AttachRecovery(recovery);
+            studio = new(new StyleStore(root), model, dockModel, widgets, search, launcher,
+                services.GetRequiredService<ControlCenterViewModel>(), recovery);
+            settings.AttachStudio(studio);
+            model.Page = 8;
             bar.Attach();
             ShutdownMode = ShutdownMode.OnMainWindowClose;
             if (automatic) MainWindow.WindowState = WindowState.Minimized;
             MainWindow.Show();
             dock.Show();
-            await recovery.InitializeAsync();
+            await Task.WhenAll(recovery.InitializeAsync(), studio.InitializeAsync());
         }
         catch (Exception error)
         {
@@ -188,6 +195,7 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        studio?.Dispose();
         recovery?.Dispose();
         services?.Dispose();
         Log.CloseAndFlush();

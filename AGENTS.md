@@ -2,7 +2,7 @@
 
 ## Começar uma sessão
 
-Leia README.md, docs/PROGRESS.md, docs/BACKLOG.md e os requisitos da etapa. Inspecione diretório, estado do Git e ferramentas antes de alterar arquivos. Respeite a etapa solicitada. As versões até a 0.6.0 foram aprovadas e publicadas. A 0.7.0 está em avaliação local. Aguarde aprovação para publicar e iniciar Personalização avançada na 0.8.0. Preserve o trabalho existente.
+Leia README.md, docs/PROGRESS.md, docs/BACKLOG.md e os requisitos da etapa. Inspecione diretório, estado do Git e ferramentas antes de alterar arquivos. Respeite a etapa solicitada. As versões até a 0.7.0 foram aprovadas e publicadas. A 0.8.0 está em avaliação local. Aguarde aprovação para publicar e iniciar Desempenho e acabamento na 0.9.0. Preserve o trabalho existente.
 
 ## Desenvolvimento
 
@@ -10,7 +10,7 @@ Leia README.md, docs/PROGRESS.md, docs/BACKLOG.md e os requisitos da etapa. Insp
 - Identificadores em inglês, interface em pt-BR e en-US nos dicionários. Evite comentários redundantes, classes vazias, controles sem ação e dados fictícios.
 - Use I/O assíncrono, cancelamento, eventos e descarte de recursos. Evite bloquear o Dispatcher. Não introduza rede obrigatória, telemetria ou privilégios administrativos.
 - Verifique necessidade, manutenção, licença e compatibilidade antes de adicionar dependências. Mantenha locks e avisos de terceiros. Nunca adicione dados pessoais, binários de build, segredos, histórico de uso ou cache ao Git.
-- Preserve o Explorer, arquivos do Windows, atalhos essenciais e configurações sensíveis. Mantenha a barra original visível por padrão e a inicialização automática opcional. Teste o auxiliar independente com a bancada RecoveryLab. Não encerre o Explorer. A edição portátil precisa dos dois executáveis.
+- Preserve o Explorer, arquivos do Windows, atalhos essenciais e configurações sensíveis. Mantenha a barra original visível por padrão e a inicialização automática opcional. Teste o auxiliar independente com a bancada RecoveryLab. Não encerre o Explorer. A edição portátil precisa dos três executáveis.
 - Trabalhe em mudanças pequenas. Compile após mudanças importantes, execute os testes do README, corrija falhas antes de avançar e verifique comportamentos reais. Testes usam diretórios temporários. Registre lacunas de teste e evite alegações de desempenho sem medição.
 - Atualize README, CHANGELOG, docs/PROGRESS e decisões arquiteturais em cada etapa relevante. Solicite decisões apenas para bloqueios reais ou mudanças significativas de escopo, segurança ou arquitetura.
 

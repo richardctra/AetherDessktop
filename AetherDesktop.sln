@@ -21,6 +21,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AetherDesktop.Windows", "sr
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AetherDesktop.Recovery", "src\AetherDesktop.Recovery\AetherDesktop.Recovery.csproj", "{C0223E18-96D2-4B3A-910C-E53C3B7EDAA4}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AetherDesktop.Wallpaper", "src\AetherDesktop.Wallpaper\AetherDesktop.Wallpaper.csproj", "{B5118727-FC88-496C-9C78-4BB8D0B3D987}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -115,6 +117,18 @@ Global
 		{C0223E18-96D2-4B3A-910C-E53C3B7EDAA4}.Release|x64.Build.0 = Release|Any CPU
 		{C0223E18-96D2-4B3A-910C-E53C3B7EDAA4}.Release|x86.ActiveCfg = Release|Any CPU
 		{C0223E18-96D2-4B3A-910C-E53C3B7EDAA4}.Release|x86.Build.0 = Release|Any CPU
+		{B5118727-FC88-496C-9C78-4BB8D0B3D987}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B5118727-FC88-496C-9C78-4BB8D0B3D987}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B5118727-FC88-496C-9C78-4BB8D0B3D987}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{B5118727-FC88-496C-9C78-4BB8D0B3D987}.Debug|x64.Build.0 = Debug|Any CPU
+		{B5118727-FC88-496C-9C78-4BB8D0B3D987}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{B5118727-FC88-496C-9C78-4BB8D0B3D987}.Debug|x86.Build.0 = Debug|Any CPU
+		{B5118727-FC88-496C-9C78-4BB8D0B3D987}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B5118727-FC88-496C-9C78-4BB8D0B3D987}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B5118727-FC88-496C-9C78-4BB8D0B3D987}.Release|x64.ActiveCfg = Release|Any CPU
+		{B5118727-FC88-496C-9C78-4BB8D0B3D987}.Release|x64.Build.0 = Release|Any CPU
+		{B5118727-FC88-496C-9C78-4BB8D0B3D987}.Release|x86.ActiveCfg = Release|Any CPU
+		{B5118727-FC88-496C-9C78-4BB8D0B3D987}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -127,5 +141,6 @@ Global
 		{A3729304-FEEC-44E8-A645-BD0F9D2BD44F} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{F92BE47D-D7CB-4090-8004-90A4D0AE87C4} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{C0223E18-96D2-4B3A-910C-E53C3B7EDAA4} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{B5118727-FC88-496C-9C78-4BB8D0B3D987} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 	EndGlobalSection
 EndGlobal

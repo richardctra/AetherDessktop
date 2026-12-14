@@ -1,3 +1,4 @@
+using AetherDesktop.Windows.Personalization;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
@@ -28,10 +29,12 @@ public partial class DockWindow : Window
         SourceInitialized += (_, _) => InitializeInteraction();
         SizeChanged += (_, _) => Position();
         Loaded += (_, _) => Position();
+        Displays.Changed += StyleChanged;
         SystemParameters.StaticPropertyChanged += WorkAreaChanged;
         model.PropertyChanged += ModelChanged;
         Closed += (_, _) =>
         {
+            Displays.Changed -= StyleChanged;
             SystemParameters.StaticPropertyChanged -= WorkAreaChanged;
             model.PropertyChanged -= ModelChanged;
         };
@@ -65,12 +68,24 @@ public partial class DockWindow : Window
         if (e.PropertyName == nameof(SystemParameters.WorkArea)) Dispatcher.InvokeAsync(Position);
     }
 
+    private void StyleChanged()
+    {
+        var style = Displays.Style;
+        double scale = style.IconSize / 34d;
+        Panel.LayoutTransform = new System.Windows.Media.ScaleTransform(scale, scale);
+        Panel.CornerRadius = new CornerRadius(style.Radius);
+        Inner.CornerRadius = GlassLayer.CornerRadius = new CornerRadius(Math.Max(0, style.Radius - 1));
+        ClosePreview();
+        Position();
+        AnimateTiles();
+    }
+
     private void Position()
     {
-        Rect area = SystemParameters.WorkArea;
-        Strip.MaxWidth = Math.Max(80, area.Width - 280);
-        Left = Math.Round(area.Left + (area.Width - ActualWidth) / 2);
-        Top = Math.Round(area.Bottom - ActualHeight - 4);
+        var style = Displays.Style;
+        var area = Displays.For(style.Dock).Work;
+        Strip.MaxWidth = Math.Max(80, area.Width * 34 / style.IconSize - 280);
+        Displays.Position(this, style.Dock, ActualWidth, ActualHeight, 4);
     }
 
     private void Scroll(object sender, MouseWheelEventArgs e)

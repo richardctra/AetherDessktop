@@ -1,3 +1,4 @@
+using AetherDesktop.Windows.Personalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -40,13 +41,13 @@ public partial class SearchWindow : Window
     {
         if (executing || exiting) return;
         if (IsVisible) { Hide(); return; }
-        var area = SystemParameters.WorkArea;
+        var area = Displays.For(Displays.Style.Search).Work;
         Width = Math.Min(680, area.Width - 24);
         Height = Math.Min(440, area.Height - 24);
-        Left = area.Left + (area.Width - Width) / 2;
-        Top = area.Top + (area.Height - Height) * .35;
+        Displays.Position(this, Displays.Style.Search, Width, Height, 8);
         model.Reset();
         Show();
+        Displays.Position(this, Displays.Style.Search, Width, Height, 8);
         Activate();
         Dispatcher.InvokeAsync(() => Keyboard.Focus(Input), DispatcherPriority.Input);
     }

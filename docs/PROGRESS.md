@@ -1,6 +1,17 @@
-# Progresso · AetherDesktop 0.7.0
+# Progresso · AetherDesktop 0.8.0
 
-**13/12/2026 · Integração e recuperação em avaliação local.** Branch feature/recovery-0.7.0, base 00b12b2. Aguardar aprovação antes da publicação e do início da Personalização avançada na 0.8.0.
+**13/12/2026 · Personalização avançada em avaliação local.** Branch feature/personalization-0.8.0, base fa98c20. Aguardar aprovação para publicar e iniciar Desempenho e acabamento na 0.9.0.
+
+## Estado da 0.8.0
+
+- Preferências com 17 seções, diagnósticos do processo, perfis locais e ativação temporária por executável. Temas, posições, tamanhos, movimento, imagens personalizadas, atalhos e fundos configuráveis.
+- AetherDesktop.Wallpaper.exe é o terceiro executável do pacote. As três cenas foram exercitadas em prévia isolada. A integração opcional atrás dos ícones do Explorer e a troca de monitores físicos com DPI misto precisam de validação.
+- Compilação Release sem avisos e 125 testes aprovados. A barra do Windows permaneceu visível e os arquivos JSON mantiveram os hashes. A amostra de CPU e memória excedeu as metas. Consulte [os resultados](TESTING.md) e [as pendências](BACKLOG.md).
+- Na 0.9.0, medir CPU e memória por processo por períodos mais longos, revisar timers e alocações, implementar o modo de jogo completo e validar acessibilidade. Preservar os três executáveis no pacote.
+
+## Publicação da 0.7.0
+
+Foram conferidos os 158 arquivos, repetidos os 114 testes e validados cinco cenários de recuperação isolados. Commit [fa98c20](https://github.com/richardctra/AetherDessktop/commit/fa98c20064f21ab61d4ef821a86e218242a1f306) na branch feature/recovery-0.7.0, `feat: add independent taskbar recovery, safe mode and optional startup`. A main avançou diretamente. A publicação atômica da main e da tag v0.7.0 foi confirmada no remoto.
 
 ## Estado da 0.7.0
 

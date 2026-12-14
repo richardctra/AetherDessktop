@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using AetherDesktop.Windows.Personalization;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
@@ -19,7 +20,14 @@ public sealed class TopAppBar : IDisposable
         this.window = window;
         source = HwndSource.FromHwnd(new WindowInteropHelper(window).EnsureHandle());
         source.AddHook(Receive);
+        Displays.BarChanged += StyleChanged;
         DesktopWindows.ConfigureDock(source.Handle);
+    }
+
+    private void StyleChanged()
+    {
+        Release();
+        Arrange();
     }
 
     public void SetVisible(bool value)
@@ -36,27 +44,43 @@ public sealed class TopAppBar : IDisposable
     private void Arrange()
     {
         if (!active) return;
+        var style = Displays.Style;
+        var screen = Displays.For(style.Bar);
+        window.Height = style.BarHeight;
+        if (style.BarWidth != 100 || style.Bar.Y is not (0 or 100))
+        {
+            Release();
+            window.Width = Math.Round(screen.Work.Width * style.BarWidth / 100);
+            Displays.Position(window, style.Bar, window.Width, window.Height);
+            window.Topmost = true;
+            if (!window.IsVisible) window.Show();
+            return;
+        }
+        bool bottom = style.Bar.Y == 100;
         var data = new AppBarData { Size = Marshal.SizeOf<AppBarData>(), Window = source.Handle,
-            Callback = Callback, Edge = 1 };
+            Callback = Callback, Edge = bottom ? 3 : 1 };
         if (!registered) registered = SHAppBarMessage(0, ref data) != 0;
-        var dpi = VisualTreeHelper.GetDpi(window);
-        var pixels = (int)Math.Round(window.Height * dpi.DpiScaleY);
-        data.Right = GetSystemMetrics(0);
-        data.Bottom = pixels;
+        var scale = screen.Scale;
+        var pixels = (int)Math.Round(window.Height * scale);
+        data.Left = (int)screen.Pixels.Left;
+        data.Right = (int)screen.Pixels.Right;
+        data.Top = bottom ? (int)screen.Pixels.Bottom - pixels : (int)screen.Pixels.Top;
+        data.Bottom = data.Top + pixels;
         if (registered && SHAppBarMessage(2, ref data) != 0)
         {
-            data.Bottom = data.Top + pixels;
+            if (bottom) data.Top = data.Bottom - pixels;
+            else data.Bottom = data.Top + pixels;
             SHAppBarMessage(3, ref data);
-            window.Left = data.Left / dpi.DpiScaleX;
-            window.Top = data.Top / dpi.DpiScaleY;
-            window.Width = (data.Right - data.Left) / dpi.DpiScaleX;
+            window.Left = data.Left / scale;
+            window.Top = data.Top / scale;
+            window.Width = (data.Right - data.Left) / scale;
         }
         else
         {
             Release();
-            window.Left = SystemParameters.WorkArea.Left;
-            window.Top = SystemParameters.WorkArea.Top;
-            window.Width = SystemParameters.WorkArea.Width;
+            window.Left = screen.Work.Left;
+            window.Top = screen.Work.Top;
+            window.Width = screen.Work.Width;
         }
         window.Topmost = registered;
         if (!fullscreen && !window.IsVisible) window.Show();
@@ -94,6 +118,7 @@ public sealed class TopAppBar : IDisposable
     {
         active = false;
         Release();
+        Displays.BarChanged -= StyleChanged;
         source.RemoveHook(Receive);
     }
 
