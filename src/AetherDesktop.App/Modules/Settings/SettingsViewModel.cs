@@ -35,17 +35,36 @@ public sealed partial class SettingsViewModel(ISettingsStore store, ThemeManager
     public string Version => $"v{typeof(SettingsViewModel).Assembly.GetName().Version!.ToString(3)}";
     public IReadOnlyList<string> Colors => DesktopSettings.Palette;
     public string Accent { get => current.Accent; set { if (value != null) Update(current with { Accent = value }); } }
+    public bool AutoGame { get => current.AutoGame; set => Update(current with { AutoGame = value }); }
+    public bool Economy { get => current.Economy; set => Update(current with { Economy = value }); }
+
+    private DesktopSettings? preview;
+    private bool gaming;
+    public void SetGaming(bool active)
+    {
+        gaming = active;
+        RefreshTheme();
+    }
+
+    private void RefreshTheme()
+    {
+        var visual = preview == null ? current : current with
+            { Theme = preview.Theme, Accent = preview.Accent, Opacity = preview.Opacity };
+        theme.Apply(gaming ? visual with { Opacity = 95 } : visual);
+    }
+
     public Shortcut DockShortcut { get => current.DockShortcut; set => Update(current with { DockShortcut = value }); }
     public Shortcut EmergencyShortcut { get => current.EmergencyShortcut; set => Update(current with { EmergencyShortcut = value }); }
     public Shortcut CenterShortcut { get => current.CenterShortcut; set => Update(current with { CenterShortcut = value }); }
     public void ApplyTheme(string mode, string accentColor, int glass, bool temporary)
     {
         var next = current with { Theme = mode, Accent = accentColor, Opacity = glass };
-        if (temporary) theme.Apply(next);
-        else { Update(next); theme.Apply(current); }
+        preview = temporary ? next : null;
+        if (!temporary) Update(next);
+        RefreshTheme();
     }
 
-    public void EndPreview() => theme.Apply(current);
+    public void EndPreview() { preview = null; RefreshTheme(); }
 
     public int Opacity { get => current.Opacity; set => Update(current with { Opacity = value }); }
     public bool IsDark { get => current.Theme == "Dark"; set { if (value) Update(current with { Theme = "Dark" }); } }
@@ -87,9 +106,16 @@ public sealed partial class SettingsViewModel(ISettingsStore store, ThemeManager
     {
         if (current == next || !CanEdit) return;
         next.Validate();
+        var prior = current;
         current = next;
-        theme.Apply(current);
-        RefreshClock();
+        if (prior.Theme != next.Theme || prior.Language != next.Language ||
+            prior.Opacity != next.Opacity || prior.Accent != next.Accent)
+        {
+            RefreshTheme();
+            RefreshClock();
+        }
+        if (prior.AutoGame != next.AutoGame) OnPropertyChanged(nameof(AutoGame));
+        if (prior.Economy != next.Economy) OnPropertyChanged(nameof(Economy));
         Recovered = false;
         foreach (var property in new[] { nameof(IsDark), nameof(IsLight), nameof(IsEnglish),
                      nameof(IsPortuguese), nameof(Opacity), nameof(Accent) })

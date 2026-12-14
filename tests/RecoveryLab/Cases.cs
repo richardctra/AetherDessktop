@@ -24,6 +24,7 @@ internal static class Cases
             return form;
         }
 
+        using var armed = new EventWaitHandle(false, EventResetMode.ManualReset, @"Local\AetherLab-" + key);
         using var secondary = Make(1);
         foreach (var scenario in new[] { "normal", "exit", "stall", "hotkey", "restart" })
         {
@@ -43,7 +44,7 @@ internal static class Cases
                     !ExplorerTaskbar.IsWindowVisible(secondary.Handle))
                 {
                     sawHidden = true;
-                    if (scenario == "restart" && timer.ElapsedMilliseconds > 1700)
+                    if (scenario == "restart" && armed.WaitOne(0))
                     {
                         initial.Close();
                         replacement = Make(0);
@@ -56,7 +57,7 @@ internal static class Cases
                 ExplorerTaskbar.IsWindowVisible((replacement ?? initial).Handle);
             bool success = sawHidden && parent.HasExited && visible && parent.ExitCode == (scenario == "exit" ? 11 : 0)
                 && (scenario != "restart" || replacement != null);
-            Console.WriteLine($"{scenario} hidden={sawHidden} restored={visible} passed={success}");
+            Console.WriteLine($"{scenario} hidden={sawHidden} restored={visible} exit={(parent.HasExited ? parent.ExitCode : -1)} replaced={replacement != null} passed={success}");
             replacement?.Dispose();
             if (!success) return 1;
             Thread.Sleep(300);
@@ -71,6 +72,12 @@ internal static class Cases
         client.Lost += _ => stopped.Set();
         if (client.ConnectAsync(RecoveryPolicy.DefaultKey).GetAwaiter().GetResult() != Reply.Ok) return 2;
         if (!client.ArmAsync().GetAwaiter().GetResult()) return 3;
+        if (test == "restart")
+        {
+            // Only replace the test window after both processes agreed that the lease is active.
+            using var armed = EventWaitHandle.OpenExisting(@"Local\AetherLab-" + Environment.GetEnvironmentVariable("AETHER_LAB_TOKEN"));
+            armed.Set();
+        }
         if (test == "exit") Environment.Exit(11);
         if (test == "normal")
         {

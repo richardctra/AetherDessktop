@@ -69,7 +69,7 @@ public class WindowTests
         }) { IsBackground = true };
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
-        await completion.Task.WaitAsync(TimeSpan.FromSeconds(70), TestContext.Current.CancellationToken);
+        await completion.Task.WaitAsync(TimeSpan.FromSeconds(240), TestContext.Current.CancellationToken);
     }
 
     private static async Task ExerciseWindow(Application app)
@@ -142,6 +142,9 @@ public class WindowTests
             dock.Opacity = 0;
             dock.Show();
             await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            if (Environment.GetEnvironmentVariable("AETHER_TEST_IDLE") == "1" &&
+                Environment.GetEnvironmentVariable("AETHER_PREVIEWS") is { } folder)
+                await MeasureIdleAsync(window, studio, folder);
             Assert.Equal("Aparência", window.FindResource("Appearance"));
             Assert.True(model.IsDark);
             Assert.Equal(55, model.Opacity);
@@ -179,6 +182,10 @@ public class WindowTests
             Assert.True(dock.IsVisible);
             model.IsEnglish = true;
             Render(dock, "dock");
+            Assert.NotNull(dock.FindName("TrayButton"));
+            Assert.True(Math.Abs(dock.Top + dock.ActualHeight - SystemParameters.WorkArea.Bottom) <= 1);
+            if (Environment.GetEnvironmentVariable("AETHER_TEST_TRAY") == "1")
+                { model.IsPortuguese = true; await ExerciseTray(); model.IsEnglish = true; }
             dockModel.Visible = false;
             Assert.False(dock.IsVisible);
             dockModel.Visible = true;
@@ -660,6 +667,23 @@ public class WindowTests
         Assert.Equal(4, studio.Profiles.Length);
         Assert.NotEmpty(studio.Screens);
         var original = studio.Capture("Trabalho");
+        int workers = studio.Widgets.ActiveCount;
+        studio.ManualGame = true;
+        Assert.True(studio.GameActive && studio.Paused);
+        Assert.False(studio.Dock.Previews);
+        Assert.False(studio.Widgets.Presented);
+        Assert.Equal(0, studio.Widgets.ActiveCount);
+        Assert.Equal(0, Displays.Style.Motion);
+        studio.Settings.AutoGame = true;
+        studio.Dock.AnyFullscreen = true;
+        studio.ManualGame = false;
+        Assert.True(studio.GameActive);
+        studio.Dock.AnyFullscreen = false;
+        Assert.False(studio.GameActive);
+        Assert.Equal(workers, studio.Widgets.ActiveCount);
+        Assert.Equal(original.Visual.Motion, Displays.Style.Motion);
+        Assert.Equal(original.Dock.Previews, studio.Dock.Previews);
+        studio.Settings.AutoGame = false;
         Assert.True(studio.Add(original));
         Assert.False(studio.Add(original));
         await studio.ApplyAsync("@2");
@@ -800,6 +824,58 @@ public class WindowTests
         bar.Hide();
     }
 
+    private static async Task MeasureIdleAsync(Window window, StudioViewModel studio, string folder)
+    {
+        var token = TestContext.Current.CancellationToken;
+        using var process = System.Diagnostics.Process.GetCurrentProcess();
+        var report = new List<string>();
+        window.WindowState = WindowState.Minimized;
+        foreach (bool game in new[] { false, true })
+        {
+            studio.ManualGame = game;
+            await Task.Delay(3000, token);
+            process.Refresh();
+            var initial = process.TotalProcessorTime;
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            await Task.Delay(15000, token);
+            process.Refresh();
+            var cpu = 100 * (process.TotalProcessorTime - initial).TotalSeconds /
+                (watch.Elapsed.TotalSeconds * Environment.ProcessorCount);
+            report.Add($"Game={game} CPU={cpu:F3}% WS={process.WorkingSet64 / 1048576d:F2} MiB Widgets={studio.Widgets.ActiveCount}");
+        }
+        studio.ManualGame = false;
+        window.WindowState = WindowState.Normal;
+        await File.WriteAllLinesAsync(Path.Combine(folder, "idle.txt"), report, token);
+    }
+
+    private static async Task ExerciseTray()
+    {
+        var content = new TrayPanel();
+        var host = new Window { Content = content, Width = 350, SizeToContent = SizeToContent.Height,
+            WindowStartupLocation = WindowStartupLocation.Manual, Left = -20000, Top = -20000, ShowActivated = false,
+            ShowInTaskbar = false, WindowStyle = WindowStyle.None, AllowsTransparency = true, Background = Brushes.Transparent };
+        try
+        {
+            host.Show();
+            await content.LoadAsync();
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            var list = (ItemsControl)content.FindName("Entries");
+            var entries = list.Items.Cast<TrayIcon>().ToArray();
+            Assert.All(entries, entry => Assert.False(string.IsNullOrWhiteSpace(entry.Label)));
+            if (entries.Length > 0)
+                Assert.False(await NotificationArea.OpenAsync(entries[0] with { Label = "" }, false));
+            if (Environment.GetEnvironmentVariable("AETHER_PREVIEWS") is { } folder)
+            {
+                File.WriteAllText(Path.Combine(folder, "tray-status.txt"), $"{entries.Length} icons, {entries.Count(x => x.Icon != null)} bitmaps");
+                Render(host, "tray");
+            }
+            content.Clear();
+            Assert.Empty(list.Items);
+            if (Environment.GetEnvironmentVariable("AETHER_TEST_TRAY_ACTIONS") == "1") await TrayProbe.RunAsync(host);
+        }
+        finally { host.Close(); }
+    }
+
     private static async Task CheckAnimationAsync(StudioPane pane)
     {
         var preview = (AetherDesktop.Scenery.SceneView)pane.FindName("PreviewScene");
@@ -829,7 +905,7 @@ public class WindowTests
         var layout = (FrameworkElement)window.Content;
         var bitmap = new RenderTargetBitmap((int)window.ActualWidth, (int)window.ActualHeight, 96, 96, PixelFormats.Pbgra32);
         bitmap.Render(layout);
-        Assert.True(bitmap.PixelWidth >= (window is ControlCenterWindow ? 420 : window is DockWindow ? 250 : window is SearchWindow ? 600 : 760));
+        Assert.True(bitmap.PixelWidth >= (window.Content is TrayPanel ? 265 : window is ControlCenterWindow ? 420 : window is DockWindow ? 250 : window is SearchWindow ? 600 : 760));
         if (Environment.GetEnvironmentVariable("AETHER_PREVIEWS") is not { } folder) return;
         var encoder = new PngBitmapEncoder();
         encoder.Frames.Add(BitmapFrame.Create(bitmap));

@@ -45,3 +45,7 @@ O auxiliar AetherDesktop.Recovery.exe é distribuído com o runtime .NET 10 para
 ## Personalização avançada · 0.8.0
 
 O auxiliar AetherDesktop.Wallpaper.exe inclui o runtime de área de trabalho .NET 10 x64. Aplicam-se os avisos e licenças de docs/licenses. As três paisagens são desenhadas por código próprio em WPF. Esta etapa não adicionou pacotes ou imagens de terceiros.
+
+## Bandeja e modo gamer · 0.9.0
+
+A integração usa a acessibilidade do Windows e as bibliotecas existentes do .NET Desktop. Os ícones de programas são lidos localmente durante o uso. Nenhum pacote ou conjunto de ícones adicional foi incorporado à distribuição.

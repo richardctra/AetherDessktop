@@ -212,3 +212,34 @@ No Windows 10 Home 22H2 x64, com preferências minimizadas, fundo animado deslig
 2. Conectar uma segunda tela à esquerda a 150%. Mover cada componente, maximizar uma janela, desconectar e reconectar a tela. Verificar a posição, a escala e a área reservada.
 3. Aplicar cada cena à tela escolhida, testar seleção e abertura dos ícones da área de trabalho, pausa, retomada e saída. Verificar que o fundo original continua configurado e que o auxiliar termina.
 4. Conferir o atalho físico do dock, o tratamento de conflito e a navegação pelo teclado nas duas traduções.
+
+## Dock e desempenho · 0.9.0 · 13/12/2026
+
+Foram aprovados 134 testes na compilação Release. Os testes de modo gamer cobrem as oito combinações de acionamento manual, automático e tela cheia, a preservação do estado visual, a suspensão de widgets e a restauração. Há um caso para a política de amostragem econômica e verificações na janela WPF. A suíte valida o alinhamento do dock com a base útil. O registro simultâneo de outra AppBar foi deixado de fora para preservar a instância já em uso.
+
+### Painel Em segundo plano
+
+Defina `AETHER_TEST_TRAY=1` para conferir a leitura e verificar que um nome desatualizado impede a ação. Na máquina de teste o Shell expôs 13 itens. Dois tinham imagens de executáveis correspondentes e o restante usou símbolos ou iniciais. A captura em AETHER_PREVIEWS é privada. Não a inclua na publicação do código.
+
+Com `AETHER_TEST_TRAY_ACTIONS=1` também ativo, a suíte cria um ícone temporário com nome aleatório, verifica os eventos de clique e menu recebidos na própria janela de teste e remove o ícone em finally. Ambos chegaram no Windows 10 desta sessão. Conferir manualmente os comportamentos de aplicativos de terceiros, navegação por teclado, uso do Narrador, cliques com o dock auto-oculto e variação de DPI.
+
+### Medição da bancada
+
+Ative `AETHER_TEST_IDLE=1` e defina `AETHER_PREVIEWS` para uma pasta temporária existente. A integração minimiza as preferências, estabiliza por três segundos e calcula a variação de tempo de processador normalizada pelos processadores lógicos em duas janelas de 15 segundos. Grava o resultado em idle.txt.
+
+| Condição | Widgets ativos | CPU | Memória residente |
+| --- | ---: | ---: | ---: |
+| Leitura econômica | 8 | 1,784% | 180,57 MiB |
+| Modo gamer | 0 | 0,052% | 183,12 MiB |
+
+O processo medido inclui o executor de testes e usa janelas isoladas, dock invisível e catálogo de teste. A 0.8.0 continuou aberta à parte. A meta de CPU de 1% foi excedida com os widgets e a de 150 MB foi excedida nas duas amostras. Repetir com os executáveis portáteis sozinhos, incluir auxiliares e medir tempo de abertura, tempo de quadro e uso prolongado.
+
+### Recuperação da sessão
+
+A primeira tentativa com a 0.8.0 em execução encontrou um conflito no registro do atalho de emergência. A suíte foi repetida em isolamento. Em verificação posterior, não havia auxiliar detectável e a barra do Windows estava oculta. O comando de recuperação da 0.8.0 devolveu visibilidade à barra. O teste da 0.9.0 com registro de emergência, mudança do atalho e inicialização em pasta temporária passou em seguida. O Explorer e os aplicativos existentes não foram encerrados. Os hashes dos JSON locais foram preservados.
+
+### Bancada de recuperação e portátil
+
+A simulação inicial de troca da janela primária indicou falha apesar de as duas janelas estarem visíveis no final. O teste media 1,7 s desde a criação do processo e podia trocar a janela durante a confirmação da proteção. O RecoveryLab passou a aguardar um sinal explícito do processo de teste. A nova execução passou nas cinco situações, inclusive na troca da janela com proteção confirmada. Essa sincronização se aplica apenas às janelas de teste.
+
+A segunda instância da 0.9.0 portátil saiu com código zero e a 0.8.0 aberta seguiu ativa. O auxiliar de paisagens da 0.9.0 aceitou as três cenas, velocidade, pausa e retomada, e encerrou ao fechar o canal. A barra do Windows permaneceu visível nesses testes.

@@ -48,6 +48,7 @@ public sealed partial class MenuBarViewModel(IWidgetStore store, SettingsViewMod
         CanEdit = result.State != LoadState.ReadOnly;
         Recovered = result.State is LoadState.Reset or LoadState.Recovered;
         foreach (var item in result.Layout.Items) Items.Add(new(item, this));
+        economy = settings.Economy;
         settings.PropertyChanged += SettingsChanged;
         ready = true;
         Refresh();
@@ -56,6 +57,7 @@ public sealed partial class MenuBarViewModel(IWidgetStore store, SettingsViewMod
 
     private void SettingsChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(settings.Economy)) economy = settings.Economy;
         if (e.PropertyName == nameof(settings.IsEnglish)) Refresh();
     }
 
@@ -108,6 +110,17 @@ public sealed partial class MenuBarViewModel(IWidgetStore store, SettingsViewMod
         }
     }
 
+    private volatile bool economy;
+    private bool gaming;
+    public bool Presented => Visible && !gaming;
+    public void SetGaming(bool value)
+    {
+        if (gaming == value) return;
+        gaming = value;
+        OnPropertyChanged(nameof(Presented));
+        if (ready) Refresh();
+    }
+
     private bool centerOpen;
 
     public void SetCenterOpen(bool open)
@@ -120,7 +133,7 @@ public sealed partial class MenuBarViewModel(IWidgetStore store, SettingsViewMod
     {
         foreach (var item in Items)
         {
-            var required = Visible && item.Enabled || centerOpen && item.IsMedia;
+            var required = Presented && item.Enabled || centerOpen && item.IsMedia;
             if (required && !running.ContainsKey(item.Kind))
             {
                 var source = new CancellationTokenSource();
@@ -203,7 +216,7 @@ public sealed partial class MenuBarViewModel(IWidgetStore store, SettingsViewMod
                         WidgetKind.Clock => DateTime.Now,
                         _ => null
                     });
-                    await Task.Delay(WidgetSchedule.Delay(item.Kind, DateTime.Now), token);
+                    await Task.Delay(WidgetSchedule.Delay(item.Kind, DateTime.Now, economy), token);
                 }
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }

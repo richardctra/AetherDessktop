@@ -188,6 +188,8 @@ public partial class SettingsWindow : Window
         Closed += (_, _) => clock.Stop();
         StateChanged += (_, _) =>
         {
+            if (WindowState == WindowState.Minimized) clock.Stop();
+            else if (!clock.IsEnabled) ScheduleMinute();
             var maximized = WindowState == WindowState.Maximized;
             Layout.Margin = new Thickness(maximized ? 8 : 0);
             MaxButton.Content = maximized ? "\uE923" : "\uE922";

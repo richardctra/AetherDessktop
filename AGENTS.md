@@ -2,7 +2,7 @@
 
 ## Começar uma sessão
 
-Leia README.md, docs/PROGRESS.md, docs/BACKLOG.md e os requisitos da etapa. Inspecione diretório, estado do Git e ferramentas antes de alterar arquivos. Respeite a etapa solicitada. As versões até a 0.7.0 foram aprovadas e publicadas. A 0.8.0 está em avaliação local. Aguarde aprovação para publicar e iniciar Desempenho e acabamento na 0.9.0. Preserve o trabalho existente.
+Leia README.md, docs/PROGRESS.md, docs/BACKLOG.md e os requisitos da etapa. Inspecione diretório, estado do Git e ferramentas antes de alterar arquivos. Respeite a etapa solicitada. As versões até a 0.7.0 foram aprovadas e publicadas. As etapas 0.8.0 e 0.9.0 estão locais na branch feature/performance-0.9.0. O titular autorizou avançar para 0.9.0 sem aprovação intermediária. Confirme o estado de publicação no Git antes do próximo envio. Aguarde aprovação antes de iniciar a 1.0.0. Preserve o trabalho existente.
 
 ## Desenvolvimento
 

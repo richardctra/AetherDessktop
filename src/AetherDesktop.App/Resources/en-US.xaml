@@ -359,4 +359,18 @@
   <sys:String x:Key="PNoBar">The menu bar is off. Turn it on in Menu bar to show widgets.</sys:String>
   <sys:String x:Key="PIntroTitle">Your workspace</sys:String>
   <sys:String x:Key="PVideoNote">The animation runs in a separate process. Stop it to return to the Windows background.</sys:String>
+  <sys:String x:Key="TrayTitle">Background apps</sys:String>
+  <sys:String x:Key="TClose">Close panel</sys:String>
+  <sys:String x:Key="TRefresh">Refresh icons</sys:String>
+  <sys:String x:Key="TSettings">Windows taskbar settings</sys:String>
+  <sys:String x:Key="TLoading">Reading the notification area…</sys:String>
+  <sys:String x:Key="TEmpty">No icons available. Check the Windows notification area.</sys:String>
+  <sys:String x:Key="TChanged">The icon changed or does not support this action. Refresh the list.</sys:String>
+  <sys:String x:Key="GameTitle">Game mode</sys:String>
+  <sys:String x:Key="GameOff">Off</sys:String>
+  <sys:String x:Key="GameOn">On</sys:String>
+  <sys:String x:Key="GameHint">Pauses the animated wallpaper, menu bar and widgets. Disables dock previews and effects, and hides the dock in full screen. Your settings return on exit.</sys:String>
+  <sys:String x:Key="GameManual">Turn on for this session</sys:String>
+  <sys:String x:Key="GameAuto">Turn on automatically in full screen</sys:String>
+  <sys:String x:Key="GameSave">Save resources by sampling less often</sys:String>
 </ResourceDictionary>

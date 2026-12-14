@@ -30,8 +30,8 @@ public partial class DockWindow
         launchpadActive = active;
         UpdateVisibility();
     }
-    private bool Suppressed => launchpadActive || !model.Visible || model.HideFullscreen && model.Fullscreen;
-    private bool Busy => IsMouseOver || dragging || IsMouseCaptured || preview != null || menuOpen != null;
+    private bool Suppressed => launchpadActive || !model.Visible || model.Gaming && model.AnyFullscreen || model.HideFullscreen && model.Fullscreen;
+    private bool Busy => Tray.IsOpen || IsMouseOver || dragging || IsMouseCaptured || preview != null || menuOpen != null;
 
     private void InitializeInteraction()
     {
@@ -73,7 +73,7 @@ public partial class DockWindow
     private bool CursorNearEdge()
     {
         if (!DesktopState.TryCursor(out int x, out int y)) return false;
-        var screen = Displays.For(Displays.Style.Dock);
+        var screen = dockScreen ??= Displays.For(Displays.Style.Dock);
         var px = x / screen.Scale;
         var py = y / screen.Scale;
         return DockBehavior.NearEdge(px, py, Left, ActualWidth, screen.Work.Bottom, screen.Pixels.Bottom / screen.Scale)
@@ -83,6 +83,7 @@ public partial class DockWindow
     private void StopInteraction()
     {
         closing = true;
+        Tray.IsOpen = false;
         model.SnapshotChanged -= UpdatePreview;
         dwell.Stop();
         dismiss.Stop();
@@ -99,6 +100,7 @@ public partial class DockWindow
         hideDelay.Stop();
         if (Suppressed)
         {
+            Tray.IsOpen = false;
             ClosePreview();
             hideDelay.Stop();
             edge.Stop();
@@ -134,7 +136,7 @@ public partial class DockWindow
 
     private void EnterTile(object sender, MouseEventArgs args)
     {
-        if (dragging || menuOpen != null || sender is not Button { DataContext: DockTile tile } button) return;
+        if (dragging || Tray.IsOpen || menuOpen != null || sender is not Button { DataContext: DockTile tile } button) return;
         if (previewTile != tile) ClosePreview();
         dismiss.Stop();
         hovered = button;

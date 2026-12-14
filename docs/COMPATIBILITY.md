@@ -91,3 +91,9 @@ A bancada confirmou a recuperação entre processos em duas janelas descartávei
 O pacote x64 inclui AetherDesktop.exe, AetherDesktop.Recovery.exe e AetherDesktop.Wallpaper.exe na mesma pasta. As paisagens são opcionais. A seleção do monitor foi exercitada em uma tela de 1920 × 1080 a 100%. Ainda é necessário validar monitores físicos adicionais com DPI diferente, origem negativa, troca da tela principal e reconexão.
 
 A prévia e a troca de cenas foram testadas isoladamente. A camada de fundo depende de uma convenção interna do Explorer e pode ficar indisponível em outras versões ou configurações do Windows. Consulte a [decisão de arquitetura](ARCHITECTURE.md). Se o host não estiver disponível, use **Parar**. O modo seguro continua disponível. Processos protegidos podem impedir a ativação automática de um perfil.
+
+## Dock e bandeja · 0.9.0
+
+O painel foi verificado na bandeja do Windows 10 22H2. É possível que outros shells ou versões do Windows usem uma estrutura diferente. Aplicativos com ícones dinâmicos podem mudar de rótulo entre a abertura e o clique. Atualize a lista em caso de falha. Um aplicativo que só responde a um gesto próprio pode exigir o uso da bandeja nativa.
+
+O modo automático detecta cobertura da tela pela janela em primeiro plano. Vídeos e apresentações também podem ativá-lo. A opção vem desligada e o modo manual vale até o encerramento. Ainda falta validar jogos exclusivos, DPI misto e a borda física com a ocultação ativa em bancada dedicada.

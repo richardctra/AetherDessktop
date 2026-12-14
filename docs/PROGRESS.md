@@ -1,6 +1,14 @@
-# Progresso · AetherDesktop 0.8.0
+# Progresso · AetherDesktop 0.9.0
 
-**13/12/2026 · Personalização avançada em avaliação local.** Branch feature/personalization-0.8.0, base fa98c20. Aguardar aprovação para publicar e iniciar Desempenho e acabamento na 0.9.0.
+**13/12/2026 · Desempenho e acabamento em avaliação local.** Branch feature/performance-0.9.0, base fa98c20. O titular autorizou prosseguir para a 0.9.0 sem revisão intermediária após os dois ajustes no dock. A versão 0.8.0 original continua disponível no pacote local separado. A main publicada permanece na v0.7.0. Aguardar aprovação para publicar as alterações em avaliação e iniciar a 1.0.0.
+
+## Estado da 0.9.0
+
+- Dock alinhado ao limite inferior e painel Em segundo plano ao lado do botão de fixar. Foram lidos 13 itens locais. Ações de clique primário e secundário foram confirmadas usando um ícone temporário de teste.
+- Modo gamer manual ou automático, leitura econômica dos sensores, ajustes de memória, economia de trabalho em janelas minimizadas, indicação de foco e atalhos no painel.
+- Compilação Release sem avisos. 134 testes aprovados. A [bancada WPF](TESTING.md) mediu 1,784% de CPU com oito widgets e 0,052% no modo gamer. A meta de memória segue pendente. A 0.8.0 estava aberta durante o teste. Não extrapolar para o portátil isolado.
+- Na sessão preexistente, a barra do Windows estava oculta sem auxiliar detectável. A restauração por comando retornou zero e a visibilidade foi confirmada. A causa inicial não foi determinada. Verificar em sessão descartável a perda do auxiliar e a posição física com ocultação. Não habilitar a ocultação por padrão.
+- Pendências de compatibilidade, teste físico e distribuição em [BACKLOG](BACKLOG.md). Nenhum instalador foi gerado nesta etapa.
 
 ## Estado da 0.8.0
 

@@ -8,8 +8,11 @@ public static class DesktopState
 {
     public static nint Foreground => GetForegroundWindow();
 
-    public static bool FullscreenOnDockScreen()
+    public static bool FullscreenOnDockScreen() => Fullscreen(out _);
+
+    public static bool Fullscreen(out bool any)
     {
+        any = false;
         var hwnd = Foreground;
         if (hwnd == 0 || hwnd == GetShellWindow() || hwnd == GetDesktopWindow()
             || IsIconic(hwnd) || !GetWindowRect(hwnd, out var rect)) return false;
@@ -21,9 +24,17 @@ public static class DesktopState
             return false;
         const long caption = 0x00C00000;
         if ((GetWindowLongPtrW(hwnd, -16).ToInt64() & caption) == caption && IsZoomed(hwnd)) return false;
-        var screen = Displays.For(Displays.Style.Dock).Pixels;
-        return rect.Left <= screen.Left && rect.Top <= screen.Top && rect.Right >= screen.Right
-            && rect.Bottom >= screen.Bottom;
+        var screens = Displays.List();
+        var dock = screens.FirstOrDefault(s => s.Id == Displays.Style.Dock.Display) ?? screens[0];
+        foreach (var display in screens)
+        {
+            var screen = display.Pixels;
+            if (rect.Left > screen.Left || rect.Top > screen.Top || rect.Right < screen.Right ||
+                rect.Bottom < screen.Bottom) continue;
+            any = true;
+            if (display == dock) return true;
+        }
+        return false;
     }
 
     public static bool TryCursor(out int x, out int y)

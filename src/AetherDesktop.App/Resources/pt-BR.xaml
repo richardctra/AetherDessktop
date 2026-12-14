@@ -359,4 +359,18 @@
   <sys:String x:Key="PNoBar">A barra está desligada. Ative-a em Barra superior para exibir os widgets.</sys:String>
   <sys:String x:Key="PIntroTitle">Seu espaço de trabalho</sys:String>
   <sys:String x:Key="PVideoNote">A animação roda em um processo independente. Parar restaura o fundo do Windows.</sys:String>
+  <sys:String x:Key="TrayTitle">Em segundo plano</sys:String>
+  <sys:String x:Key="TClose">Fechar painel</sys:String>
+  <sys:String x:Key="TRefresh">Atualizar ícones</sys:String>
+  <sys:String x:Key="TSettings">Configurar bandeja do Windows</sys:String>
+  <sys:String x:Key="TLoading">Lendo a bandeja do Windows…</sys:String>
+  <sys:String x:Key="TEmpty">Nenhum ícone disponível. Confira a bandeja do Windows.</sys:String>
+  <sys:String x:Key="TChanged">O ícone mudou ou não aceita esta ação. Atualize a lista.</sys:String>
+  <sys:String x:Key="GameTitle">Modo gamer</sys:String>
+  <sys:String x:Key="GameOff">Inativo</sys:String>
+  <sys:String x:Key="GameOn">Ativo</sys:String>
+  <sys:String x:Key="GameHint">Pausa a animação do fundo, a barra e os widgets. Desliga prévias e efeitos do dock e o oculta em tela cheia. Ao sair, seus ajustes voltam.</sys:String>
+  <sys:String x:Key="GameManual">Ativar agora nesta sessão</sys:String>
+  <sys:String x:Key="GameAuto">Ativar automaticamente em tela cheia</sys:String>
+  <sys:String x:Key="GameSave">Economizar recursos com leituras menos frequentes</sys:String>
 </ResourceDictionary>

@@ -1,6 +1,24 @@
-# AetherDesktop · 0.8.0
+# AetherDesktop · 0.9.0
 
 Aplicativo WPF para personalizar a experiência do Windows. Esta versão inclui Central de controle, Launchpad, Aether Search, uma barra superior personalizável, um dock flutuante e preferências. O Explorer continua responsável pela área de trabalho e a barra do Windows fica visível por padrão.
+
+## Dock e aplicativos em segundo plano
+
+Com a posição vertical em **100%**, o dock encosta no limite inferior da área útil. Quando a própria Recuperação oculta a barra original na base, o dock aproveita essa faixa. Para voltar a uma posição flutuante, diminua o valor em **Preferências → Monitores → Dock**.
+
+![Dock com acesso à bandeja à direita](docs/images/dock.png)
+
+Clique na **seta à direita do +** para abrir **Em segundo plano**. O painel lê os itens da bandeja, incluindo os ocultos. Passe o ponteiro para ver o nome completo. O clique solicita a ação padrão do item e o botão direito ou Shift + F10 solicita o menu. Os comandos disponíveis dependem do aplicativo. Esc ou um clique fora fecha o painel. Use a seta circular para atualizar.
+
+A lista inclui aplicativos que expõem ícones ao Windows. Os símbolos podem diferir dos originais. O painel usa imagens locais, símbolos do sistema ou iniciais. O rodapé abre as configurações da barra do Windows. Veja as [limitações](docs/COMPATIBILITY.md).
+
+## Desempenho e modo gamer
+
+Em **Preferências → Desempenho**, ative o modo gamer na sessão ou marque a opção automática. Ela acompanha o aplicativo em primeiro plano e também pode detectar vídeos e apresentações em tela cheia. A ativação manual tem prioridade. Em jogo, a barra e seus widgets são suspensos, o fundo animado pausa, as prévias param e o dock se oculta em tela cheia. Ao sair, as preferências anteriores voltam. O perfil Gamer continua disponível como visual salvo.
+
+A leitura econômica dos indicadores vem ligada. CPU atualiza a cada dois segundos, rede e RAM a cada quatro, GPU e sensores térmicos a cada seis. Desative a opção para recuperar as frequências anteriores.
+
+![Modo gamer e consumo durante os testes WPF](docs/images/performance.png)
 
 ## Personalização avançada
 
@@ -8,7 +26,7 @@ Em **Visão geral**, escolha uma área das preferências. Os indicadores medem o
 
 ![Preferências e indicadores](docs/images/overview.png)
 
-- **Perfis** oferece Padrão, Produtividade, Minimalista e Gamer. Antes de experimentar, dê um nome ao visual atual e clique em **Salvar perfil**. Para voltar, clique em **Aplicar** na linha desse perfil. O Gamer pausa a paisagem e reduz efeitos e prévias. O modo de jogo completo está previsto para a 0.9.0.
+- **Perfis** oferece Padrão, Produtividade, Minimalista e Gamer. Antes de experimentar, dê um nome ao visual atual e clique em **Salvar perfil**. Para voltar, clique em **Aplicar** na linha desse perfil. O Gamer pausa a paisagem e reduz efeitos e prévias. O modo gamer temporário fica em Desempenho.
 - **Associar app** ativa um perfil temporário quando o executável escolhido está aberto. A última regra correspondente prevalece. Ao fechar todos os aplicativos associados, o visual manual retorna. O reconhecimento pode levar alguns segundos e depende do acesso ao processo.
 - **Exportar atual** salva o visual em JSON. Inclui imagens personalizadas e posições. O arquivo de exportação exclui as regras de ativação, os atalhos e a lista de aplicativos fixados. Para importar com outro nome, digite-o antes de clicar em **Importar**.
 - **Dock** permite substituir o ícone de um item fixado por uma imagem PNG, JPEG ou ICO e recuperar o original. O Launchpad reutiliza o ícone quando identifica o mesmo aplicativo.
@@ -124,7 +142,7 @@ Use o símbolo A do dock inferior para abrir as preferências. A barra superior 
 
 ## Dock
 
-![Dock real com os aplicativos padrão](docs/images/dock.png)
+
 
 ![Preferências do dock em português](docs/images/dock-settings.png)
 

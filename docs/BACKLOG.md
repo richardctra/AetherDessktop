@@ -85,7 +85,15 @@
 - [x] Criar três cenas e testar movimento, pausa, mudanças e fim do processo isoladamente.
 - [ ] Conferir telas físicas adicionais, DPI misto e reconexão. Validar as cenas atrás dos ícones do Explorer em sessão de teste, incluindo suspensão e retomada.
 - [ ] Medir o impacto dos três processos separadamente e revisar as metas de CPU e memória. Verificar associações com aplicativos reais comuns, empacotados e protegidos.
-- [ ] Aguardar aprovação da 0.8.0 antes de publicar e iniciar a 0.9.0.
+- [x] Avançar para 0.9.0 por solicitação do titular, com ajustes no dock e acesso à bandeja.
+
+## Desempenho e acabamento · 0.9.0
+
+- [x] Remover margens na base, preservar posições intermediárias e disponibilizar os ícones da bandeja em um painel integrado.
+- [x] Oferecer modo gamer manual e automático, economia de leituras e indicadores de foco.
+- [ ] Validar jogos exclusivos, telas de DPI misto, Narrador e a interação com aplicativos de terceiros na bandeja.
+- [ ] Validar a base física com a barra oculta, medir a edição portátil sem outra instância, fazer testes prolongados de memória, consumo e fluidez.
+- [ ] Revisar a proteção da barra em caso de falha do auxiliar. Aguardar aprovação antes da distribuição 1.0.0.
 
 ## Portões posteriores
 

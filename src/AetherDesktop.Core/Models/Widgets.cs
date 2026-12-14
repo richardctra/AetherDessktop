@@ -37,8 +37,11 @@ public readonly record struct Traffic(long Received, long Sent)
 
 public static class WidgetSchedule
 {
-    public static TimeSpan Delay(WidgetKind kind, DateTime now) => kind switch
+    public static TimeSpan Delay(WidgetKind kind, DateTime now, bool economy = false) => kind switch
     {
+        WidgetKind.Cpu when economy => TimeSpan.FromSeconds(2),
+        WidgetKind.Gpu or WidgetKind.Thermal when economy => TimeSpan.FromSeconds(6),
+        WidgetKind.Ram or WidgetKind.Network when economy => TimeSpan.FromSeconds(4),
         WidgetKind.Cpu => TimeSpan.FromSeconds(1),
         WidgetKind.Ram or WidgetKind.Gpu or WidgetKind.Network => TimeSpan.FromSeconds(2),
         WidgetKind.Thermal => TimeSpan.FromSeconds(3),

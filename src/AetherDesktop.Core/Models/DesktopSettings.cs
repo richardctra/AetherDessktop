@@ -17,6 +17,8 @@ public sealed record DesktopSettings
     public Shortcut EmergencyShortcut { get; init; } = RecoveryPolicy.DefaultKey;
     public Shortcut DockShortcut { get; init; } = Shortcut.DockDefault;
     public Shortcut CenterShortcut { get; init; } = Shortcut.CenterDefault;
+    public bool AutoGame { get; init; }
+    public bool Economy { get; init; } = true;
     public int Opacity { get; init; } = 55;
 
     public static DesktopSettings Defaults(CultureInfo system) =>

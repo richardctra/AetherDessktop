@@ -1,5 +1,12 @@
 # Histórico
 
+## 0.9.0 · 13 de dezembro de 2026 · Avaliação local
+
+- Dock encostado na borda inferior e painel Em segundo plano com acesso à bandeja do Windows.
+- Modo gamer temporário ou automático em tela cheia. Pausa da animação e dos widgets com restauração dos ajustes.
+- Leitura econômica de sensores, redução de alocações do monitor de GPU e menos trabalho enquanto as preferências ficam minimizadas.
+- Foco de teclado mais visível, nomes acessíveis e navegação do painel em português e inglês.
+
 ## 0.8.0 · 13 de dezembro de 2026 · Avaliação local
 
 - Preferências com 17 seções nos dois idiomas, visão geral, diagnóstico, ajustes de tamanho e movimento e atalho configurável para o dock.

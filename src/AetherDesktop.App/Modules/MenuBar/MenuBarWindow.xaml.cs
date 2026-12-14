@@ -40,7 +40,7 @@ public partial class MenuBarWindow : Window
     {
         shell = new TopAppBar(this);
         model.PropertyChanged += Changed;
-        shell.SetVisible(model.Visible);
+        shell.SetVisible(model.Presented);
     }
 
     public void Detach()
@@ -53,7 +53,8 @@ public partial class MenuBarWindow : Window
 
     private void Changed(object? sender, PropertyChangedEventArgs args)
     {
-        if (args.PropertyName == nameof(model.Visible)) shell?.SetVisible(model.Visible);
+        if (args.PropertyName is nameof(model.Visible) or nameof(model.Presented))
+            shell?.SetVisible(model.Presented);
     }
 
     public event Action<FrameworkElement>? CenterRequested;

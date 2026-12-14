@@ -114,3 +114,13 @@ Em Monitores, escolha o componente e a tela. Arraste o marcador ou ajuste os doi
 Na página Papéis de parede, compare as cenas antes de aplicar. O fundo atual permanece em uso durante a escolha.
 
 ![Prévia da paisagem](images/wallpapers.png)
+
+## Dock e modo gamer · 0.9.0
+
+A seta após o botão de fixação abre uma grade de quatro colunas com nomes curtos e texto completo ao passar o ponteiro. Use Tab e as setas para navegar, Enter para a ação principal, Shift + F10 para o menu e Esc para sair. As teclas de ação dependem de o painel ter foco. Os botões e interruptores realçam o foco com um contorno. A captura da bandeja fica fora do repositório porque os itens pertencem à sessão local.
+
+![Dock alinhado à base](images/dock.png)
+
+Em Desempenho, o estado do modo gamer aparece no cabeçalho. Se a ativação manual e a automática estiverem ligadas, sair da tela cheia mantém o modo manual.
+
+![Desempenho](images/performance.png)

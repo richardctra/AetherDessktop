@@ -26,6 +26,14 @@ public partial class DockWindow : Window
         this.model = model;
         InitializeComponent();
         DataContext = model;
+        TrayContent.CloseRequested += () => Tray.IsOpen = false;
+        Tray.Closed += (_, _) =>
+        {
+            TrayContent.Clear();
+            TrayButton.Content = "\uE70E";
+            if (TrayButton.IsMouseOver && Mouse.LeftButton == MouseButtonState.Pressed) closingFromButton = true;
+            ScheduleHide();
+        };
         SourceInitialized += (_, _) => InitializeInteraction();
         SizeChanged += (_, _) => Position();
         Loaded += (_, _) => Position();
@@ -40,10 +48,37 @@ public partial class DockWindow : Window
         };
     }
 
+    private bool closingFromButton;
+    private async void ToggleTray(object sender, RoutedEventArgs e)
+    {
+        if (closingFromButton || Tray.IsOpen)
+        {
+            closingFromButton = false;
+            Tray.IsOpen = false;
+            return;
+        }
+        ClosePreview();
+        hideDelay.Stop();
+        TrayButton.Content = "\uE70D";
+        Tray.IsOpen = true;
+        await TrayContent.LoadAsync();
+        if (Tray.IsOpen) TrayContent.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
+    }
+
+    public void OriginalBarChanged(bool hidden)
+    {
+        originalHidden = hidden;
+        Position();
+    }
+
+    private Display? dockScreen;
+    private bool originalHidden;
     private void ModelChanged(object? sender, PropertyChangedEventArgs args)
     {
         switch (args.PropertyName)
         {
+            case nameof(model.Gaming):
+            case nameof(model.AnyFullscreen):
             case nameof(model.Visible):
             case nameof(model.AutoHide):
             case nameof(model.Fullscreen):
@@ -72,9 +107,14 @@ public partial class DockWindow : Window
     {
         var style = Displays.Style;
         double scale = style.IconSize / 34d;
-        Panel.LayoutTransform = new System.Windows.Media.ScaleTransform(scale, scale);
-        Panel.CornerRadius = new CornerRadius(style.Radius);
-        Inner.CornerRadius = GlassLayer.CornerRadius = new CornerRadius(Math.Max(0, style.Radius - 1));
+        if (Panel.LayoutTransform.Value.M11 != scale)
+            Panel.LayoutTransform = new System.Windows.Media.ScaleTransform(scale, scale);
+        bool edgeAligned = style.Dock.Y == 100;
+        Panel.Margin = new Thickness(12, 12, 12, edgeAligned ? 0 : 8);
+        Panel.BorderThickness = new Thickness(1, 1, 1, edgeAligned ? 0 : 1);
+        CornerRadius Corners(int size) => edgeAligned ? new(size, size, 0, 0) : new(size);
+        Panel.CornerRadius = Corners(style.Radius);
+        Inner.CornerRadius = GlassLayer.CornerRadius = Corners(Math.Max(0, style.Radius - 1));
         ClosePreview();
         Position();
         AnimateTiles();
@@ -83,9 +123,11 @@ public partial class DockWindow : Window
     private void Position()
     {
         var style = Displays.Style;
-        var area = Displays.For(style.Dock).Work;
-        Strip.MaxWidth = Math.Max(80, area.Width * 34 / style.IconSize - 280);
-        Displays.Position(this, style.Dock, ActualWidth, ActualHeight, 4);
+        dockScreen = Displays.For(style.Dock);
+        var area = dockScreen.Work;
+        Strip.MaxWidth = Math.Max(80, area.Width * 34 / style.IconSize - 310);
+        Displays.Position(this, style.Dock, ActualWidth, ActualHeight, style.Dock.Y == 100 ? 0 : 4,
+            originalHidden && style.Dock.Y == 100);
     }
 
     private void Scroll(object sender, MouseWheelEventArgs e)

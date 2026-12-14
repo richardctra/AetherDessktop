@@ -1,4 +1,4 @@
-# Arquitetura · 0.8.0
+# Arquitetura · 0.9.0
 
 ## Limites dos projetos
 
@@ -164,3 +164,21 @@ Displays usa [EnumDisplayMonitors](https://learn.microsoft.com/en-us/windows/win
 A interface pública [IDesktopWallpaper](https://learn.microsoft.com/en-us/windows/win32/api/shobjidl_core/nn-shobjidl_core-idesktopwallpaper) controla imagens e apresentações de slides. Para desenhar continuamente atrás dos ícones, o auxiliar WPF usa uma janela filha da camada WorkerW do Explorer. A busca pela janela e a mensagem 0x052C são uma [convenção não documentada](https://github.com/bendawg2010/WallPop-Windows/blob/main/App/WorkerW.cs). Essa dependência fica isolada em DesktopLayer. A consulta confere o proprietário, procura um host separado da vista dos ícones e admite uma solicitação ao Progman com tempo limite de um segundo. Sem host compatível, o processo sai e a interface indica falha.
 
 O processo recebe cena, velocidade e pausa pela entrada padrão. Ele encerra ao perder o canal, o proprietário ou o host. A prévia das preferências reutiliza o desenho WPF local. O modo de teste `--preview` do auxiliar cria uma superfície separada sem procurar o Explorer. Não há gravação do papel de parede do Windows.
+
+## 0.9.0 · Dock, bandeja e desempenho
+
+O dock usa a área útil por padrão. Com Y igual a 100, não há recuo vertical nem margem inferior. O evento de ocultação da Recuperação permite estender a área até a borda física apenas quando a janela da barra do Explorer está oculta e corresponde à faixa reservada na base do monitor escolhido. O recolhimento usa os dados de tela guardados no último posicionamento.
+
+### Bandeja do Windows 10
+
+NotificationArea isola a busca pelas barras de ferramentas do Explorer. A hierarquia de janelas do Windows 10 é uma convenção interna e pode variar. Usamos esse caminho porque o painel precisa mostrar inclusive os itens recolhidos, que a enumeração de janelas comuns exclui. A leitura usa [AccessibleObjectFromWindow](https://learn.microsoft.com/en-us/windows/win32/api/oleacc/nf-oleacc-accessibleobjectfromwindow) no processo do Shell, filtra filhos indisponíveis e lê nomes acessíveis. A consulta ocorre em segundo plano, ao abrir ou atualizar. O painel libera sua lista ao fechar. Os nomes da bandeja não são persistidos.
+
+Antes de uma ação, o código verifica novamente o proprietário da barra, o índice, o rótulo e os limites. O controle recebe a posição do ponteiro e os eventos de pressionar e soltar no centro do item verificado. O botão esquerdo solicita a ação principal e o direito solicita o menu. O ponteiro físico permanece no lugar. A resposta depende do aplicativo. Se o item mudar, o usuário pode atualizar a lista. O atalho para as configurações da barra continua disponível quando a leitura falha.
+
+O ícone é uma aproximação visual. Para rótulos compatíveis, o painel busca uma imagem local no Shell com base no nome de um processo da sessão. Para os demais, usa um símbolo ou inicial. A imagem não participa da decisão de qual aplicativo recebe o clique.
+
+### Modo gamer
+
+O monitor de janelas acompanha o primeiro plano em todos os monitores, inclusive com o dock desligado. GameMode combina o comando manual da sessão e a preferência automática. A camada temporária suspende as prévias, reduz efeitos, pausa as paisagens e desativa a apresentação da barra e suas leituras. O acesso explícito à Central ainda pode solicitar mídia. O código conserva o perfil ativo e os valores de movimento e pausa para o retorno.
+
+O modo econômico altera a frequência das leituras periódicas e mantém relógio e mídia no ritmo original. A soma por motor da GPU reutiliza um dicionário e evita agrupar amostras com valor zero. A tela de preferências minimizada para de atualizar seu relógio e seus indicadores de diagnóstico.

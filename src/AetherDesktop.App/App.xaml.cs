@@ -168,6 +168,10 @@ public partial class App : Application
             settings.AttachCenter(services.GetRequiredService<ControlCenterViewModel>(), services.GetRequiredService<ControlCenterWindow>);
             recovery = new(model, startup, guard, automatic);
             settings.AttachRecovery(recovery);
+            recovery.PropertyChanged += (_, args) =>
+            {
+                if (args.PropertyName == nameof(recovery.Hidden)) dock.OriginalBarChanged(recovery.Hidden);
+            };
             studio = new(new StyleStore(root), model, dockModel, widgets, search, launcher,
                 services.GetRequiredService<ControlCenterViewModel>(), recovery);
             settings.AttachStudio(studio);

@@ -50,10 +50,24 @@ public static class Displays
         return all.FirstOrDefault(d => d.Id == target.Display) ?? all[0];
     }
 
-    public static void Position(Window window, Placement target, double width, double height, int inset = 0)
+    public static void Position(Window window, Placement target, double width, double height, int inset = 0, bool reclaimTaskbar = false)
     {
         var screen = For(target);
         var work = screen.Work;
+        if (reclaimTaskbar && screen.Usable.Bottom < screen.Pixels.Bottom)
+        {
+            foreach (var bar in Recovery.ExplorerTaskbar.Snapshot())
+            {
+                if (Recovery.ExplorerTaskbar.IsWindowVisible(bar.Handle) || !GetWindowRect(bar.Handle, out var bounds)) continue;
+                var tile = bounds.Rect;
+                if (tile.Left == screen.Pixels.Left && tile.Right == screen.Pixels.Right &&
+                    tile.Bottom == screen.Pixels.Bottom && Math.Abs(tile.Top - screen.Usable.Bottom) <= 1)
+                {
+                    work.Height = screen.Pixels.Bottom / screen.Scale - work.Top;
+                    break;
+                }
+            }
+        }
         var x = work.Left + inset + Placement.Offset(work.Width - inset * 2, width, target.X);
         var y = work.Top + inset + Placement.Offset(work.Height - inset * 2, height, target.Y);
         window.Left = Math.Round(x);
@@ -78,6 +92,7 @@ public static class Displays
         [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string Device;
     }
 
+    [DllImport("user32")] private static extern bool GetWindowRect(nint hwnd, out Bounds rect);
     private delegate bool Callback(nint monitor, nint dc, nint rect, nint state);
     [DllImport("user32")] private static extern bool EnumDisplayMonitors(nint dc, nint clip, Callback callback, nint data);
     [DllImport("user32", CharSet = CharSet.Unicode, ExactSpelling = true)]

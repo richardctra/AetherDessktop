@@ -6,6 +6,7 @@ public sealed class GraphicsSampler : IDisposable
     private readonly PerformanceQuery query = new();
     private readonly nint engines, dedicated, shared;
 
+    private readonly Dictionary<string, double> totals = new(StringComparer.Ordinal);
     public GraphicsSampler()
     {
         engines = query.Add(@"\GPU Engine(*)\Utilization Percentage");
@@ -16,9 +17,17 @@ public sealed class GraphicsSampler : IDisposable
     public GraphicsReading? Sample()
     {
         if (!query.Collect()) return (nvidia ??= new()).Read();
-        var busiest = PerformanceQuery.Values(engines)
-            .GroupBy(v => EngineId(v.Name))
-            .Select(g => (double?)Math.Min(100, g.Sum(v => v.Value))).Max();
+        totals.Clear();
+        double? busiest = null;
+        foreach (var sample in PerformanceQuery.Values(engines))
+        {
+            busiest ??= 0;
+            if (sample.Value == 0) continue;
+            var id = EngineId(sample.Name);
+            var sum = totals.GetValueOrDefault(id) + sample.Value;
+            totals[id] = sum;
+            busiest = Math.Min(100, Math.Max(busiest.Value, sum));
+        }
         if (busiest == null && (nvidia ??= new()).Read() is { } direct) return direct;
         nvidia?.Dispose();
         nvidia = null;

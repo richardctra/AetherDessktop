@@ -53,6 +53,14 @@ public sealed partial class DockViewModel(IDesktopWindows desktop, IDockStore st
     [ObservableProperty] private bool recovered;
     [ObservableProperty] private bool visible = true;
     [ObservableProperty] private bool fullscreen;
+    [ObservableProperty] private bool anyFullscreen;
+    [ObservableProperty] private bool gaming;
+    partial void OnGamingChanged(bool value)
+    {
+        OnPropertyChanged(nameof(Magnify));
+        OnPropertyChanged(nameof(Previews));
+        Schedule();
+    }
     [ObservableProperty] private bool attentionSupported;
     private readonly HashSet<nint> requests = [];
     public event Action? SnapshotChanged;
@@ -83,8 +91,8 @@ public sealed partial class DockViewModel(IDesktopWindows desktop, IDockStore st
         Schedule();
     }
 
-    public bool Magnify { get => Options.Magnify; set => ChangeOptions(layout.Options with { Magnify = value }); }
-    public bool Previews { get => Options.Previews; set => ChangeOptions(layout.Options with { Previews = value }); }
+    public bool Magnify { get => !Gaming && Options.Magnify; set => ChangeOptions(layout.Options with { Magnify = value }); }
+    public bool Previews { get => !Gaming && Options.Previews; set => ChangeOptions(layout.Options with { Previews = value }); }
     public bool AutoHide { get => Options.AutoHide; set => ChangeOptions(layout.Options with { AutoHide = value }); }
     public bool HideFullscreen { get => Options.HideFullscreen; set => ChangeOptions(layout.Options with { HideFullscreen = value }); }
     public bool Attention { get => Options.Attention; set => ChangeOptions(layout.Options with { Attention = value }); }
@@ -140,13 +148,12 @@ public sealed partial class DockViewModel(IDesktopWindows desktop, IDockStore st
 
     partial void OnVisibleChanged(bool value)
     {
-        if (!value) refresh.Stop();
-        else Schedule();
+        Schedule();
     }
 
     private void Schedule()
     {
-        if (disposed || !Visible) return;
+        if (disposed) return;
         if (loading) { dirty = true; return; }
         if (refresh.IsEnabled && refresh.Interval.TotalMilliseconds < 1000) return;
         refresh.Interval = TimeSpan.FromMilliseconds(200);
@@ -163,8 +170,9 @@ public sealed partial class DockViewModel(IDesktopWindows desktop, IDockStore st
         loading = true;
         try
         {
-            Fullscreen = DesktopState.FullscreenOnDockScreen();
-            if (!force && Fullscreen && HideFullscreen) return;
+            Fullscreen = DesktopState.Fullscreen(out var any);
+            AnyFullscreen = any;
+            if (!force && (!Visible || Gaming && any || Fullscreen && HideFullscreen)) return;
             var latest = await Task.Run(desktop.Snapshot);
             if (disposed) return;
             requests.Remove(DesktopState.Foreground);
@@ -184,7 +192,7 @@ public sealed partial class DockViewModel(IDesktopWindows desktop, IDockStore st
         {
             loading = false;
             if (!disposed && dirty) { dirty = false; Schedule(); }
-            else if (!disposed && Visible && polling)
+            else if (!disposed && polling)
             {
                 refresh.Interval = TimeSpan.FromSeconds(4);
                 refresh.Start();

@@ -1,0 +1,64 @@
+<UserControl x:Class="AetherDesktop.App.Modules.Dock.TrayPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    FontFamily="Segoe UI" FontSize="13" Foreground="{DynamicResource Ink}" Width="350"
+    KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.DirectionalNavigation="Cycle"
+    PreviewKeyDown="OnKey">
+  <Border Background="{DynamicResource Base}" BorderBrush="{DynamicResource Track}" BorderThickness="1"
+          CornerRadius="18" Padding="13,11">
+    <StackPanel>
+      <DockPanel Margin="4,0,0,7">
+        <Button DockPanel.Dock="Right" Click="Dismiss" ToolTip="{DynamicResource TClose}"
+                AutomationProperties.Name="{DynamicResource TClose}" FontFamily="Segoe MDL2 Assets"
+                Content="&#xE711;" FontSize="11" Padding="8" BorderThickness="0"/>
+        <TextBlock VerticalAlignment="Center" Text="{DynamicResource TrayTitle}" FontWeight="SemiBold" FontSize="15"/>
+      </DockPanel>
+      <TextBlock x:Name="Status" Margin="5,8,4,12" TextWrapping="Wrap" Foreground="{DynamicResource Muted}"
+                 AutomationProperties.LiveSetting="Polite"/>
+      <ScrollViewer MaxHeight="308" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <ItemsControl x:Name="Entries">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><UniformGrid Columns="4"/></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Button Height="70" Margin="3" Padding="0" BorderThickness="0" Background="{DynamicResource Tint}"
+                      ToolTip="{Binding Label}" ToolTipService.InitialShowDelay="150"
+                      AutomationProperties.Name="{Binding Label}" Click="Open" PreviewMouseRightButtonUp="Menu">
+                <StackPanel Width="64">
+                <Grid Height="32">
+                  <Image Source="{Binding Icon}" Width="27" Height="27" RenderOptions.BitmapScalingMode="HighQuality"/>
+                  <TextBlock FontSize="22" Text="{Binding Symbol}" HorizontalAlignment="Center"
+                      VerticalAlignment="Center" Foreground="{DynamicResource Highlight}">
+                    <TextBlock.Style>
+                      <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding Initial}" Value="True">
+                            <Setter Property="FontFamily" Value="Segoe UI Semibold"/>
+                          </DataTrigger>
+                          <DataTrigger Binding="{Binding Icon}" Value="{x:Null}"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </TextBlock.Style>
+                  </TextBlock>
+                </Grid>
+                <TextBlock FontSize="11" Text="{Binding Caption}" TextAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+                </StackPanel>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+      <Border Height="1" Background="{DynamicResource Line}" Margin="3,9,3,7"/>
+      <DockPanel>
+        <Button DockPanel.Dock="Right" FontFamily="Segoe MDL2 Assets" Content="&#xE72C;" Click="Refresh"
+                AutomationProperties.Name="{DynamicResource TRefresh}" ToolTip="{DynamicResource TRefresh}"
+                BorderThickness="0" Padding="8" Foreground="{DynamicResource Highlight}"/>
+        <Button Click="Manage" BorderThickness="0" Padding="5" HorizontalAlignment="Left"
+                Content="{DynamicResource TSettings}" Foreground="{DynamicResource Highlight}"/>
+      </DockPanel>
+    </StackPanel>
+  </Border>
+</UserControl>

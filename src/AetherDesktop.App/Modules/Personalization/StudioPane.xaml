@@ -237,6 +237,29 @@
   </Style></StackPanel.Style>
   <TextBlock Style="{StaticResource Heading}" Text="{DynamicResource PPerformance}"/>
   <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource PPerformanceHint}"/>
+  <Border Style="{StaticResource Block}">
+    <StackPanel>
+      <DockPanel>
+        <TextBlock Text="{DynamicResource GameTitle}" FontSize="16" FontWeight="SemiBold"/>
+        <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold"
+                   Foreground="{DynamicResource Highlight}" AutomationProperties.LiveSetting="Polite">
+          <TextBlock.Style>
+            <Style TargetType="TextBlock">
+              <Setter Property="Text" Value="{DynamicResource GameOff}"/>
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding GameActive}" Value="True"><Setter Property="Text" Value="{DynamicResource GameOn}"/></DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </TextBlock.Style>
+        </TextBlock>
+      </DockPanel>
+      <TextBlock Text="{DynamicResource GameHint}" FontSize="12" Margin="0,4,0,6" TextWrapping="Wrap" Foreground="{DynamicResource Muted}"/>
+      <CheckBox Style="{StaticResource DockToggle}" Content="{DynamicResource GameManual}" IsChecked="{Binding ManualGame}"/>
+      <CheckBox Style="{StaticResource DockToggle}" Content="{DynamicResource GameAuto}" IsEnabled="{Binding Settings.CanEdit}" IsChecked="{Binding Settings.AutoGame}"/>
+      <Border Height="1" Margin="0,7" Background="{DynamicResource Line}"/>
+      <CheckBox Style="{StaticResource DockToggle}" Content="{DynamicResource GameSave}" IsEnabled="{Binding Settings.CanEdit}" IsChecked="{Binding Settings.Economy}"/>
+    </StackPanel>
+  </Border>
 <UniformGrid Columns="3" Margin="-4,0,-4,13"><Border Style="{StaticResource Block}" Margin="4"><StackPanel><TextBlock Text="{DynamicResource WidgetCpu}" Foreground="{DynamicResource Muted}" FontSize="12"/><TextBlock Text="{Binding Cpu}" Margin="0,5,0,0" FontWeight="SemiBold" FontSize="20"/></StackPanel></Border>
 <Border Style="{StaticResource Block}" Margin="4"><StackPanel><TextBlock Text="{DynamicResource WidgetRam}" Foreground="{DynamicResource Muted}" FontSize="12"/><TextBlock Text="{Binding Memory}" Margin="0,5,0,0" FontWeight="SemiBold" FontSize="20"/></StackPanel></Border>
 <Border Style="{StaticResource Block}" Margin="4"><StackPanel><TextBlock Text="{DynamicResource PTime}" Foreground="{DynamicResource Muted}" FontSize="12"/><TextBlock Text="{Binding Uptime}" Margin="0,5,0,0" FontWeight="SemiBold" FontSize="20"/></StackPanel></Border></UniformGrid>

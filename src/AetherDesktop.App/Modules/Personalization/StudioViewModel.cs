@@ -88,7 +88,27 @@ public sealed partial class StudioViewModel(StyleStore store, SettingsViewModel 
     public bool Editable => CanEdit && automatic == null;
     public bool AutoActive => automatic != null;
     public bool HasScene => current.Scene > 0;
-    public bool Paused => current.Paused;
+    [ObservableProperty] private bool manualGame;
+    [ObservableProperty] private bool gameActive;
+    private GameMode Mode => new(ManualGame, Settings.AutoGame, Dock.AnyFullscreen);
+    public bool Paused => current.Paused || GameActive;
+    partial void OnManualGameChanged(bool value) => RefreshGame();
+    private void DockChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(Dock.AnyFullscreen)) RefreshGame();
+    }
+
+    private void RefreshGame()
+    {
+        if (disposed || GameActive == Mode.Active) return;
+        GameActive = Mode.Active;
+        Dock.Gaming = GameActive;
+        Widgets.SetGaming(GameActive);
+        Settings.SetGaming(GameActive);
+        Displays.Apply(Mode.Effective(current));
+        RefreshFields();
+        ScheduleWallpaper();
+    }
     public bool CanPosition => SelectedPart < 4;
     public bool BarSelected => SelectedPart == 1;
     public bool DockSelected => SelectedPart == 0;
@@ -148,7 +168,9 @@ public sealed partial class StudioViewModel(StyleStore store, SettingsViewModel 
         Screens = Displays.List();
         Rebuild();
         RefreshFields();
+        Dock.PropertyChanged += DockChanged;
         Settings.PropertyChanged += Changed;
+        RefreshGame();
         SystemEvents.DisplaySettingsChanged += DisplayChanged;
         timer.Tick += Tick;
         timer.Start();
@@ -157,6 +179,7 @@ public sealed partial class StudioViewModel(StyleStore store, SettingsViewModel 
 
     private void Changed(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(Settings.AutoGame)) RefreshGame();
         if (e.PropertyName == nameof(Settings.IsEnglish))
         {
             Rebuild();
@@ -173,7 +196,7 @@ public sealed partial class StudioViewModel(StyleStore store, SettingsViewModel 
     {
         if (disposed) return;
         Screens = Displays.List();
-        Displays.Apply(current, screensChanged: true);
+        Displays.Apply(Mode.Effective(current), screensChanged: true);
         RefreshFields();
         ScheduleWallpaper();
     });
@@ -194,7 +217,7 @@ public sealed partial class StudioViewModel(StyleStore store, SettingsViewModel 
             next.Speed != current.Speed || next.Wallpaper != current.Wallpaper;
         current = next;
         book = book with { Current = current };
-        Displays.Apply(current);
+        Displays.Apply(Mode.Effective(current));
         RefreshFields();
         if (repaint) ScheduleWallpaper();
         Save();
@@ -202,12 +225,12 @@ public sealed partial class StudioViewModel(StyleStore store, SettingsViewModel 
 
     private async Task SetVisualAsync(Visuals visual)
     {
-        var artwork = await Task.Run(() => IconArtwork.Decode(visual.Icons));
+        var artwork = visual.Icons.Count == 0 ? [] : await Task.Run(() => IconArtwork.Decode(visual.Icons));
         if (disposed) return;
         current = visual;
         Dock.SetIcons(artwork);
         if (visual.Scene != 0) SelectedScene = visual.Scene;
-        Displays.Apply(visual);
+        Displays.Apply(Mode.Effective(visual));
         RefreshFields();
         ScheduleWallpaper();
     }
@@ -225,7 +248,7 @@ public sealed partial class StudioViewModel(StyleStore store, SettingsViewModel 
         try
         {
             await Task.Delay(180, token);
-            var ok = await paper.UpdateAsync(current);
+            var ok = await paper.UpdateAsync(Mode.Effective(current));
             if (token.IsCancellationRequested) return;
             WallpaperFailed = !ok;
             WallpaperRunning = ok && current.Scene != 0;
@@ -395,7 +418,7 @@ public sealed partial class StudioViewModel(StyleStore store, SettingsViewModel 
     private async void Tick(object? sender, EventArgs e)
     {
         if (disposed || sampling) return;
-        if (Settings.Page is 8 or 13) Measure();
+        if (Settings.Page is 8 or 13 && Application.Current?.MainWindow?.WindowState != WindowState.Minimized) Measure();
         if (WallpaperRunning && !paper.Running) { WallpaperRunning = false; WallpaperFailed = true; }
         if (book.Rules.Length == 0) return;
         sampling = true;
@@ -476,6 +499,7 @@ public sealed partial class StudioViewModel(StyleStore store, SettingsViewModel 
         disposed = true;
         timer.Stop();
         dockKey?.Dispose();
+        Dock.PropertyChanged -= DockChanged;
         Settings.PropertyChanged -= Changed;
         SystemEvents.DisplaySettingsChanged -= DisplayChanged;
         paintDelay?.Cancel();

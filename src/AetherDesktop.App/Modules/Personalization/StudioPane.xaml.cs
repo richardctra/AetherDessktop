@@ -24,7 +24,7 @@ public partial class StudioPane : UserControl
         if (model == null) return;
         ((RadioButton)FindName("Scene" + model.SelectedScene)).IsChecked = true;
         ((RadioButton)FindName("Part" + model.SelectedPart)).IsChecked = true;
-        PreviewScene.Configure(model.SelectedScene, model.Speed, model.Paused || !SystemParameters.ClientAreaAnimation);
+        PreviewScene.Configure(model.SelectedScene, model.Speed, model.Paused || model.Motion == 0 || !SystemParameters.ClientAreaAnimation);
         Hero.Configure(model.SelectedScene, 35, true);
         DrawMap();
     }
