@@ -18,4 +18,16 @@
   <ItemGroup>
     <ProjectReference Include="..\AetherDesktop.Windows\AetherDesktop.Windows.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../AetherDesktop.Recovery/AetherDesktop.Recovery.csproj"
+                      ReferenceOutputAssembly="false" Private="false" PrivateAssets="all" Condition="'$(RuntimeIdentifier)' == ''" />
+  </ItemGroup>
+  <Target Name="CopyRecovery" AfterTargets="Build" Condition="'$(RuntimeIdentifier)' == ''">
+    <ItemGroup>
+      <WatcherFiles Include="../AetherDesktop.Recovery/bin/$(Configuration)/net10.0-windows/AetherDesktop.Recovery.*"
+                    Exclude="../AetherDesktop.Recovery/bin/$(Configuration)/net10.0-windows/*.pdb" />
+      <WatcherFiles Include="../AetherDesktop.Recovery/bin/$(Configuration)/net10.0-windows/AetherDesktop.Core.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(WatcherFiles)" DestinationFolder="$(TargetDir)Recovery" SkipUnchangedFiles="true"/>
+  </Target>
 </Project>

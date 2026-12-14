@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <DisableWinExeOutputInference>true</DisableWinExeOutputInference>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>AetherDesktop.Recovery</AssemblyName>
+    <StartupObject>RecoveryLab.Cases</StartupObject>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/AetherDesktop.Core/AetherDesktop.Core.csproj"/>
+    <Compile Include="../../src/AetherDesktop.Windows/Recovery/ExplorerTaskbar.cs" Link="ExplorerTaskbar.cs"/>
+    <Compile Include="../../src/AetherDesktop.Windows/Recovery/TaskbarVisibility.cs" Link="TaskbarVisibility.cs"/>
+    <Compile Include="../../src/AetherDesktop.Windows/Recovery/RecoveryClient.cs" Link="RecoveryClient.cs"/>
+    <Compile Include="../../src/AetherDesktop.Recovery/Program.cs" Link="Watcher.cs"/>
+  </ItemGroup>
+</Project>

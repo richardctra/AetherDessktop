@@ -1,6 +1,17 @@
-# Progresso · AetherDesktop 0.6.0
+# Progresso · AetherDesktop 0.7.0
 
-**13/12/2026 · Central de controle em avaliação local.** Branch feature/control-center-0.6.0, base 73279d5. Aguardar aprovação para publicar a 0.6.0 e iniciar a etapa de Integração e recuperação na 0.7.0. A barra de tarefas do Windows continua visível.
+**13/12/2026 · Integração e recuperação em avaliação local.** Branch feature/recovery-0.7.0, base 00b12b2. Aguardar aprovação antes da publicação e do início da Personalização avançada na 0.8.0.
+
+## Estado da 0.7.0
+
+- Pacote com AetherDesktop.exe e AetherDesktop.Recovery.exe. O auxiliar monitora a interface por canal local, registra Ctrl + Alt + R e solicita restauração após oito segundos sem resposta. O cliente também reage à perda do auxiliar.
+- Preferências de recuperação, modo seguro, restauração por linha de comando, preparação para remoção e início automático opcional com bloqueio de tentativas após falha. A ocultação é opcional e vale apenas pela sessão atual.
+- Build Release sem avisos. 114 testes aprovados, cinco cenários adicionais entre processos e verificação dos executáveis. O atalho de inicialização foi criado e retirado apenas em pasta temporária. A barra real continuou visível.
+- A bancada usa janelas descartáveis em vez do Explorer real. Ainda faltam validação em uma sessão Windows descartável com a barra real, múltiplos monitores, reinício efetivo do Shell, logon, logoff e teclado físico. Veja [medições e procedimentos](TESTING.md). CPU e memória excederam as metas na amostra curta.
+
+## Publicação da 0.6.0
+
+Foram conferidos os 139 arquivos e repetidos os 105 testes. Foi removido espaço em branco de uma linha vazia do XAML. Commit [00b12b2](https://github.com/richardctra/AetherDessktop/commit/00b12b2efce4dc33adff6a022b64b0b365544300) em feature/control-center-0.6.0, `feat: add Control Center with audio, brightness, connectivity and media controls`. A main avançou diretamente. O GitHub confirmou a main e a tag v0.6.0 no mesmo commit.
 
 ## Estado da 0.6.0
 

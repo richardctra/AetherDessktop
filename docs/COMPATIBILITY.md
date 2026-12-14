@@ -77,3 +77,11 @@ A seleção da saída de som e o modo Não perturbe dependem dos ajustes do pró
 A versão 0.5.0 pode descartar o novo campo de atalho ao salvar novamente as preferências. O atalho volta ao padrão se o campo estiver ausente. Para testar versões antigas, observe também a orientação sobre as fixações do dock na seção anterior.
 
 O portátil final registrou 206,12 MiB de memória residente após a pesquisa e a Central, acima da meta de 150 MB. Consulte [as condições dos ensaios](TESTING.md).
+
+## Integração e recuperação · 0.7.0
+
+Mantenha os dois executáveis x64 da mesma versão juntos. A ausência do auxiliar, um conflito de atalho ou falha de conexão impedem a ocultação. O modo seguro usa o idioma do sistema e dispensa a carga dos módulos normais. O início automático requer acesso à pasta Startup do usuário e à automação do Windows Script Host para atalhos. Políticas da máquina podem impedir essa operação.
+
+A identificação das barras depende das classes de janela do Explorer no Windows 10. Essas classes podem mudar. A ocultação apenas muda a visibilidade das janelas e não garante reaproveitamento do espaço reservado pelo Shell. A barra pode reaparecer por decisão do Windows. O programa não insiste em ocultá-la nesse caso. Se a interface principal e o auxiliar forem encerrados simultaneamente, use o comando independente --restore-taskbar. A operação depende da presença de um Shell funcional.
+
+A bancada confirmou a recuperação entre processos em duas janelas descartáveis. A ocultação das barras reais, reinício efetivo do Explorer, logon automático e dispositivos com mais de um monitor físico permanecem pendentes. Consulte [resultados e limites dos ensaios](TESTING.md).

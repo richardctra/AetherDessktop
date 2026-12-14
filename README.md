@@ -1,6 +1,28 @@
-# AetherDesktop · 0.6.0
+# AetherDesktop · 0.7.0
 
-Aplicativo WPF para personalizar a experiência do Windows. Esta versão inclui Central de controle, Launchpad, Aether Search, uma barra superior personalizável, um dock flutuante e preferências. A barra de tarefas permanece visível e o Explorer continua responsável pela área de trabalho.
+Aplicativo WPF para personalizar a experiência do Windows. Esta versão inclui Central de controle, Launchpad, Aether Search, uma barra superior personalizável, um dock flutuante e preferências. O Explorer continua responsável pela área de trabalho e a barra do Windows fica visível por padrão.
+
+## Segurança e recuperação
+
+Extraia **a pasta inteira** e mantenha **AetherDesktop.exe** e **AetherDesktop.Recovery.exe** juntos. Execute o primeiro. O segundo monitora a janela principal de forma independente. Em **Preferências → Recuperação**, confira o estado da proteção e o atalho de emergência.
+
+![Página de segurança e recuperação](docs/images/recovery.png)
+
+- **Ctrl + Alt + R** solicita a restauração da barra original e o fechamento do AetherDesktop. O processo auxiliar registra o atalho. Se a janela estiver travada, o auxiliar consegue mostrar a barra enquanto aguarda a interface responder. Também é possível escolher outra combinação antes de ocultar a barra.
+- **Ocultar a barra do Windows nesta sessão** exige um auxiliar conectado e um atalho registrado. A escolha dura apenas até o encerramento. Se o Explorer mudar ou o Windows voltar a exibir a barra, o aplicativo abre mão da ocultação. A ocultação automática do próprio Windows deve estar desligada para este recurso.
+- **Iniciar com o Windows** cria um atalho do usuário atual para abrir as preferências minimizadas. Vem desligado. Se um início automático terminar de forma inesperada, novas tentativas ficam pausadas. Abra o aplicativo manualmente em modo seguro, verifique o problema e use **Liberar próxima inicialização** quando desejar retomar.
+- A ocultação foi exercitada com duas janelas de teste em processos separados. A validação com reinício real do Explorer e múltiplos monitores físicos ainda está pendente. Para a primeira avaliação, mantenha a barra visível e confira o atalho.
+
+### Comandos de recuperação
+
+Execute na pasta extraída pelo PowerShell. A restauração também funciona enquanto a instância principal está aberta.
+
+| Comando | Efeito |
+| --- | --- |
+| `.\AetherDesktop.exe --restore-taskbar` | Solicita que o Windows mostre a barra e encerra a instância de comando. |
+| `.\AetherDesktop.Recovery.exe --restore-taskbar` | Faz a mesma restauração sem iniciar o aplicativo WPF. |
+| `.\AetherDesktop.exe --safe-mode` | Com a instância anterior fechada, abre apenas a tela de recuperação, sem dock, barra superior, ocultação da barra original ou atalhos globais ativos. Permite desativar o início automático e restaurar a barra. |
+| `.\AetherDesktop.exe --uninstall` | Prepara a remoção da edição portátil. Restaura a barra e remove o atalho de inicialização pertencente a esta cópia. Preserva os arquivos do aplicativo e os dados do usuário. |
 
 ## Central de controle
 
@@ -114,7 +136,7 @@ Use o símbolo A do dock inferior para abrir as preferências. A barra superior 
 1. Feche a versão anterior pelo X das preferências. Extraia o pacote inteiro em uma pasta local e abra **AetherDesktop.exe**. A edição win-x64 inclui o .NET Desktop 10.0.16. Dispensa instalador, conta, rede e privilégios administrativos. É uma compilação de avaliação sem assinatura digital.
 2. Em **Aparência**, escolha o tema e a cor. Mova o controle de opacidade para comparar o cartão do relógio sobre a paisagem. O dock também acompanha tema, destaque e opacidade sobre uma camada de contraste.
 3. Em **Idioma**, alterne entre português brasileiro e inglês. O salvamento é automático. **Restaurar padrões** também redefine o idioma conforme o sistema.
-4. Feche pelo X ou Alt+F4. Uma segunda execução termina se a primeira ainda estiver aberta. Para retirar a edição portátil, feche o programa e remova a pasta extraída. Os dados do usuário ficam separados.
+4. Feche pelo X ou Alt+F4. Uma segunda execução termina se a primeira ainda estiver aberta. Para retirar a edição portátil, feche o programa, execute o comando de preparação para remoção acima, confira o estado da barra e depois remova a pasta extraída. Os dados do usuário ficam separados.
 
 O teste local ocorreu no Windows 10 Home 22H2 x64, build 19045.6466. Consulte [compatibilidade e limites de suporte](docs/COMPATIBILITY.md) antes de distribuir.
 
@@ -131,9 +153,10 @@ dotnet test --solution AetherDesktop.sln -c Release --no-build
 dotnet run --project src/AetherDesktop.App -c Release --no-build
 ```
 
-Para reproduzir o pacote local, execute o comando abaixo. O executável gerado se chama AetherDesktop.App.exe e pode ser renomeado para AetherDesktop.exe. Inclua a licença, os avisos de terceiros e docs/licenses ao distribuir. A compressão permanece no ZIP externo. Essa configuração reduziu a memória residente nas [medições locais](docs/TESTING.md). Após publicar, restaure novamente a solução no modo bloqueado antes de usar --no-restore.
+Para reproduzir o pacote local, publique os dois projetos. Renomeie AetherDesktop.App.exe para AetherDesktop.exe e mantenha AetherDesktop.Recovery.exe ao lado. Inclua a licença, os avisos de terceiros e docs/licenses ao distribuir. A compressão permanece no ZIP externo. Essa configuração reduziu a memória residente nas [medições locais](docs/TESTING.md). Após publicar, restaure novamente a solução no modo bloqueado antes de usar --no-restore.
 
 ```powershell
+dotnet publish src/AetherDesktop.Recovery -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=false -p:DebugType=None -p:NuGetLockFilePath=obj/portable.lock.json -o artifacts/win-x64
 dotnet publish src/AetherDesktop.App -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=false -p:DebugType=None -p:NuGetLockFilePath=obj/portable.lock.json -o artifacts/win-x64
 ```
 

@@ -1,4 +1,7 @@
 using System.Globalization;
+using AetherDesktop.App.Modules.Recovery;
+using AetherDesktop.Core.Recovery;
+using AetherDesktop.Windows.Recovery;
 using AetherDesktop.App.Modules.ControlCenter;
 using AetherDesktop.Windows.ControlCenter;
 using AetherDesktop.App.Modules.Search;
@@ -25,23 +28,71 @@ namespace AetherDesktop.App;
 
 public partial class App : Application
 {
+    private RecoveryViewModel? recovery;
     private Mutex? instance;
     private ServiceProvider? services;
 
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        var system = CultureInfo.CurrentUICulture;
+        var theme = new ThemeManager(Resources);
+        theme.Apply(DesktopSettings.Defaults(system));
+        var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AetherDesktop");
+        var startup = StartupShortcut.ForUser();
+        var guard = new StartupGuard(root);
+        if (e.Args is ["--restore-taskbar"] or ["--uninstall"])
+        {
+            var restored = await Task.Run(() => ExplorerTaskbar.Restore());
+            if (e.Args[0] == "--uninstall")
+            {
+                var state = await Task.Run(startup.Read);
+                if (state == StartupState.On) state = await Task.Run(() => startup.Set(false));
+                restored &= state is StartupState.Off or StartupState.Previous;
+            }
+            Shutdown(restored ? 0 : 1);
+            return;
+        }
+        bool automatic = e.Args is ["--startup"];
+        bool safe = e.Args is ["--safe-mode"];
         instance = new Mutex(false, @"Local\AetherDesktop-6f41bd60-8d29-4046-a48e-6a16b82c6214", out var first);
         if (!first)
         {
+            if (safe)
+            {
+                await Task.Run(() => ExplorerTaskbar.Restore());
+                MessageBox.Show((string)Resources["RRunning"], "AetherDesktop");
+            }
             Shutdown();
             return;
         }
 
-        var system = CultureInfo.CurrentUICulture;
-        var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AetherDesktop");
-        var theme = new ThemeManager(Resources);
-        theme.Apply(DesktopSettings.Defaults(system));
+        if (automatic && !guard.TryBegin())
+        {
+            Shutdown();
+            return;
+        }
+        if (safe || !automatic && guard.Blocked)
+        {
+            recovery = new(null, startup, guard, false);
+            var pane = new RecoveryPane { DataContext = recovery, Margin = new Thickness(18) };
+            MainWindow = new Window
+            {
+                Title = "AetherDesktop · " + (string)Resources["RSafe"],
+                Background = (System.Windows.Media.Brush)Resources["Base"],
+                Content = new System.Windows.Controls.ScrollViewer
+                {
+                    Content = pane, VerticalScrollBarVisibility = System.Windows.Controls.ScrollBarVisibility.Auto
+                },
+                Width = Math.Min(SystemParameters.WorkArea.Width, 590),
+                Height = Math.Min(SystemParameters.WorkArea.Height, 450),
+                WindowStartupLocation = WindowStartupLocation.CenterScreen
+            };
+            ShutdownMode = ShutdownMode.OnMainWindowClose;
+            MainWindow.Show();
+            await recovery.InitializeAsync();
+            return;
+        }
         try
         {
             try
@@ -112,10 +163,14 @@ public partial class App : Application
             await launcher.InitializeAsync();
             settings.AttachLaunchpad(launcher, services.GetRequiredService<LaunchpadWindow>);
             settings.AttachCenter(services.GetRequiredService<ControlCenterViewModel>(), services.GetRequiredService<ControlCenterWindow>);
+            recovery = new(model, startup, guard, automatic);
+            settings.AttachRecovery(recovery);
             bar.Attach();
             ShutdownMode = ShutdownMode.OnMainWindowClose;
+            if (automatic) MainWindow.WindowState = WindowState.Minimized;
             MainWindow.Show();
             dock.Show();
+            await recovery.InitializeAsync();
         }
         catch (Exception error)
         {
@@ -125,8 +180,15 @@ public partial class App : Application
         }
     }
 
+    protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
+    {
+        base.OnSessionEnding(e);
+        if (!e.Cancel) recovery?.EndSession();
+    }
+
     protected override void OnExit(ExitEventArgs e)
     {
+        recovery?.Dispose();
         services?.Dispose();
         Log.CloseAndFlush();
         instance?.Dispose();

@@ -19,6 +19,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AetherDesktop.Integration.T
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AetherDesktop.Windows", "src\AetherDesktop.Windows\AetherDesktop.Windows.csproj", "{F92BE47D-D7CB-4090-8004-90A4D0AE87C4}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AetherDesktop.Recovery", "src\AetherDesktop.Recovery\AetherDesktop.Recovery.csproj", "{C0223E18-96D2-4B3A-910C-E53C3B7EDAA4}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -101,6 +103,18 @@ Global
 		{F92BE47D-D7CB-4090-8004-90A4D0AE87C4}.Release|x64.Build.0 = Release|Any CPU
 		{F92BE47D-D7CB-4090-8004-90A4D0AE87C4}.Release|x86.ActiveCfg = Release|Any CPU
 		{F92BE47D-D7CB-4090-8004-90A4D0AE87C4}.Release|x86.Build.0 = Release|Any CPU
+		{C0223E18-96D2-4B3A-910C-E53C3B7EDAA4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C0223E18-96D2-4B3A-910C-E53C3B7EDAA4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C0223E18-96D2-4B3A-910C-E53C3B7EDAA4}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{C0223E18-96D2-4B3A-910C-E53C3B7EDAA4}.Debug|x64.Build.0 = Debug|Any CPU
+		{C0223E18-96D2-4B3A-910C-E53C3B7EDAA4}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{C0223E18-96D2-4B3A-910C-E53C3B7EDAA4}.Debug|x86.Build.0 = Debug|Any CPU
+		{C0223E18-96D2-4B3A-910C-E53C3B7EDAA4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C0223E18-96D2-4B3A-910C-E53C3B7EDAA4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C0223E18-96D2-4B3A-910C-E53C3B7EDAA4}.Release|x64.ActiveCfg = Release|Any CPU
+		{C0223E18-96D2-4B3A-910C-E53C3B7EDAA4}.Release|x64.Build.0 = Release|Any CPU
+		{C0223E18-96D2-4B3A-910C-E53C3B7EDAA4}.Release|x86.ActiveCfg = Release|Any CPU
+		{C0223E18-96D2-4B3A-910C-E53C3B7EDAA4}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -112,5 +126,6 @@ Global
 		{E0FE960B-2762-40F5-B850-A481D15693D3} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{A3729304-FEEC-44E8-A645-BD0F9D2BD44F} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{F92BE47D-D7CB-4090-8004-90A4D0AE87C4} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{C0223E18-96D2-4B3A-910C-E53C3B7EDAA4} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 	EndGlobalSection
 EndGlobal

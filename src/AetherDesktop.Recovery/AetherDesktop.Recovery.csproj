@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <ApplicationIcon>../AetherDesktop.App/Assets/Aether.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../AetherDesktop.Core/AetherDesktop.Core.csproj" />
+    <Compile Include="../AetherDesktop.Windows/Recovery/ExplorerTaskbar.cs" Link="ExplorerTaskbar.cs" />
+    <Compile Include="../AetherDesktop.Windows/Recovery/ShellDiscovery.cs" Link="ShellDiscovery.cs" />
+  </ItemGroup>
+</Project>

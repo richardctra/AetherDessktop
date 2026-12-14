@@ -1,6 +1,13 @@
 # Histórico
 
-## 0.6.0 · 13 de dezembro de 2026 · Avaliação local
+## 0.7.0 · 13 de dezembro de 2026 · Avaliação local
+
+- Processo independente AetherDesktop.Recovery.exe com atalho de emergência configurável, supervisão da interface e restauração da barra em caso de desconexão ou travamento.
+- Página de segurança e recuperação em português e inglês. A ocultação da barra original é opcional e restrita à sessão. O início automático exige ativação pelo usuário e tem proteção contra ciclos de falha.
+- Modo seguro, restauração por linha de comando e preparação para remover a versão portátil.
+- Bancada de duas janelas descartáveis para testar a recuperação entre processos sem interferir no Explorer.
+
+## 0.6.0 · 13 de dezembro de 2026 · Aprovada
 
 - Central de controle pelo ícone da barra superior, pelas preferências ou por Ctrl + Alt + C. Atalho personalizável com detecção de conflito e restauração.
 - Volume, mudo, saída atual, brilho de telas compatíveis e comandos da sessão de mídia. A Central compartilha a sessão com a barra.

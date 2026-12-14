@@ -151,3 +151,44 @@ O teste do portátil enviou WM_HOTKEY à janela de preferências para abrir e fe
 | Compilação final | 2,608 s | 128 ms | 0,959% | 206,12 MiB |
 
 Os arquivos JSON de configuração ficaram inalterados nos dois ensaios. A memória ficou acima da meta de 150 MB. Essas amostras curtas não certificam as metas de desempenho. FPS não foi medido. A abertura por mensagem não substitui a validação com teclado físico.
+
+## 0.7.0 · Integração e recuperação em 13/12/2026
+
+Na raiz da solução em uma sessão gráfica Windows x64, compile com os comandos do README. Para reproduzir a suíte ampliada na bancada em pt-BR, use um perfil de teste com os aplicativos nativos, sensores, AppBar e os atalhos disponíveis.
+
+```powershell
+$env:AETHER_TEST_RECOVERY = '1'
+$env:AETHER_TEST_CENTER = '1'
+$env:AETHER_TEST_LAUNCHPAD = '1'
+$env:AETHER_TEST_ZONES = '1'
+$env:AETHER_TEST_APPBAR = '1'
+dotnet test --solution AetherDesktop.sln -c Release --no-build
+dotnet restore tests/RecoveryLab --locked-mode
+dotnet run --project tests/RecoveryLab -c Release --no-restore
+```
+
+O build Release terminou sem avisos nem erros. Foram aprovados 113 casos do núcleo e persistência e um cenário WPF. Este confirmou o auxiliar, a troca e restauração do atalho, a rejeição de conflito e a criação e retirada de um .lnk em pasta temporária. Um arquivo alheio de mesmo nome foi preservado. O perfil real permaneceu inalterado.
+
+Antes da implementação da ocultação, o processo separado foi exercitado com a barra visível. Recusou o protocolo de ocultação antes de registrar a tecla. A saída normal, a desconexão do canal, a mensagem de emergência e a interrupção dos sinais produziram os códigos 0, 2, 4 e 3, respectivamente.
+
+### Bancada de processos RecoveryLab
+
+Projeto separado da solução principal. Reutiliza os fontes do auxiliar, cliente, controle de visibilidade e restauração. A descoberta do Shell é substituída na compilação por localização restrita a duas janelas fora da tela do processo de teste, identificadas por GUID e PID. O executável do laboratório é exclusivo dos testes. Nunca o copie para a distribuição.
+
+| Caso | Observação |
+| --- | --- |
+| Saída normal | As duas janelas ficaram ocultas e voltaram antes do fim da sessão. |
+| Processo encerrado abruptamente | A saída com código 11 interrompeu o processo de teste sem executar a limpeza normal. O auxiliar restaurou as janelas. |
+| Interface sem sinais | Após o limite de oito segundos, as duas janelas voltaram. |
+| Emergência | A mensagem WM_HOTKEY foi enviada diretamente à thread do auxiliar e as duas janelas voltaram. |
+| Janela primária recriada | O identificador mudou enquanto a secundária estava oculta. Ao fim as duas estavam visíveis. |
+
+### Portátil
+
+O processo principal exibiu as três janelas em 2,998 s, em amostragem a cada 120 ms. O auxiliar funcionou sem janela visível. Uma segunda instância terminou com código zero. Após minimizar as preferências, esperar quatro segundos e medir por 12 segundos, a CPU combinada normalizada foi 1,121%. Os conjuntos residentes foram 181,75 MiB do aplicativo e 24,37 MiB do auxiliar. A soma de 206,12 MiB pode conter páginas compartilhadas. CPU e memória excederam as metas nesta amostra.
+
+A mensagem de emergência no auxiliar encerrou os dois processos. A área útil retornou de 32 para 0 no topo e os JSON de configuração conservaram os hashes. Ambos os comandos --restore-taskbar terminaram com código zero. O modo seguro exibiu somente a janela de recuperação e nenhum auxiliar. A barra real permaneceu visível.
+
+### Validação pendente no Windows
+
+Em uma sessão de teste descartável, verificar o teclado físico, o comportamento de ocultação e restauração das barras reais, alterações de monitores e a recuperação após uma recriação do Shell. Não encerrar o Explorer para simular uma interface alternativa. Validar logon com atalho consentido, logoff, suspensão, retomada, modo seguro após falha e remoção com --uninstall. Conferir que um atalho alheio e as configurações locais são preservados. A bancada não alterou a pasta Startup real.

@@ -30,6 +30,7 @@ public sealed partial class SettingsViewModel(ISettingsStore store, ThemeManager
     public string Version => $"v{typeof(SettingsViewModel).Assembly.GetName().Version!.ToString(3)}";
     public IReadOnlyList<string> Colors => DesktopSettings.Palette;
     public string Accent { get => current.Accent; set { if (value != null) Update(current with { Accent = value }); } }
+    public Shortcut EmergencyShortcut { get => current.EmergencyShortcut; set => Update(current with { EmergencyShortcut = value }); }
     public Shortcut CenterShortcut { get => current.CenterShortcut; set => Update(current with { CenterShortcut = value }); }
     public int Opacity { get => current.Opacity; set => Update(current with { Opacity = value }); }
     public bool IsDark { get => current.Theme == "Dark"; set { if (value) Update(current with { Theme = "Dark" }); } }
@@ -65,7 +66,7 @@ public sealed partial class SettingsViewModel(ISettingsStore store, ThemeManager
     }
 
     [RelayCommand]
-    private void Reset() => Update(DesktopSettings.Defaults(system) with { CenterShortcut = current.CenterShortcut });
+    private void Reset() => Update(DesktopSettings.Defaults(system) with { CenterShortcut = current.CenterShortcut, EmergencyShortcut = current.EmergencyShortcut });
 
     private void Update(DesktopSettings next)
     {

@@ -66,8 +66,17 @@
 - [x] Ler o estado dos dispositivos sem alterar suas configurações nos testes.
 - [ ] Validar alterações físicas de som e tela, Wi-Fi e Bluetooth com adaptadores disponíveis, permissão negada, saídas USB e HDMI, monitores externos e DPI misto.
 - [ ] Confirmar as ações de transporte em players distintos, testar atalhos físicos e repetir medições de consumo.
-- [ ] Aguardar aprovação da 0.6.0 antes da publicação e da etapa de recuperação.
+- [x] Publicar a 0.6.0 aprovada e verificar a tag v0.6.0.
+
+## Integração e recuperação · 0.7.0
+
+- [x] Atalho independente e configurável. Restringir o canal ao usuário e à sessão e verificar os processos.
+- [x] Confirmar modo seguro, comandos de restauração, instância única, bloqueio de tentativas e atalho de início em diretório temporário.
+- [x] Validar a recuperação de duas janelas isoladas em saída normal, término abrupto, demora, emergência e substituição do identificador da janela primária.
+- [ ] Verificar em sessão descartável com o Shell real, telas adicionais, teclado físico, logon, suspensão, retomada e logoff. Manter ocultação e início automático desligados por padrão.
+- [ ] Reduzir consumo de CPU e RAM, medir em execuções prolongadas e reavaliar o orçamento do auxiliar.
+- [ ] Aguardar aprovação para publicar a 0.7.0 e iniciar Personalização avançada.
 
 ## Portões posteriores
 
-Antes de ocultar a barra, testar Recovery em processo independente, IPC restrito, saída normal, crash, travamento, reinício do Explorer, atalho de emergência, modo seguro e desinstalação. Antes de distribuir, validar instalação, licenças, privacidade, metas de desempenho e matriz de compatibilidade. Consulte [ROADMAP.md](ROADMAP.md) para as demais versões.
+Antes de recomendar a ocultação no uso diário, validar o comportamento do Explorer, de seus monitores e da inicialização no Windows em uma bancada dedicada. Antes de distribuir, validar instalação, licenças, privacidade, metas de desempenho e matriz de compatibilidade. Consulte [ROADMAP.md](ROADMAP.md) para as demais versões.

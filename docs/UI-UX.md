@@ -88,3 +88,11 @@ Quando uma sessão está disponível, o cartão inferior mostra as informações
 Ao abrir pelo ícone, o ponteiro pode cruzar o espaço entre o ícone e o painel. A tolerância é de 180 ms e o arraste do controle mantém a janela aberta. Ao abrir por teclado, é possível usar Tab e as setas com o ponteiro em outro local. Esc, o X e a perda de foco fecham o painel. Durante uma solicitação de acesso a rádio, o painel aguarda a resposta.
 
 ![Preferências da Central de controle](images/center-settings.png)
+
+## Segurança e recuperação · 0.7.0
+
+A página Recuperação mostra o estado do auxiliar, o botão de restauração, a opção de ocultar a barra nesta sessão, o atalho de emergência e a opção de iniciar com o Windows. Um conflito preserva a última combinação válida. Durante a ocultação, o campo de atalho permanece bloqueado. Restaure a barra para alterá-lo.
+
+![Proteção ativa e opções de recuperação](images/recovery.png)
+
+O modo seguro usa a mesma seção de recuperação em uma janela independente. Omite a ocultação da barra e a edição de atalhos. Permite retirar o atalho de início automático e liberar a próxima inicialização após uma falha.

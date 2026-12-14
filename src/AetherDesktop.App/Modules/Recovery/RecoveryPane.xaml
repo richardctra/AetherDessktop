@@ -1,0 +1,97 @@
+<UserControl x:Class="AetherDesktop.App.Modules.Recovery.RecoveryPane"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  Foreground="{DynamicResource Ink}" FontSize="14">
+  <UserControl.Resources>
+    <Style x:Key="Explanation" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+      <Setter Property="LineHeight" Value="19"/>
+      <Setter Property="Margin" Value="0,4,0,0"/>
+      <Setter Property="FontSize" Value="13"/>
+    </Style>
+    <Style x:Key="Problem" TargetType="TextBlock" BasedOn="{StaticResource Explanation}">
+      <Setter Property="Foreground" Value="{DynamicResource Warning}"/>
+    </Style>
+    <Style x:Key="Section" TargetType="Border" BasedOn="{StaticResource Card}">
+      <Setter Property="Padding" Value="17,11,17,13"/>
+      <Setter Property="Margin" Value="0,0,0,10"/>
+    </Style>
+  </UserControl.Resources>
+  <StackPanel>
+    <Border Style="{StaticResource Section}">
+      <StackPanel>
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Command="{Binding RestoreCommand}" Content="{DynamicResource RRestore}"
+                  Foreground="{DynamicResource Highlight}" Background="{DynamicResource Tint}">
+            <Button.Style>
+              <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                <Style.Triggers><DataTrigger Binding="{Binding Busy}" Value="True"><Setter Property="IsEnabled" Value="False"/></DataTrigger></Style.Triggers>
+              </Style>
+            </Button.Style>
+          </Button>
+          <TextBlock Text="&#xEA18;" FontFamily="Segoe MDL2 Assets" FontSize="21" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{DynamicResource Highlight}"/>
+          <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,8,0">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock">
+                <Setter Property="Text" Value="{DynamicResource ROff}"/>
+                <Setter Property="Foreground" Value="{DynamicResource Warning}"/>
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding Registered}" Value="True">
+                    <Setter Property="Text" Value="{DynamicResource RReady}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource Success}"/>
+                  </DataTrigger>
+                  <DataTrigger Binding="{Binding Busy}" Value="True">
+                    <Setter Property="Text" Value="{DynamicResource RWaiting}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+                  </DataTrigger>
+                  <DataTrigger Binding="{Binding Safe}" Value="True">
+                    <Setter Property="Text" Value="{DynamicResource RSafe}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
+        </DockPanel>
+        <TextBlock Style="{StaticResource Explanation}" Text="{DynamicResource RSafeHint}" Visibility="{Binding Safe, Converter={StaticResource VisibleIf}}"/>
+        <StackPanel Visibility="{Binding Normal, Converter={StaticResource VisibleIf}}">
+          <CheckBox Style="{StaticResource DockToggle}" Content="{DynamicResource RHide}" Margin="0,5,0,0"
+                    IsChecked="{Binding Hidden, Mode=OneWay}" Command="{Binding ToggleBarCommand}" IsEnabled="{Binding CanHide}"/>
+          <TextBlock Style="{StaticResource Explanation}" Text="{DynamicResource RHint}"/>
+        </StackPanel>
+        <TextBlock Style="{StaticResource Problem}" Text="{DynamicResource RFail}" Visibility="{Binding Failed, Converter={StaticResource VisibleIf}}"/>
+        <TextBlock Style="{StaticResource Explanation}" Foreground="{DynamicResource Success}" Text="{DynamicResource RRestored}" Visibility="{Binding Restored, Converter={StaticResource VisibleIf}}"/>
+      </StackPanel>
+    </Border>
+    <Border Style="{StaticResource Section}" Visibility="{Binding Normal, Converter={StaticResource VisibleIf}}">
+      <StackPanel>
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Command="{Binding ResetKeyCommand}" IsEnabled="{Binding CanChangeKey}" Content="{DynamicResource LPReset}"/>
+          <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" Text="{DynamicResource RHotkey}"/>
+          <TextBox x:Name="EmergencyKey" Margin="12,0" IsReadOnly="True" Width="150" HorizontalAlignment="Left"
+                   Text="{Binding KeyText, Mode=OneWay}" IsEnabled="{Binding CanChangeKey}" TextAlignment="Center"
+                   Padding="4" Background="{DynamicResource Base}" Foreground="{DynamicResource Ink}"
+                   BorderBrush="{DynamicResource Track}" VerticalContentAlignment="Center"
+                   AutomationProperties.Name="{DynamicResource RHotkey}" PreviewKeyDown="CaptureKey"/>
+        </DockPanel>
+        <TextBlock Style="{StaticResource Explanation}" Text="{DynamicResource RKeyHint}"/>
+        <TextBlock Style="{StaticResource Problem}" Text="{DynamicResource RConflict}" Visibility="{Binding Conflict, Converter={StaticResource VisibleIf}}"/>
+      </StackPanel>
+    </Border>
+    <Border Style="{StaticResource Section}">
+      <StackPanel>
+        <CheckBox Style="{StaticResource DockToggle}" Content="{DynamicResource RStartup}" IsEnabled="{Binding CanStart}"
+                  IsChecked="{Binding StartupEnabled, Mode=OneWay}" Command="{Binding ToggleStartupCommand}"/>
+        <TextBlock Style="{StaticResource Explanation}" Text="{DynamicResource RStartHint}"/>
+        <TextBlock Style="{StaticResource Problem}" Text="{DynamicResource RStartupError}" Visibility="{Binding StartupError, Converter={StaticResource VisibleIf}}"/>
+        <TextBlock Style="{StaticResource Problem}" Text="{DynamicResource RPrevious}" Visibility="{Binding Previous, Converter={StaticResource VisibleIf}}"/>
+        <StackPanel Visibility="{Binding Blocked, Converter={StaticResource VisibleIf}}">
+          <TextBlock Style="{StaticResource Problem}" Text="{DynamicResource RBlocked}"/>
+          <Button Content="{DynamicResource RReset}" Margin="0,9,0,0" Command="{Binding ResetGuardCommand}" IsEnabled="{Binding CanReset}" HorizontalAlignment="Left"/>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+    <TextBlock Style="{StaticResource Explanation}" Text="{DynamicResource RManual}" Visibility="{Binding Normal, Converter={StaticResource VisibleIf}}"/>
+  </StackPanel>
+</UserControl>

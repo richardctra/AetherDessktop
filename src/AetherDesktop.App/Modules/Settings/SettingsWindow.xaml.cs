@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using AetherDesktop.App.Modules.Recovery;
 using AetherDesktop.App.Modules.ControlCenter;
 using AetherDesktop.App.Modules.Search;
 using AetherDesktop.App.Modules.Launchpad;
@@ -16,6 +17,14 @@ public partial class SettingsWindow : Window
 {
     private readonly SettingsViewModel model;
     private readonly DispatcherTimer clock = new();
+    private RecoveryViewModel? recovery;
+    public void AttachRecovery(RecoveryViewModel value)
+    {
+        recovery = value;
+        RecoveryArea.DataContext = value;
+        recovery.Emergency += Close;
+    }
+
     private bool closing;
     private bool ready;
     private DockWindow? dock;
@@ -190,6 +199,7 @@ public partial class SettingsWindow : Window
         }
         IsEnabled = false;
         if (dock != null) dock.IsEnabled = false;
+        if (recovery != null) await recovery.ShutdownAsync();
         centerWindow?.Shutdown();
         center?.Dispose();
         launchWindow?.ShutdownLaunchpad();

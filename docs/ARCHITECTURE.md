@@ -1,4 +1,4 @@
-# Arquitetura · 0.6.0
+# Arquitetura · 0.7.0
 
 ## Limites dos projetos
 
@@ -8,6 +8,7 @@
 | AetherDesktop.Infrastructure | Persistência local e migração de documentos | Core |
 | AetherDesktop.Windows | Janelas, Shell, ícones, sensores, contadores e mídia | Core |
 | AetherDesktop.App | Composição, ciclo de vida, WPF, temas e MVVM | Core, Infrastructure e Windows |
+| AetherDesktop.Recovery | Atalho, supervisão e restauração independente | Core e arquivos de integração com o Shell compartilhados na compilação |
 | AetherDesktop.Core.Tests | Testes do núcleo e do armazenamento em diretórios temporários | Core e Infrastructure |
 | AetherDesktop.Integration.Tests | Teste de janela real em STA com Dispatcher | App |
 
@@ -133,3 +134,15 @@ A janela cria um token por abertura. Ao fechar, cancela as consultas e libera o 
 - Cada LevelControl serializa as operações do dispositivo, agrupa alterações rápidas por 70 ms e ignora leituras antigas. Abrir o painel e atualizar o valor visual não iniciam gravações. Os identificadores de hardware são transitórios.
 - Connections consulta a classificação de conexão do Windows e [Radio.GetRadiosAsync](https://learn.microsoft.com/en-us/uwp/api/windows.devices.radios.radio.getradiosasync?view=winrt-26100). Para cada tipo, apenas um rádio com estado explícito ligado ou desligado permite a tentativa de troca. O clique solicita [permissão](https://learn.microsoft.com/en-us/uwp/api/windows.devices.radios.radio.requestaccessasync?view=winrt-26100) e o aplicativo verifica o estado após [SetStateAsync](https://learn.microsoft.com/en-us/uwp/api/windows.devices.radios.radio.setstateasync?view=winrt-26100).
 - O Core restringe a navegação a uma lista de [páginas do Windows](https://learn.microsoft.com/en-us/windows/apps/develop/launch/launch-settings). A troca da saída padrão e a seleção do modo do Assistente de foco ocorrem nas páginas Som e Assistente de foco. O aplicativo mantém as configurações do Windows sob controle do usuário.
+
+## 0.7.0 · Integração e recuperação
+
+O cliente abre um canal nomeado com GUID aleatório e [PipeOptions.CurrentUserOnly](https://learn.microsoft.com/en-us/dotnet/api/system.io.pipes.pipeoptions?view=net-10.0). O cliente confirma o [PID do auxiliar](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-getnamedpipeclientprocessid). O auxiliar verifica o PID do servidor com [GetNamedPipeServerProcessId](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-getnamedpipeserverprocessid) e compara a sessão do processo com a própria. O protocolo recebe pacotes de três bytes com operação, modificadores e tecla. Não transporta caminhos, comandos de terminal nem identificadores de janelas.
+
+O Dispatcher envia um sinal a cada segundo. AetherDesktop.Recovery.exe roda fora do WPF e registra [RegisterHotKey](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-registerhotkey) na própria thread. Aguarda leitura do canal e mensagens do teclado. Sem sinais por oito segundos, com saída inesperada, perda do canal ou mudança no conjunto protegido de janelas, encerra a supervisão e solicita a restauração. O cliente também observa o fim do auxiliar fora do Dispatcher e tenta restaurar as janelas quando detém a ocultação.
+
+O aplicativo principal só aceita ocultação a pedido do usuário. Exige confirmação do auxiliar, registro do atalho, barra primária visível, barras secundárias visíveis e ocultação automática do Windows desligada. [EnumWindows](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-enumwindows) localiza as classes Shell_TrayWnd e Shell_SecondaryTrayWnd. O proprietário deve coincidir com o processo da [janela do Shell](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getshellwindow). O conjunto de identificadores e PIDs é comparado durante a supervisão. O controle usa [ShowWindowAsync](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-showwindowasync) e confere a visibilidade. A barra superior continua tratando TaskbarCreated para renovar a reserva de área útil.
+
+A edição de desenvolvimento carrega o auxiliar da subpasta Recovery. A edição portátil usa dois executáveis independentes na mesma pasta. O modo seguro cria somente a janela de recuperação. O argumento de restauração é processado antes do mutex de instância única.
+
+A inicialização automática usa um [atalho do Shell](https://learn.microsoft.com/en-us/windows/win32/shell/links) na pasta Startup do usuário. A gestão verifica a descrição e os argumentos do atalho. Uma sessão iniciada por --startup cria recovery/startup.pending no diretório local do aplicativo. A saída regular ou encerramento de sessão limpa o marcador. Se a sessão anterior falhar, a próxima tentativa automática termina e a abertura manual leva ao modo seguro. O usuário pode rearmar a inicialização pela interface.

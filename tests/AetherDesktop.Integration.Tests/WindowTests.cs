@@ -8,6 +8,9 @@ using AetherDesktop.Core.Search;
 using AetherDesktop.Infrastructure.Search;
 using AetherDesktop.Windows.Search;
 using AetherDesktop.App.Modules.MenuBar;
+using AetherDesktop.App.Modules.Recovery;
+using AetherDesktop.Core.Recovery;
+using AetherDesktop.Windows.Recovery;
 using AetherDesktop.App.Modules.ControlCenter;
 using AetherDesktop.Windows.ControlCenter;
 using System.Windows.Controls.Primitives;
@@ -122,6 +125,9 @@ public class WindowTests
                 Left = -20000, Top = -20000, ShowActivated = false, IsHitTestVisible = false, Topmost = false
             };
             window.AttachCenter(center, () => panel);
+            var startup = new StartupShortcut(root.FullName, Path.Combine(AppContext.BaseDirectory, "AetherDesktop.App.exe"));
+            using var recovery = new RecoveryViewModel(model, startup, new StartupGuard(root.FullName), false);
+            window.AttachRecovery(recovery);
             window.Left = -20000;
             window.Top = -20000;
             window.Show();
@@ -215,6 +221,43 @@ public class WindowTests
             Render(window, "center-settings-en");
             navigation.SelectedIndex = 7;
             Assert.Equal(7, model.Page);
+            model.IsPortuguese = true;
+            Assert.True(((RecoveryPane)window.FindName("RecoveryArea")).IsVisible);
+            if (Environment.GetEnvironmentVariable("AETHER_TEST_RECOVERY") == "1")
+            {
+                await recovery.InitializeAsync();
+                Assert.True(recovery.Connected);
+                Assert.True(recovery.Registered);
+                Assert.False(recovery.Hidden);
+                Assert.False(recovery.StartupEnabled);
+                await model.FlushAsync();
+                Render(window, "recovery");
+                var original = model.EmergencyShortcut;
+                await recovery.SetKeyAsync(new Shortcut(3, 76));
+                Assert.True(recovery.Conflict);
+                Assert.Equal(original, model.EmergencyShortcut);
+                await recovery.SetKeyAsync(new Shortcut(7, 88));
+                Assert.False(recovery.Conflict);
+                Assert.Equal(new Shortcut(7, 88), model.EmergencyShortcut);
+                await recovery.SetKeyAsync(original);
+                Assert.False(recovery.Conflict);
+                await recovery.ToggleStartupCommand.ExecuteAsync(null);
+                Assert.True(recovery.StartupEnabled);
+                Assert.Equal(StartupState.On, startup.Read());
+                await recovery.ToggleStartupCommand.ExecuteAsync(null);
+                Assert.False(recovery.StartupEnabled);
+                Assert.Equal(StartupState.Off, startup.Read());
+                Assert.True(ExplorerTaskbar.Visible(ExplorerTaskbar.Snapshot()));
+                File.WriteAllText(Path.Combine(root.FullName, "AetherDesktop.lnk"), "unrelated");
+                Assert.Equal(StartupState.Unavailable, startup.Set(false));
+                Assert.Equal("unrelated", File.ReadAllText(Path.Combine(root.FullName, "AetherDesktop.lnk")));
+                model.IsEnglish = true;
+                await model.FlushAsync();
+                Render(window, "recovery-en");
+            }
+            model.IsEnglish = true;
+            navigation.SelectedIndex = 8;
+            Assert.Equal(8, model.Page);
             navigation.SelectedIndex = 0;
             ((RadioButton)window.FindName("LightOption")).IsChecked = true;
             ((ListBox)window.FindName("ColorOptions")).SelectedIndex = 2;

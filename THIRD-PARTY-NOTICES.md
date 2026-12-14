@@ -37,3 +37,7 @@ Nenhuma nova dependência de terceiros foi adicionada. O Launchpad consulta loca
 ## Central de controle · 0.6.0
 
 A integração usa as APIs fornecidas pelo Windows e as referências do SDK já presentes no projeto. Nenhum novo pacote foi incluído nesta etapa.
+
+## Integração e recuperação · 0.7.0
+
+O auxiliar AetherDesktop.Recovery.exe é distribuído com o runtime .NET 10 para Windows x64. Aplicam-se os mesmos avisos e a licença do runtime incluídos em docs/licenses. Não foram adicionadas bibliotecas de terceiros. A bancada RecoveryLab é destinada aos testes do código-fonte.

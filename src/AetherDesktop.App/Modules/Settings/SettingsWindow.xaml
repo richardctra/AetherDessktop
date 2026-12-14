@@ -1,5 +1,6 @@
 <Window x:Class="AetherDesktop.App.Modules.Settings.SettingsWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:recovery="clr-namespace:AetherDesktop.App.Modules.Recovery"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="AetherDesktop" Width="936" Height="646" MinWidth="776" MinHeight="450"
     Background="{DynamicResource Base}" Foreground="{DynamicResource Ink}" FontFamily="Segoe UI" FontSize="14"
@@ -66,6 +67,12 @@
             <StackPanel Orientation="Horizontal">
               <TextBlock Style="{StaticResource Icon}" Text="&#xE9E9;"/>
               <TextBlock Text="{DynamicResource CCTitle}"/>
+            </StackPanel>
+          </ListBoxItem>
+          <ListBoxItem AutomationProperties.Name="{DynamicResource RNav}">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Style="{StaticResource Icon}" Text="&#xEA18;"/>
+              <TextBlock Text="{DynamicResource RNav}"/>
             </StackPanel>
           </ListBoxItem>
           <ListBoxItem AutomationProperties.Name="{DynamicResource About}">
@@ -416,6 +423,19 @@
                   </Style.Triggers>
                 </Style>
               </StackPanel.Style>
+              <TextBlock Style="{StaticResource Heading}" Text="{DynamicResource RTitle}"/>
+              <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource RIntro}"/>
+              <recovery:RecoveryPane x:Name="RecoveryArea"/>
+            </StackPanel>
+            <StackPanel>
+              <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                  <Setter Property="Visibility" Value="Collapsed"/>
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding Page}" Value="8"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </StackPanel.Style>
               <TextBlock Style="{StaticResource Heading}" Text="{DynamicResource About}"/>
               <Border Style="{StaticResource Card}" Margin="0,20,0,0" Padding="24">
                 <StackPanel>
@@ -544,7 +564,8 @@
             <Button x:Name="ResetButton" HorizontalAlignment="Left" Command="{Binding ResetCommand}" IsEnabled="{Binding CanEdit}" BorderThickness="1">
               <Button.Style>
                 <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                  <Style.Triggers><DataTrigger Binding="{Binding Page}" Value="6"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+                  <Style.Triggers><DataTrigger Binding="{Binding Page}" Value="6"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                  <DataTrigger Binding="{Binding Page}" Value="7"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
                 </Style>
               </Button.Style>
               <StackPanel Orientation="Horizontal">

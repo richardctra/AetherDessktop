@@ -9,4 +9,10 @@
     <PackageReference Include="xunit.v3" Version="4.0.4" PrivateAssets="all" />
     <ProjectReference Include="../../src/AetherDesktop.App/AetherDesktop.App.csproj"/>
   </ItemGroup>
+  <Target Name="CopyRecoveryForTests" AfterTargets="Build">
+    <ItemGroup>
+      <TestHelper Include="../../src/AetherDesktop.App/bin/$(Configuration)/$(TargetFramework)/Recovery/*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(TestHelper)" DestinationFolder="$(TargetDir)Recovery" SkipUnchangedFiles="true" />
+  </Target>
 </Project>
